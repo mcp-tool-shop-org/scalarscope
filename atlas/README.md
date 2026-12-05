@@ -1,6 +1,6 @@
 # scalarscope: how it works
 
-Mapped at 2026-12-05 from commit 874ba6a by Atlas 1.26.0.
+Mapped at 2026-12-05 from commit 192c146 by Atlas 1.28.0.
 
 ## What this is
 
@@ -8,12 +8,9 @@ A review of two machine-learning runs. The app is the Rust program in rust/, pac
 
 10 parts, mostly C# (181 files), Rust (40), CSS (2), PowerShell (2), TypeScript (2), Astro (1), JavaScript (1), Python (1) and shell (1). Work enters through 7 doors; the busiest is Build and Test, which reaches 4 parts. It deploys a site to GitHub Pages. People run scalarscope.
 
-## What changed since 2026-11-13 (51b0464)
+## What changed since 2026-12-05 (874ba6a)
 
-- Coverage's pull request trigger now also names `**/*.md`, `.gitignore` and `LICENSE`.
-- Coverage's push trigger now also names `**/*.md`, `.gitignore` and `LICENSE`.
-- Coverage now also starts by hand.
-- 3 files changed content, across 2 parts.
+Nothing structural changed since 2026-12-05; 1 file changed content.
 
 ## What comes in
 
@@ -57,15 +54,15 @@ packaging and src hold only C# and PowerShell files, which this map does not rea
 
 ## What tends to change together
 
-- **rust/src/open.rs** and **rust/tests/review_tests.rs** changed together in 7 of 9 commits, inside the rust part.
-- **rust/src/ui.rs** and **rust/src/ui_tests.rs** changed together in 18 of 25 commits, inside the rust part.
-- **rust/src/open.rs** and **rust/tests/edge_tests.rs** changed together in 7 of 10 commits, inside the rust part.
-- **rust/src/open.rs** and **rust/tests/bundle_tests.rs** changed together in 6 of 9 commits, inside the rust part.
-- **rust/src/review.rs** and **rust/src/ui.rs** changed together in 14 of 24 commits, inside the rust part.
+- **rust/src/open.rs** and **rust/tests/review_tests.rs** changed together in 10 of 13 commits, inside the rust part.
+- **rust/src/ui.rs** and **rust/src/ui_tests.rs** changed together in 19 of 31 commits, inside the rust part.
+- **rust/src/review.rs** and **rust/src/ui.rs** changed together in 18 of 30 commits, inside the rust part.
+- **rust/src/review.rs** and **rust/tests/review_tests.rs** changed together in 11 of 22 commits, inside the rust part.
+- **rust/src/open.rs** and **rust/tests/edge_tests.rs** changed together in 7 of 14 commits, inside the rust part.
 
 Confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
-Window: 180 days; a pair counts from 3 shared commits, since 5 source files reach 10 revisions; the floor rises to 10 when 25 do.
+Window: 180 days; a pair counts from 3 shared commits, since 8 source files reach 10 revisions; the floor rises to 10 when 25 do.
 
 ## What no test touches
 
@@ -91,7 +88,7 @@ Nothing in this repository writes to a tracked place this map can see.
 
 ## Hand-authored
 
-People write .github/, UI_Reference/, assets/, docs/, the repository root and site/; 5 writes with paths built at run time may land here.
+People write .github/, docs/, the repository root and site/. The data in UI_Reference/ and assets/ is written by no code this map names; 5 writes with paths built at run time may land here.
 
 ## Where to start
 
