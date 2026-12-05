@@ -113,7 +113,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "rust",
-      "qualifyingSourceCommits": 51,
+      "qualifyingSourceCommits": 45,
       "rebaseline": null
     },
     {
@@ -129,7 +129,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "site",
-      "qualifyingSourceCommits": 7,
+      "qualifyingSourceCommits": 6,
       "rebaseline": null
     },
     {
@@ -189,7 +189,7 @@
         "path": ".github/PULL_REQUEST_TEMPLATE.md"
       },
       {
-        "commits": 7,
+        "commits": 5,
         "lines": 191,
         "path": ".github/workflows/build.yml"
       },
@@ -199,33 +199,33 @@
         "path": ".github/workflows/coverage.yml"
       },
       {
-        "commits": 3,
-        "lines": 60,
+        "commits": 2,
+        "lines": 56,
         "path": ".github/workflows/pages.yml"
       },
       {
-        "commits": 3,
-        "lines": 62,
+        "commits": 1,
+        "lines": 44,
         "path": ".github/workflows/publish.yml"
       },
       {
-        "commits": 10,
-        "lines": 292,
+        "commits": 4,
+        "lines": 93,
         "path": ".github/workflows/release.yml"
       },
       {
-        "commits": 7,
+        "commits": 4,
         "lines": 42,
         "path": ".gitignore"
       },
       {
-        "commits": 68,
-        "lines": 579,
+        "commits": 57,
+        "lines": 567,
         "path": "CHANGELOG.md"
       },
       {
-        "commits": 7,
-        "lines": 194,
+        "commits": 4,
+        "lines": 166,
         "path": "FINAL_SHIP_VERIFICATION.md"
       },
       {
@@ -234,48 +234,48 @@
         "path": "LICENSE"
       },
       {
-        "commits": 9,
-        "lines": 93,
+        "commits": 6,
+        "lines": 70,
         "path": "PRIVACY.md"
       },
       {
-        "commits": 25,
-        "lines": 1316,
+        "commits": 22,
+        "lines": 1235,
         "path": "README.es.md"
       },
       {
-        "commits": 25,
-        "lines": 1308,
+        "commits": 22,
+        "lines": 1227,
         "path": "README.fr.md"
       },
       {
-        "commits": 25,
-        "lines": 1290,
+        "commits": 22,
+        "lines": 1209,
         "path": "README.hi.md"
       },
       {
-        "commits": 25,
-        "lines": 1320,
+        "commits": 22,
+        "lines": 1239,
         "path": "README.it.md"
       },
       {
-        "commits": 25,
-        "lines": 1332,
+        "commits": 22,
+        "lines": 1251,
         "path": "README.ja.md"
       },
       {
-        "commits": 34,
-        "lines": 1109,
+        "commits": 22,
+        "lines": 1061,
         "path": "README.md"
       },
       {
-        "commits": 25,
-        "lines": 1314,
+        "commits": 22,
+        "lines": 1233,
         "path": "README.pt-BR.md"
       },
       {
-        "commits": 25,
-        "lines": 1328,
+        "commits": 22,
+        "lines": 1247,
         "path": "README.zh.md"
       },
       {
@@ -289,8 +289,8 @@
         "path": "SCORECARD.md"
       },
       {
-        "commits": 6,
-        "lines": 78,
+        "commits": 4,
+        "lines": 66,
         "path": "SECURITY.md"
       },
       {
@@ -299,8 +299,8 @@
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 8,
-        "lines": 546,
+        "commits": 4,
+        "lines": 502,
         "path": "STORE_LISTING.md"
       },
       {
@@ -354,8 +354,8 @@
         "path": "assets/logo.png"
       },
       {
-        "commits": 35,
-        "lines": 694,
+        "commits": 36,
+        "lines": 700,
         "path": "atlas/README.md"
       },
       {
@@ -364,18 +364,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 35,
-        "lines": 2242,
+        "commits": 36,
+        "lines": 2256,
         "path": "atlas/page.json"
       },
       {
-        "commits": 35,
-        "lines": 12148,
+        "commits": 36,
+        "lines": 12206,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 35,
-        "lines": 13672,
+        "commits": 36,
+        "lines": 13692,
         "path": "atlas/structure.json"
       },
       {
@@ -384,8 +384,8 @@
         "path": "codecov.yml"
       },
       {
-        "commits": 8,
-        "lines": 196,
+        "commits": 4,
+        "lines": 152,
         "path": "docs/BETA_GUIDE.md"
       },
       {
@@ -394,8 +394,8 @@
         "path": "docs/BUTTON_COVERAGE_MATRIX.md"
       },
       {
-        "commits": 2,
-        "lines": 264,
+        "commits": 1,
+        "lines": 64,
         "path": "docs/DATA_PERSISTENCE.md"
       },
       {
@@ -404,13 +404,13 @@
         "path": "docs/DEMO_SCRIPT.md"
       },
       {
-        "commits": 2,
-        "lines": 168,
+        "commits": 1,
+        "lines": 152,
         "path": "docs/DETERMINISM.md"
       },
       {
-        "commits": 7,
-        "lines": 280,
+        "commits": 5,
+        "lines": 192,
         "path": "docs/INSTALL_RUNBOOK.md"
       },
       {
@@ -419,8 +419,8 @@
         "path": "docs/LITERATURE_REVIEW.md"
       },
       {
-        "commits": 4,
-        "lines": 194,
+        "commits": 1,
+        "lines": 166,
         "path": "docs/PAPER_COMPANION.md"
       },
       {
@@ -429,18 +429,18 @@
         "path": "docs/PHASE12_AUDIT.md"
       },
       {
-        "commits": 7,
-        "lines": 135,
+        "commits": 5,
+        "lines": 123,
         "path": "docs/QUICK_REFERENCE.md"
       },
       {
-        "commits": 8,
-        "lines": 234,
+        "commits": 4,
+        "lines": 180,
         "path": "docs/RELEASE_PROCESS.md"
       },
       {
-        "commits": 2,
-        "lines": 252,
+        "commits": 1,
+        "lines": 248,
         "path": "docs/RELEASE_QA_CHECKLIST.md"
       },
       {
@@ -464,13 +464,13 @@
         "path": "docs/THEME_AUDIT.md"
       },
       {
-        "commits": 2,
-        "lines": 443,
+        "commits": 1,
+        "lines": 441,
         "path": "docs/THESIS.md"
       },
       {
-        "commits": 8,
-        "lines": 277,
+        "commits": 5,
+        "lines": 99,
         "path": "docs/VERIFY_RELEASE.md"
       },
       {
@@ -479,8 +479,8 @@
         "path": "docs/_config.yml"
       },
       {
-        "commits": 4,
-        "lines": 63,
+        "commits": 3,
+        "lines": 61,
         "path": "docs/index.md"
       },
       {
@@ -649,8 +649,8 @@
         "path": "packaging/pack.ps1"
       },
       {
-        "commits": 5,
-        "lines": 105,
+        "commits": 4,
+        "lines": 103,
         "path": "passport.json"
       },
       {
@@ -660,12 +660,12 @@
       },
       {
         "commits": 18,
-        "lines": 4693,
+        "lines": 4763,
         "path": "rust/Cargo.lock"
       },
       {
         "commits": 17,
-        "lines": 44,
+        "lines": 46,
         "path": "rust/Cargo.toml"
       },
       {
@@ -694,8 +694,8 @@
         "path": "rust/samples/optimized.csv"
       },
       {
-        "commits": 28,
-        "lines": 1635,
+        "commits": 29,
+        "lines": 1640,
         "path": "rust/src/bundle.rs"
       },
       {
@@ -719,7 +719,7 @@
         "path": "rust/src/knobs.rs"
       },
       {
-        "commits": 22,
+        "commits": 18,
         "lines": 37,
         "path": "rust/src/lib.rs"
       },
@@ -734,8 +734,8 @@
         "path": "rust/src/milestones.rs"
       },
       {
-        "commits": 18,
-        "lines": 1613,
+        "commits": 16,
+        "lines": 1577,
         "path": "rust/src/open.rs"
       },
       {
@@ -749,8 +749,8 @@
         "path": "rust/src/readings.rs"
       },
       {
-        "commits": 35,
-        "lines": 2425,
+        "commits": 32,
+        "lines": 2383,
         "path": "rust/src/review.rs"
       },
       {
@@ -779,8 +779,8 @@
         "path": "rust/src/trends.rs"
       },
       {
-        "commits": 48,
-        "lines": 3348,
+        "commits": 43,
+        "lines": 3178,
         "path": "rust/src/ui.rs"
       },
       {
@@ -1139,8 +1139,8 @@
         "path": "rust/tests/prefs_tests.rs"
       },
       {
-        "commits": 23,
-        "lines": 677,
+        "commits": 20,
+        "lines": 675,
         "path": "rust/tests/review_tests.rs"
       },
       {
@@ -1269,13 +1269,13 @@
         "path": "site/src/content.config.ts"
       },
       {
-        "commits": 9,
-        "lines": 444,
+        "commits": 6,
+        "lines": 396,
         "path": "site/src/content/docs/handbook/beginners.md"
       },
       {
-        "commits": 12,
-        "lines": 312,
+        "commits": 9,
+        "lines": 298,
         "path": "site/src/content/docs/handbook/bundles.md"
       },
       {
@@ -1289,8 +1289,8 @@
         "path": "site/src/content/docs/handbook/geometry.md"
       },
       {
-        "commits": 8,
-        "lines": 433,
+        "commits": 5,
+        "lines": 427,
         "path": "site/src/content/docs/handbook/getting-started.md"
       },
       {
@@ -1299,8 +1299,8 @@
         "path": "site/src/content/docs/handbook/history.md"
       },
       {
-        "commits": 9,
-        "lines": 91,
+        "commits": 7,
+        "lines": 87,
         "path": "site/src/content/docs/handbook/index.md"
       },
       {
@@ -1324,8 +1324,8 @@
         "path": "site/src/pages/index.astro"
       },
       {
-        "commits": 9,
-        "lines": 397,
+        "commits": 7,
+        "lines": 351,
         "path": "site/src/site-config.ts"
       },
       {
@@ -1344,13 +1344,13 @@
         "path": "site/tsconfig.json"
       },
       {
-        "commits": 2,
+        "commits": 1,
         "lines": 21,
         "path": "src/ScalarScope/App.xaml"
       },
       {
-        "commits": 3,
-        "lines": 107,
+        "commits": 1,
+        "lines": 103,
         "path": "src/ScalarScope/App.xaml.cs"
       },
       {
@@ -1359,12 +1359,12 @@
         "path": "src/ScalarScope/AppShell.xaml"
       },
       {
-        "commits": 3,
-        "lines": 59,
+        "commits": 1,
+        "lines": 43,
         "path": "src/ScalarScope/AppShell.xaml.cs"
       },
       {
-        "commits": 2,
+        "commits": 1,
         "lines": 74,
         "path": "src/ScalarScope/Converters/BoolConverters.cs"
       },
@@ -1444,8 +1444,8 @@
         "path": "src/ScalarScope/Platforms/Windows/App.xaml.cs"
       },
       {
-        "commits": 5,
-        "lines": 56,
+        "commits": 4,
+        "lines": 54,
         "path": "src/ScalarScope/Platforms/Windows/Package.appxmanifest"
       },
       {
@@ -1564,8 +1564,8 @@
         "path": "src/ScalarScope/Resources/Styles/Styles.xaml"
       },
       {
-        "commits": 6,
-        "lines": 139,
+        "commits": 5,
+        "lines": 131,
         "path": "src/ScalarScope/ScalarScope.csproj"
       },
       {
@@ -1579,13 +1579,13 @@
         "path": "src/ScalarScope/Services/AlignmentCaption.cs"
       },
       {
-        "commits": 3,
-        "lines": 364,
+        "commits": 1,
+        "lines": 328,
         "path": "src/ScalarScope/Services/AlignmentMapper.cs"
       },
       {
-        "commits": 3,
-        "lines": 580,
+        "commits": 1,
+        "lines": 572,
         "path": "src/ScalarScope/Services/AnalysisService.cs"
       },
       {
@@ -1599,13 +1599,13 @@
         "path": "src/ScalarScope/Services/BundleImportService.cs"
       },
       {
-        "commits": 4,
-        "lines": 436,
+        "commits": 1,
+        "lines": 373,
         "path": "src/ScalarScope/Services/BundleIntegrityService.cs"
       },
       {
-        "commits": 2,
-        "lines": 102,
+        "commits": 1,
+        "lines": 51,
         "path": "src/ScalarScope/Services/BundlePaths.cs"
       },
       {
@@ -1614,38 +1614,38 @@
         "path": "src/ScalarScope/Services/BundleSchemaValidator.cs"
       },
       {
-        "commits": 3,
-        "lines": 704,
+        "commits": 1,
+        "lines": 595,
         "path": "src/ScalarScope/Services/Bundles/BundleBuilder.cs"
       },
       {
-        "commits": 4,
-        "lines": 320,
+        "commits": 2,
+        "lines": 301,
         "path": "src/ScalarScope/Services/Bundles/BundleExporter.cs"
       },
       {
-        "commits": 3,
-        "lines": 313,
+        "commits": 1,
+        "lines": 243,
         "path": "src/ScalarScope/Services/Bundles/BundleHashAlgorithm.cs"
       },
       {
-        "commits": 4,
-        "lines": 653,
+        "commits": 1,
+        "lines": 539,
         "path": "src/ScalarScope/Services/Bundles/BundleImporter.cs"
       },
       {
-        "commits": 3,
-        "lines": 875,
+        "commits": 1,
+        "lines": 701,
         "path": "src/ScalarScope/Services/Bundles/BundleIntegrityService.cs"
       },
       {
-        "commits": 3,
-        "lines": 713,
+        "commits": 1,
+        "lines": 485,
         "path": "src/ScalarScope/Services/Bundles/BundleModels.cs"
       },
       {
-        "commits": 3,
-        "lines": 103,
+        "commits": 1,
+        "lines": 97,
         "path": "src/ScalarScope/Services/Bundles/deltas-1.0.0.schema.json"
       },
       {
@@ -1664,8 +1664,8 @@
         "path": "src/ScalarScope/Services/Bundles/why-1.0.0.schema.json"
       },
       {
-        "commits": 3,
-        "lines": 1786,
+        "commits": 1,
+        "lines": 1370,
         "path": "src/ScalarScope/Services/CanonicalDeltaService.cs"
       },
       {
@@ -1674,23 +1674,23 @@
         "path": "src/ScalarScope/Services/CheckpointService.cs"
       },
       {
-        "commits": 2,
-        "lines": 643,
+        "commits": 1,
+        "lines": 563,
         "path": "src/ScalarScope/Services/ComparativeAnalysisService.cs"
       },
       {
-        "commits": 5,
-        "lines": 745,
+        "commits": 2,
+        "lines": 725,
         "path": "src/ScalarScope/Services/ComparisonBundleService.cs"
       },
       {
-        "commits": 4,
-        "lines": 303,
+        "commits": 1,
+        "lines": 277,
         "path": "src/ScalarScope/Services/ComparisonLog.cs"
       },
       {
-        "commits": 3,
-        "lines": 546,
+        "commits": 1,
+        "lines": 514,
         "path": "src/ScalarScope/Services/ComparisonReplayService.cs"
       },
       {
@@ -1724,8 +1724,8 @@
         "path": "src/ScalarScope/Services/Connectors/IRunConnector.cs"
       },
       {
-        "commits": 6,
-        "lines": 1820,
+        "commits": 3,
+        "lines": 1521,
         "path": "src/ScalarScope/Services/Connectors/RunTraceComparer.cs"
       },
       {
@@ -1734,13 +1734,13 @@
         "path": "src/ScalarScope/Services/Connectors/RunTraceValidator.cs"
       },
       {
-        "commits": 3,
-        "lines": 560,
+        "commits": 1,
+        "lines": 527,
         "path": "src/ScalarScope/Services/Connectors/RuntimeRunTraceModels.cs"
       },
       {
-        "commits": 5,
-        "lines": 2236,
+        "commits": 2,
+        "lines": 1591,
         "path": "src/ScalarScope/Services/Connectors/TensorFlowRTOfflineConnector.cs"
       },
       {
@@ -1749,8 +1749,8 @@
         "path": "src/ScalarScope/Services/Connectors/TfrtRuntimePreset.cs"
       },
       {
-        "commits": 2,
-        "lines": 347,
+        "commits": 1,
+        "lines": 345,
         "path": "src/ScalarScope/Services/Connectors/TraceReview.cs"
       },
       {
@@ -1774,23 +1774,23 @@
         "path": "src/ScalarScope/Services/ContextualExplanationService.cs"
       },
       {
-        "commits": 3,
-        "lines": 333,
+        "commits": 1,
+        "lines": 317,
         "path": "src/ScalarScope/Services/CrashReportingService.cs"
       },
       {
-        "commits": 4,
-        "lines": 416,
+        "commits": 1,
+        "lines": 320,
         "path": "src/ScalarScope/Services/DeltaCopyService.cs"
       },
       {
-        "commits": 3,
-        "lines": 103,
+        "commits": 1,
+        "lines": 58,
         "path": "src/ScalarScope/Services/DeltaIds.cs"
       },
       {
-        "commits": 3,
-        "lines": 409,
+        "commits": 1,
+        "lines": 399,
         "path": "src/ScalarScope/Services/DeltaTypes.cs"
       },
       {
@@ -1799,8 +1799,8 @@
         "path": "src/ScalarScope/Services/DemoAnnotationService.cs"
       },
       {
-        "commits": 2,
-        "lines": 225,
+        "commits": 1,
+        "lines": 207,
         "path": "src/ScalarScope/Services/DemoService.cs"
       },
       {
@@ -1809,38 +1809,38 @@
         "path": "src/ScalarScope/Services/DemoStateService.cs"
       },
       {
-        "commits": 3,
-        "lines": 390,
+        "commits": 1,
+        "lines": 275,
         "path": "src/ScalarScope/Services/DeterminismService.cs"
       },
       {
-        "commits": 4,
-        "lines": 775,
+        "commits": 1,
+        "lines": 506,
         "path": "src/ScalarScope/Services/DeterminismTestSuite.cs"
       },
       {
-        "commits": 2,
-        "lines": 304,
+        "commits": 1,
+        "lines": 286,
         "path": "src/ScalarScope/Services/DiagnosticsService.cs"
       },
       {
-        "commits": 2,
-        "lines": 412,
+        "commits": 1,
+        "lines": 388,
         "path": "src/ScalarScope/Services/ErrorBoundary.cs"
       },
       {
-        "commits": 2,
-        "lines": 476,
+        "commits": 1,
+        "lines": 436,
         "path": "src/ScalarScope/Services/ErrorExplanationService.cs"
       },
       {
-        "commits": 2,
-        "lines": 431,
+        "commits": 1,
+        "lines": 415,
         "path": "src/ScalarScope/Services/ErrorLoggingService.cs"
       },
       {
-        "commits": 3,
-        "lines": 312,
+        "commits": 2,
+        "lines": 300,
         "path": "src/ScalarScope/Services/ErrorStateMapping.cs"
       },
       {
@@ -1859,8 +1859,8 @@
         "path": "src/ScalarScope/Services/Evidence/DetectorDiagnostics.cs"
       },
       {
-        "commits": 3,
-        "lines": 1027,
+        "commits": 1,
+        "lines": 1003,
         "path": "src/ScalarScope/Services/Evidence/EvidenceExportService.cs"
       },
       {
@@ -1879,8 +1879,8 @@
         "path": "src/ScalarScope/Services/ExportService.cs"
       },
       {
-        "commits": 3,
-        "lines": 333,
+        "commits": 1,
+        "lines": 329,
         "path": "src/ScalarScope/Services/FileValidationService.cs"
       },
       {
@@ -1904,8 +1904,8 @@
         "path": "src/ScalarScope/Services/ImportPresetService.cs"
       },
       {
-        "commits": 3,
-        "lines": 639,
+        "commits": 1,
+        "lines": 601,
         "path": "src/ScalarScope/Services/ImportSchemaService.cs"
       },
       {
@@ -1914,18 +1914,18 @@
         "path": "src/ScalarScope/Services/InertialPhysicsController.cs"
       },
       {
-        "commits": 3,
-        "lines": 171,
+        "commits": 1,
+        "lines": 167,
         "path": "src/ScalarScope/Services/InputNormalizer.cs"
       },
       {
-        "commits": 3,
-        "lines": 503,
+        "commits": 1,
+        "lines": 415,
         "path": "src/ScalarScope/Services/InsightFeedService.cs"
       },
       {
-        "commits": 2,
-        "lines": 530,
+        "commits": 1,
+        "lines": 420,
         "path": "src/ScalarScope/Services/Integrations/IntegrationService.cs"
       },
       {
@@ -1939,8 +1939,8 @@
         "path": "src/ScalarScope/Services/InvariantGuard.cs"
       },
       {
-        "commits": 3,
-        "lines": 243,
+        "commits": 1,
+        "lines": 187,
         "path": "src/ScalarScope/Services/KeyboardService.cs"
       },
       {
@@ -1969,8 +1969,8 @@
         "path": "src/ScalarScope/Services/PlaybackEffects.cs"
       },
       {
-        "commits": 3,
-        "lines": 508,
+        "commits": 1,
+        "lines": 368,
         "path": "src/ScalarScope/Services/Plugins/PluginManager.cs"
       },
       {
@@ -1979,8 +1979,8 @@
         "path": "src/ScalarScope/Services/RecoveryResume.cs"
       },
       {
-        "commits": 3,
-        "lines": 536,
+        "commits": 1,
+        "lines": 532,
         "path": "src/ScalarScope/Services/ReproAuditExportService.cs"
       },
       {
@@ -2014,8 +2014,8 @@
         "path": "src/ScalarScope/Services/SocialCardService.cs"
       },
       {
-        "commits": 3,
-        "lines": 455,
+        "commits": 1,
+        "lines": 269,
         "path": "src/ScalarScope/Services/TemporalAlignmentService.cs"
       },
       {
@@ -2024,8 +2024,8 @@
         "path": "src/ScalarScope/Services/TransitionService.cs"
       },
       {
-        "commits": 3,
-        "lines": 607,
+        "commits": 1,
+        "lines": 575,
         "path": "src/ScalarScope/Services/UserPreferencesService.cs"
       },
       {
@@ -2034,38 +2034,38 @@
         "path": "src/ScalarScope/Services/VersionInfo.cs"
       },
       {
-        "commits": 9,
-        "lines": 1429,
+        "commits": 2,
+        "lines": 1254,
         "path": "src/ScalarScope/ViewModels/ComparisonViewModel.cs"
       },
       {
-        "commits": 2,
-        "lines": 608,
+        "commits": 1,
+        "lines": 580,
         "path": "src/ScalarScope/ViewModels/ExportViewModel.cs"
       },
       {
-        "commits": 2,
-        "lines": 78,
+        "commits": 1,
+        "lines": 39,
         "path": "src/ScalarScope/ViewModels/ProductLinks.cs"
       },
       {
-        "commits": 4,
-        "lines": 457,
+        "commits": 1,
+        "lines": 368,
         "path": "src/ScalarScope/ViewModels/SettingsViewModel.cs"
       },
       {
-        "commits": 4,
-        "lines": 376,
+        "commits": 1,
+        "lines": 336,
         "path": "src/ScalarScope/ViewModels/TrajectoryPlayerViewModel.cs"
       },
       {
-        "commits": 3,
-        "lines": 430,
+        "commits": 1,
+        "lines": 428,
         "path": "src/ScalarScope/ViewModels/VortexSessionViewModel.cs"
       },
       {
-        "commits": 6,
-        "lines": 603,
+        "commits": 1,
+        "lines": 239,
         "path": "src/ScalarScope/ViewModels/WelcomeViewModel.cs"
       },
       {
@@ -2074,13 +2074,13 @@
         "path": "src/ScalarScope/Views/AccessibleShell.cs"
       },
       {
-        "commits": 7,
-        "lines": 491,
+        "commits": 2,
+        "lines": 455,
         "path": "src/ScalarScope/Views/ComparisonPage.xaml"
       },
       {
-        "commits": 8,
-        "lines": 825,
+        "commits": 1,
+        "lines": 500,
         "path": "src/ScalarScope/Views/ComparisonPage.xaml.cs"
       },
       {
@@ -2104,18 +2104,18 @@
         "path": "src/ScalarScope/Views/Controls/AlignmentControl.xaml"
       },
       {
-        "commits": 2,
-        "lines": 129,
+        "commits": 1,
+        "lines": 127,
         "path": "src/ScalarScope/Views/Controls/AlignmentControl.xaml.cs"
       },
       {
-        "commits": 2,
-        "lines": 685,
+        "commits": 1,
+        "lines": 659,
         "path": "src/ScalarScope/Views/Controls/AnalysisOverlayPanel.cs"
       },
       {
-        "commits": 2,
-        "lines": 508,
+        "commits": 1,
+        "lines": 506,
         "path": "src/ScalarScope/Views/Controls/AnnotationOverlay.cs"
       },
       {
@@ -2134,8 +2134,8 @@
         "path": "src/ScalarScope/Views/Controls/BundleExportPanel.xaml"
       },
       {
-        "commits": 4,
-        "lines": 407,
+        "commits": 2,
+        "lines": 397,
         "path": "src/ScalarScope/Views/Controls/BundleExportPanel.xaml.cs"
       },
       {
@@ -2149,13 +2149,13 @@
         "path": "src/ScalarScope/Views/Controls/BundleIntegrityPanel.xaml.cs"
       },
       {
-        "commits": 4,
-        "lines": 574,
+        "commits": 1,
+        "lines": 551,
         "path": "src/ScalarScope/Views/Controls/ComparisonAnalyticsPanel.cs"
       },
       {
-        "commits": 5,
-        "lines": 797,
+        "commits": 2,
+        "lines": 750,
         "path": "src/ScalarScope/Views/Controls/ComparisonTrajectoryCanvas.cs"
       },
       {
@@ -2179,23 +2179,23 @@
         "path": "src/ScalarScope/Views/Controls/DeltaHints.xaml.cs"
       },
       {
-        "commits": 2,
-        "lines": 111,
+        "commits": 1,
+        "lines": 109,
         "path": "src/ScalarScope/Views/Controls/DeltaWhyPanel.xaml"
       },
       {
-        "commits": 2,
-        "lines": 413,
+        "commits": 1,
+        "lines": 369,
         "path": "src/ScalarScope/Views/Controls/DeltaWhyPanel.xaml.cs"
       },
       {
-        "commits": 3,
-        "lines": 112,
+        "commits": 1,
+        "lines": 108,
         "path": "src/ScalarScope/Views/Controls/DeltaZone.xaml"
       },
       {
-        "commits": 4,
-        "lines": 715,
+        "commits": 1,
+        "lines": 652,
         "path": "src/ScalarScope/Views/Controls/DeltaZone.xaml.cs"
       },
       {
@@ -2204,8 +2204,8 @@
         "path": "src/ScalarScope/Views/Controls/DemoAnnotationBanner.cs"
       },
       {
-        "commits": 2,
-        "lines": 300,
+        "commits": 1,
+        "lines": 298,
         "path": "src/ScalarScope/Views/Controls/EigenSpectrumView.cs"
       },
       {
@@ -2239,8 +2239,8 @@
         "path": "src/ScalarScope/Views/Controls/ExportPanel.xaml.cs"
       },
       {
-        "commits": 2,
-        "lines": 346,
+        "commits": 1,
+        "lines": 344,
         "path": "src/ScalarScope/Views/Controls/FailuresTimeline.cs"
       },
       {
@@ -2254,8 +2254,8 @@
         "path": "src/ScalarScope/Views/Controls/InsightsTray.xaml"
       },
       {
-        "commits": 3,
-        "lines": 327,
+        "commits": 1,
+        "lines": 319,
         "path": "src/ScalarScope/Views/Controls/InsightsTray.xaml.cs"
       },
       {
@@ -2269,13 +2269,13 @@
         "path": "src/ScalarScope/Views/Controls/IntentToggle.xaml.cs"
       },
       {
-        "commits": 2,
-        "lines": 358,
+        "commits": 1,
+        "lines": 356,
         "path": "src/ScalarScope/Views/Controls/LoadingOverlay.cs"
       },
       {
-        "commits": 5,
-        "lines": 675,
+        "commits": 2,
+        "lines": 652,
         "path": "src/ScalarScope/Views/Controls/OverlayComparisonCanvas.cs"
       },
       {
@@ -2289,8 +2289,8 @@
         "path": "src/ScalarScope/Views/Controls/PlaybackControl.xaml.cs"
       },
       {
-        "commits": 2,
-        "lines": 375,
+        "commits": 1,
+        "lines": 373,
         "path": "src/ScalarScope/Views/Controls/ProbingInspectorPanel.cs"
       },
       {
@@ -2314,8 +2314,8 @@
         "path": "src/ScalarScope/Views/Controls/ReviewModeBanner.xaml.cs"
       },
       {
-        "commits": 2,
-        "lines": 390,
+        "commits": 1,
+        "lines": 388,
         "path": "src/ScalarScope/Views/Controls/ScalarRingStack.cs"
       },
       {
@@ -2329,18 +2329,18 @@
         "path": "src/ScalarScope/Views/Controls/ToastNotification.xaml.cs"
       },
       {
-        "commits": 3,
-        "lines": 411,
+        "commits": 1,
+        "lines": 397,
         "path": "src/ScalarScope/Views/Controls/TraceReviewCanvas.cs"
       },
       {
-        "commits": 2,
-        "lines": 1275,
+        "commits": 1,
+        "lines": 1273,
         "path": "src/ScalarScope/Views/Controls/TrajectoryCanvas.cs"
       },
       {
-        "commits": 2,
-        "lines": 380,
+        "commits": 1,
+        "lines": 378,
         "path": "src/ScalarScope/Views/Controls/TrajectoryMinimap.cs"
       },
       {
@@ -2364,13 +2364,13 @@
         "path": "src/ScalarScope/Views/GeometryPage.xaml.cs"
       },
       {
-        "commits": 5,
-        "lines": 642,
+        "commits": 2,
+        "lines": 605,
         "path": "src/ScalarScope/Views/HelpPage.xaml"
       },
       {
-        "commits": 6,
-        "lines": 266,
+        "commits": 1,
+        "lines": 199,
         "path": "src/ScalarScope/Views/HelpPage.xaml.cs"
       },
       {
@@ -2379,8 +2379,8 @@
         "path": "src/ScalarScope/Views/OverviewPage.xaml"
       },
       {
-        "commits": 2,
-        "lines": 423,
+        "commits": 1,
+        "lines": 413,
         "path": "src/ScalarScope/Views/OverviewPage.xaml.cs"
       },
       {
@@ -2389,8 +2389,8 @@
         "path": "src/ScalarScope/Views/RecoveryPage.xaml"
       },
       {
-        "commits": 5,
-        "lines": 312,
+        "commits": 1,
+        "lines": 162,
         "path": "src/ScalarScope/Views/RecoveryPage.xaml.cs"
       },
       {
@@ -2404,8 +2404,8 @@
         "path": "src/ScalarScope/Views/ScalarsPage.xaml.cs"
       },
       {
-        "commits": 4,
-        "lines": 599,
+        "commits": 2,
+        "lines": 597,
         "path": "src/ScalarScope/Views/SettingsPage.xaml"
       },
       {
@@ -2414,8 +2414,8 @@
         "path": "src/ScalarScope/Views/SettingsPage.xaml.cs"
       },
       {
-        "commits": 2,
-        "lines": 104,
+        "commits": 1,
+        "lines": 52,
         "path": "src/ScalarScope/Views/ShellDestinations.cs"
       },
       {
@@ -2429,13 +2429,13 @@
         "path": "src/ScalarScope/Views/TrajectoryPage.xaml.cs"
       },
       {
-        "commits": 8,
-        "lines": 281,
+        "commits": 3,
+        "lines": 253,
         "path": "src/ScalarScope/Views/WelcomePage.xaml"
       },
       {
-        "commits": 3,
-        "lines": 31,
+        "commits": 1,
+        "lines": 29,
         "path": "src/ScalarScope/Views/WelcomePage.xaml.cs"
       },
       {
@@ -2444,13 +2444,13 @@
         "path": "src/VortexKit/Annotations/IAnnotation.cs"
       },
       {
-        "commits": 5,
-        "lines": 560,
+        "commits": 2,
+        "lines": 468,
         "path": "src/VortexKit/Core/AnimatedCanvas.cs"
       },
       {
-        "commits": 4,
-        "lines": 381,
+        "commits": 1,
+        "lines": 281,
         "path": "src/VortexKit/Core/ExportService.cs"
       },
       {
@@ -2459,18 +2459,18 @@
         "path": "src/VortexKit/Core/ITimeSeries.cs"
       },
       {
-        "commits": 5,
-        "lines": 622,
+        "commits": 1,
+        "lines": 363,
         "path": "src/VortexKit/Core/PlaybackController.cs"
       },
       {
-        "commits": 5,
-        "lines": 1285,
+        "commits": 3,
+        "lines": 843,
         "path": "src/VortexKit/Core/SvgExportService.cs"
       },
       {
-        "commits": 4,
-        "lines": 864,
+        "commits": 2,
+        "lines": 174,
         "path": "src/VortexKit/README.md"
       },
       {
@@ -2479,8 +2479,8 @@
         "path": "src/VortexKit/Theme/VortexColors.cs"
       },
       {
-        "commits": 3,
-        "lines": 52,
+        "commits": 1,
+        "lines": 33,
         "path": "src/VortexKit/VortexKit.csproj"
       },
       {
@@ -2494,7 +2494,7 @@
         "path": "tests/Fixtures/Bundles/dotnet-inference-review.scbundle"
       },
       {
-        "commits": 5,
+        "commits": 6,
         "lines": 0,
         "path": "tests/Fixtures/Bundles/rust-inference-review.scbundle"
       },
@@ -2509,18 +2509,18 @@
         "path": "tests/Fixtures/InferenceOptimization/broken_baseline_tfrt_runtrace.json"
       },
       {
-        "commits": 4,
-        "lines": 146,
+        "commits": 1,
+        "lines": 122,
         "path": "tests/Fixtures/InferenceOptimization/expected_assertions.json"
       },
       {
-        "commits": 3,
-        "lines": 141,
+        "commits": 1,
+        "lines": 51,
         "path": "tests/Fixtures/InferenceOptimization/expected_assertions_broken.json"
       },
       {
-        "commits": 3,
-        "lines": 96,
+        "commits": 1,
+        "lines": 68,
         "path": "tests/Fixtures/InferenceOptimization/expected_assertions_nearly_identical.json"
       },
       {
@@ -2594,13 +2594,13 @@
         "path": "tests/Fixtures/Workbench/generate.py"
       },
       {
-        "commits": 4,
-        "lines": 80,
+        "commits": 2,
+        "lines": 36,
         "path": "tests/ScalarScope.DeterminismTests/DeterminismSuiteTests.cs"
       },
       {
-        "commits": 3,
-        "lines": 32,
+        "commits": 1,
+        "lines": 28,
         "path": "tests/ScalarScope.DeterminismTests/ScalarScope.DeterminismTests.csproj"
       },
       {
@@ -2624,13 +2624,13 @@
         "path": "tests/ScalarScope.FixtureTests/FeatureSliceTests.cs"
       },
       {
-        "commits": 4,
-        "lines": 650,
+        "commits": 1,
+        "lines": 629,
         "path": "tests/ScalarScope.FixtureTests/FixtureLoader.cs"
       },
       {
-        "commits": 4,
-        "lines": 344,
+        "commits": 2,
+        "lines": 302,
         "path": "tests/ScalarScope.FixtureTests/FixtureSmokeTests.cs"
       },
       {
@@ -2644,17 +2644,17 @@
         "path": "tests/ScalarScope.FixtureTests/HighSliceTests.cs"
       },
       {
-        "commits": 4,
-        "lines": 1410,
+        "commits": 1,
+        "lines": 963,
         "path": "tests/ScalarScope.FixtureTests/InferenceOptimizationFixtureTests.cs"
       },
       {
-        "commits": 4,
+        "commits": 2,
         "lines": 50,
         "path": "tests/ScalarScope.FixtureTests/ScalarScope.FixtureTests.csproj"
       },
       {
-        "commits": 2,
+        "commits": 1,
         "lines": 264,
         "path": "tests/ScalarScope.FixtureTests/StageCServiceTests.cs"
       },
@@ -2679,28 +2679,28 @@
         "path": "tests/ScalarScope.FixtureTests/StageDHeldTests.cs"
       },
       {
-        "commits": 3,
-        "lines": 188,
+        "commits": 1,
+        "lines": 182,
         "path": "tests/ScalarScope.FixtureTests/TraceReviewTests.cs"
       },
       {
-        "commits": 9,
-        "lines": 238,
+        "commits": 6,
+        "lines": 192,
         "path": "tests/ScalarScope.FixtureTests/VersionConsistencyTests.cs"
       },
       {
-        "commits": 5,
-        "lines": 1411,
+        "commits": 1,
+        "lines": 598,
         "path": "tests/ScalarScope.SoakTests/Phase32ValidationRunner.cs"
       },
       {
-        "commits": 4,
-        "lines": 222,
+        "commits": 1,
+        "lines": 86,
         "path": "tests/ScalarScope.SoakTests/Program.cs"
       },
       {
-        "commits": 4,
-        "lines": 27,
+        "commits": 1,
+        "lines": 23,
         "path": "tests/ScalarScope.SoakTests/ScalarScope.SoakTests.csproj"
       },
       {
@@ -2709,8 +2709,8 @@
         "path": "tests/ScalarScope.SoakTests/SoakCommand.cs"
       },
       {
-        "commits": 4,
-        "lines": 1027,
+        "commits": 1,
+        "lines": 524,
         "path": "tests/ScalarScope.SoakTests/SoakTestRunner.cs"
       },
       {
@@ -2729,346 +2729,339 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-11-13T00:07:40.803Z",
+  "generatedAt": "2026-12-05T18:41:25.459Z",
   "generatedFrom": {
-    "commit": "51b0464ad98677a4a47686caedde8bcc29c2345f"
+    "commit": "874ba6abd2a9c49b3cd468c812c687887aac8fae"
   },
   "pairs": [
     {
-      "a": ".github/workflows/build.yml",
-      "b": ".github/workflows/release.yml",
-      "either": 8,
-      "shared": 4,
-      "strength": 0.5
-    },
-    {
-      "a": ".github/workflows/build.yml",
-      "b": "docs/INSTALL_RUNBOOK.md",
-      "either": 6,
-      "shared": 4,
-      "strength": 0.666667
-    },
-    {
-      "a": ".github/workflows/build.yml",
-      "b": "docs/RELEASE_PROCESS.md",
-      "either": 6,
-      "shared": 4,
-      "strength": 0.666667
-    },
-    {
-      "a": ".github/workflows/build.yml",
-      "b": "docs/VERIFY_RELEASE.md",
-      "either": 6,
-      "shared": 4,
-      "strength": 0.666667
-    },
-    {
-      "a": ".github/workflows/release.yml",
-      "b": "docs/INSTALL_RUNBOOK.md",
-      "either": 8,
-      "shared": 4,
-      "strength": 0.5
-    },
-    {
-      "a": ".github/workflows/release.yml",
-      "b": "docs/RELEASE_PROCESS.md",
-      "either": 8,
-      "shared": 4,
-      "strength": 0.5
-    },
-    {
-      "a": "PRIVACY.md",
-      "b": "STORE_LISTING.md",
-      "either": 6,
-      "shared": 4,
-      "strength": 0.666667
-    },
-    {
-      "a": "PRIVACY.md",
-      "b": "docs/BETA_GUIDE.md",
-      "either": 6,
-      "shared": 4,
-      "strength": 0.666667
+      "a": "CHANGELOG.md",
+      "b": "rust/src/ui_tests.rs",
+      "either": 34,
+      "shared": 18,
+      "strength": 0.529412
     },
     {
       "a": "README.es.md",
       "b": "README.fr.md",
-      "either": 15,
-      "shared": 15,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "README.es.md",
       "b": "README.hi.md",
-      "either": 15,
-      "shared": 15,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "README.es.md",
       "b": "README.it.md",
-      "either": 15,
-      "shared": 15,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "README.es.md",
       "b": "README.ja.md",
-      "either": 15,
-      "shared": 15,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "README.es.md",
+      "b": "README.md",
+      "either": 16,
+      "shared": 11,
+      "strength": 0.6875
+    },
+    {
+      "a": "README.es.md",
       "b": "README.pt-BR.md",
-      "either": 15,
-      "shared": 15,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "README.es.md",
       "b": "README.zh.md",
-      "either": 15,
-      "shared": 15,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "README.fr.md",
       "b": "README.hi.md",
-      "either": 15,
-      "shared": 15,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "README.fr.md",
       "b": "README.it.md",
-      "either": 15,
-      "shared": 15,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "README.fr.md",
       "b": "README.ja.md",
-      "either": 15,
-      "shared": 15,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "README.fr.md",
+      "b": "README.md",
+      "either": 16,
+      "shared": 11,
+      "strength": 0.6875
+    },
+    {
+      "a": "README.fr.md",
       "b": "README.pt-BR.md",
-      "either": 15,
-      "shared": 15,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "README.fr.md",
       "b": "README.zh.md",
-      "either": 15,
-      "shared": 15,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "README.hi.md",
       "b": "README.it.md",
-      "either": 15,
-      "shared": 15,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "README.hi.md",
       "b": "README.ja.md",
-      "either": 15,
-      "shared": 15,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "README.hi.md",
+      "b": "README.md",
+      "either": 16,
+      "shared": 11,
+      "strength": 0.6875
+    },
+    {
+      "a": "README.hi.md",
       "b": "README.pt-BR.md",
-      "either": 15,
-      "shared": 15,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "README.hi.md",
       "b": "README.zh.md",
-      "either": 15,
-      "shared": 15,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "README.it.md",
       "b": "README.ja.md",
-      "either": 15,
-      "shared": 15,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "README.it.md",
+      "b": "README.md",
+      "either": 16,
+      "shared": 11,
+      "strength": 0.6875
+    },
+    {
+      "a": "README.it.md",
       "b": "README.pt-BR.md",
-      "either": 15,
-      "shared": 15,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "README.it.md",
       "b": "README.zh.md",
-      "either": 15,
-      "shared": 15,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "README.ja.md",
+      "b": "README.md",
+      "either": 16,
+      "shared": 11,
+      "strength": 0.6875
+    },
+    {
+      "a": "README.ja.md",
       "b": "README.pt-BR.md",
-      "either": 15,
-      "shared": 15,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "README.ja.md",
       "b": "README.zh.md",
-      "either": 15,
-      "shared": 15,
+      "either": 13,
+      "shared": 13,
       "strength": 1
+    },
+    {
+      "a": "README.md",
+      "b": "README.pt-BR.md",
+      "either": 16,
+      "shared": 11,
+      "strength": 0.6875
+    },
+    {
+      "a": "README.md",
+      "b": "README.zh.md",
+      "either": 16,
+      "shared": 11,
+      "strength": 0.6875
     },
     {
       "a": "README.pt-BR.md",
       "b": "README.zh.md",
-      "either": 15,
-      "shared": 15,
+      "either": 13,
+      "shared": 13,
       "strength": 1
-    },
-    {
-      "a": "STORE_LISTING.md",
-      "b": "docs/BETA_GUIDE.md",
-      "either": 5,
-      "shared": 5,
-      "strength": 1
-    },
-    {
-      "a": "STORE_LISTING.md",
-      "b": "docs/RELEASE_PROCESS.md",
-      "either": 6,
-      "shared": 4,
-      "strength": 0.666667
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 21,
-      "shared": 21,
+      "either": 22,
+      "shared": 22,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 21,
-      "shared": 21,
+      "either": 22,
+      "shared": 22,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 21,
-      "shared": 21,
+      "either": 22,
+      "shared": 22,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 21,
-      "shared": 21,
+      "either": 22,
+      "shared": 22,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 21,
-      "shared": 21,
+      "either": 22,
+      "shared": 22,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 21,
-      "shared": 21,
+      "either": 22,
+      "shared": 22,
       "strength": 1
-    },
-    {
-      "a": "docs/BETA_GUIDE.md",
-      "b": "docs/RELEASE_PROCESS.md",
-      "either": 6,
-      "shared": 4,
-      "strength": 0.666667
-    },
-    {
-      "a": "docs/INSTALL_RUNBOOK.md",
-      "b": "docs/RELEASE_PROCESS.md",
-      "either": 6,
-      "shared": 4,
-      "strength": 0.666667
-    },
-    {
-      "a": "docs/RELEASE_PROCESS.md",
-      "b": "docs/VERIFY_RELEASE.md",
-      "either": 6,
-      "shared": 4,
-      "strength": 0.666667
     },
     {
       "a": "rust/Cargo.lock",
       "b": "rust/Cargo.toml",
-      "either": 11,
-      "shared": 10,
-      "strength": 0.909091
+      "either": 10,
+      "shared": 9,
+      "strength": 0.9
+    },
+    {
+      "a": "rust/src/open.rs",
+      "b": "rust/tests/bundle_tests.rs",
+      "either": 9,
+      "shared": 6,
+      "strength": 0.666667
     },
     {
       "a": "rust/src/open.rs",
       "b": "rust/tests/edge_tests.rs",
-      "either": 14,
+      "either": 10,
       "shared": 7,
-      "strength": 0.5
+      "strength": 0.7
     },
     {
       "a": "rust/src/open.rs",
       "b": "rust/tests/review_tests.rs",
-      "either": 13,
-      "shared": 10,
-      "strength": 0.769231
+      "either": 9,
+      "shared": 7,
+      "strength": 0.777778
+    },
+    {
+      "a": "rust/src/open.rs",
+      "b": "rust/tests/runtrace_tests.rs",
+      "either": 8,
+      "shared": 4,
+      "strength": 0.5
     },
     {
       "a": "rust/src/review.rs",
       "b": "rust/src/ui.rs",
-      "either": 30,
-      "shared": 18,
-      "strength": 0.6
+      "either": 24,
+      "shared": 14,
+      "strength": 0.583333
     },
     {
       "a": "rust/src/review.rs",
-      "b": "rust/tests/review_tests.rs",
-      "either": 22,
-      "shared": 11,
-      "strength": 0.5
+      "b": "rust/src/ui_tests.rs",
+      "either": 24,
+      "shared": 13,
+      "strength": 0.541667
     },
     {
       "a": "rust/src/ui.rs",
       "b": "rust/src/ui_tests.rs",
-      "either": 31,
-      "shared": 19,
-      "strength": 0.612903
+      "either": 25,
+      "shared": 18,
+      "strength": 0.72
     },
     {
-      "a": "site/src/content/docs/handbook/beginners.md",
-      "b": "site/src/content/docs/handbook/index.md",
-      "either": 6,
-      "shared": 4,
-      "strength": 0.666667
+      "a": "rust/tests/bundle_tests.rs",
+      "b": "rust/tests/edge_tests.rs",
+      "either": 12,
+      "shared": 6,
+      "strength": 0.5
     },
     {
-      "a": "site/src/content/docs/handbook/beginners.md",
-      "b": "site/src/site-config.ts",
-      "either": 6,
+      "a": "rust/tests/bundle_tests.rs",
+      "b": "rust/tests/review_tests.rs",
+      "either": 11,
+      "shared": 6,
+      "strength": 0.545455
+    },
+    {
+      "a": "rust/tests/edge_tests.rs",
+      "b": "rust/tests/review_tests.rs",
+      "either": 12,
+      "shared": 7,
+      "strength": 0.583333
+    },
+    {
+      "a": "rust/tests/edge_tests.rs",
+      "b": "rust/tests/runtrace_tests.rs",
+      "either": 10,
       "shared": 5,
-      "strength": 0.833333
+      "strength": 0.5
     },
     {
       "a": "site/src/content/docs/handbook/delta-analysis.md",
@@ -3076,20 +3069,6 @@
       "either": 7,
       "shared": 5,
       "strength": 0.714286
-    },
-    {
-      "a": "site/src/content/docs/handbook/index.md",
-      "b": "site/src/site-config.ts",
-      "either": 7,
-      "shared": 4,
-      "strength": 0.571429
-    },
-    {
-      "a": "src/ScalarScope/ViewModels/ComparisonViewModel.cs",
-      "b": "src/ScalarScope/Views/ComparisonPage.xaml",
-      "either": 7,
-      "shared": 4,
-      "strength": 0.571429
     }
   ],
   "parameters": {
@@ -3102,16 +3081,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-11-12T19:04:08-05:00",
+    "headDate": "2026-11-12T19:30:44-05:00",
     "inScopeFiles": 489,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 95,
+    "qualifyingCommits": 74,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-05-17T00:04:08.000Z",
+    "since": "2026-05-17T00:30:44.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
@@ -3127,7 +3106,7 @@
     ],
     "sourceFileReach": 20,
     "sourceFileRise": 25,
-    "sourceFilesReachingStrongFloor": 8,
+    "sourceFilesReachingStrongFloor": 5,
     "strength": 0.5,
     "windowDays": 180
   },

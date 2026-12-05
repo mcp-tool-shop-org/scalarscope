@@ -29,7 +29,7 @@
           "path": ".github/workflows/build.yml"
         },
         {
-          "hash": "ae340d20d4b0515094b775bb7f042df00865901bcba7b85de3db477e4a8fea2e",
+          "hash": "5ecd1b34bda7e52b63f6586f513df8720cfe37946f48c340f783d71d66d4f5bb",
           "path": ".github/workflows/coverage.yml"
         },
         {
@@ -3137,11 +3137,11 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "c1bd8712acaa54bf3eb1950f18c3797199ccc670e5b994d74a9cc77336b322bb",
+          "hash": "3124ecf7aa647ac934e20e47ef606f183c64ee22295ccb516a0416c9a648dcbc",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "3d6a0ba855f8b5fdd67cf410eca7311b73b2cc857a2758f8899d0b4c8e9528d9",
+          "hash": "0b160438385bead1ea3bcf51bd088c6fd3974229021a376667dab925ee301398",
           "path": "site/package.json"
         },
         {
@@ -4926,13 +4926,26 @@
       ],
       "triggers": [
         {
-          "event": "pull_request"
+          "event": "pull_request",
+          "paths-ignore": [
+            "**/*.md",
+            ".gitignore",
+            "LICENSE"
+          ]
         },
         {
           "branches": [
             "main"
           ],
-          "event": "push"
+          "event": "push",
+          "paths-ignore": [
+            "**/*.md",
+            ".gitignore",
+            "LICENSE"
+          ]
+        },
+        {
+          "event": "workflow_dispatch"
         }
       ],
       "uses": [
@@ -5446,7 +5459,7 @@
   "edges": [],
   "engine": "1.26.0",
   "generatedFrom": {
-    "commit": "51b0464ad98677a4a47686caedde8bcc29c2345f",
+    "commit": "874ba6abd2a9c49b3cd468c812c687887aac8fae",
     "tracked": 484
   },
   "landings": [

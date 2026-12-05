@@ -36,29 +36,50 @@
   "changes": {
     "fileCounts": {
       "added": 0,
-      "changed": 5,
+      "changed": 3,
       "moved": 0,
-      "parts": 3,
+      "parts": 2,
       "removed": 0
     },
     "items": [
       {
+        "kind": "door",
+        "sentence": "Coverage's pull request trigger now also names `**/*.md`, `.gitignore` and `LICENSE`.",
+        "subjects": [
+          ".github/workflows/coverage.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "Coverage's push trigger now also names `**/*.md`, `.gitignore` and `LICENSE`.",
+        "subjects": [
+          ".github/workflows/coverage.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "Coverage now also starts by hand.",
+        "subjects": [
+          ".github/workflows/coverage.yml"
+        ]
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-11-11; 5 files changed content.",
+        "sentence": "3 files changed content, across 2 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "8e5060c64c88b1b92d99667fcc729060808507da",
-      "generatedAt": "2026-11-11T22:39:35.574Z"
+      "commit": "51b0464ad98677a4a47686caedde8bcc29c2345f",
+      "generatedAt": "2026-11-13T00:07:40.803Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [
     {
       "a": "rust/src/open.rs",
       "b": "rust/tests/review_tests.rs",
-      "either": 13,
+      "either": 9,
       "partLabels": [
         "rust",
         "rust"
@@ -68,27 +89,12 @@
         "rust"
       ],
       "relation": "inside",
-      "shared": 10
+      "shared": 7
     },
     {
       "a": "rust/src/ui.rs",
       "b": "rust/src/ui_tests.rs",
-      "either": 31,
-      "partLabels": [
-        "rust",
-        "rust"
-      ],
-      "parts": [
-        "rust",
-        "rust"
-      ],
-      "relation": "inside",
-      "shared": 19
-    },
-    {
-      "a": "rust/src/review.rs",
-      "b": "rust/src/ui.rs",
-      "either": 30,
+      "either": 25,
       "partLabels": [
         "rust",
         "rust"
@@ -101,24 +107,9 @@
       "shared": 18
     },
     {
-      "a": "rust/src/review.rs",
-      "b": "rust/tests/review_tests.rs",
-      "either": 22,
-      "partLabels": [
-        "rust",
-        "rust"
-      ],
-      "parts": [
-        "rust",
-        "rust"
-      ],
-      "relation": "inside",
-      "shared": 11
-    },
-    {
       "a": "rust/src/open.rs",
       "b": "rust/tests/edge_tests.rs",
-      "either": 14,
+      "either": 10,
       "partLabels": [
         "rust",
         "rust"
@@ -129,14 +120,44 @@
       ],
       "relation": "inside",
       "shared": 7
+    },
+    {
+      "a": "rust/src/open.rs",
+      "b": "rust/tests/bundle_tests.rs",
+      "either": 9,
+      "partLabels": [
+        "rust",
+        "rust"
+      ],
+      "parts": [
+        "rust",
+        "rust"
+      ],
+      "relation": "inside",
+      "shared": 6
+    },
+    {
+      "a": "rust/src/review.rs",
+      "b": "rust/src/ui.rs",
+      "either": 24,
+      "partLabels": [
+        "rust",
+        "rust"
+      ],
+      "parts": [
+        "rust",
+        "rust"
+      ],
+      "relation": "inside",
+      "shared": 14
     }
   ],
   "changesTogetherNote": [
     "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
-    "Window: 180 days; a pair counts from 3 shared commits, since 8 source files reach 10 revisions; the floor rises to 10 when 25 do."
+    "Window: 180 days; a pair counts from 3 shared commits, since 5 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "51b0464ad98677a4a47686caedde8bcc29c2345f",
+  "commit": "874ba6abd2a9c49b3cd468c812c687887aac8fae",
   "defaultBranch": "main",
   "derived": "10 parts, mostly C# (181 files), Rust (40), CSS (2), PowerShell (2), TypeScript (2), Astro (1), JavaScript (1), Python (1) and shell (1). Work enters through 7 doors; the busiest is Build and Test, which reaches 4 parts. It deploys a site to GitHub Pages. People run scalarscope.",
   "doors": [
@@ -282,8 +303,9 @@
       ],
       "stages": [],
       "triggers": [
-        "on a pull request",
-        "on a push to main"
+        "on a pull request except when only **/*.md, .gitignore or LICENSE change",
+        "on a push to main except when only **/*.md, .gitignore or LICENSE change",
+        "or by hand"
       ]
     },
     {
@@ -407,7 +429,7 @@
   "edges": [],
   "engine": "1.26.0",
   "generated": [],
-  "generatedAt": "2026-11-13T00:07:40.803Z",
+  "generatedAt": "2026-12-05T18:41:25.459Z",
   "limits": [
     "5 writes and 4 reads use paths built at run time and are not named here.",
     "5 writes and 12 reads go to a path their caller passes, not to this repository.",
