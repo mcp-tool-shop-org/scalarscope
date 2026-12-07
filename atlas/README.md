@@ -1,6 +1,6 @@
 # scalarscope: how it works
 
-Mapped at 2026-12-07 from commit d8c22d7 by Atlas 1.28.0.
+Mapped at 2026-12-07 from commit 0bccea3 by Atlas 1.28.0.
 
 ## What this is
 
@@ -8,16 +8,9 @@ A review of two machine-learning runs. The app is the Rust program in rust/, pac
 
 10 parts, mostly C# (181 files), Rust (44), CSS (2), PowerShell (2), TypeScript (2), Astro (1), JavaScript (1), Python (1) and shell (1). Work enters through 11 doors; the busiest is Build and Test, which reaches 4 parts. It deploys a site to GitHub Pages. People run scalarscope. bundle_verify_open, geometry_and_runtrace and open_text are commands built from rust/fuzz (nothing ships them).
 
-## What changed since 2026-12-05 (192c146)
+## What changed since 2026-12-07 (d8c22d7)
 
-- Coverage now also runs rust/tests/fuzz_corpus_tests.rs.
-- OpenSSF Scorecard (.github/workflows/scorecard.yml) is a new door. It starts on a `branch_protection_rule` event; on a schedule (`19 21 * * 4`), Thursday at 21:19 UTC; or by hand. It runs no file this map can see.
-- bundle_verify_open (rust/fuzz/Cargo.toml) is a new command. It runs rust/fuzz/fuzz_targets/bundle_verify_open.rs.
-- And 2 more changes to doors.
-- rust/fuzz/fuzz_targets/bundle_verify_open.rs is now read by rust/fuzz/Cargo.toml.
-- rust/fuzz/fuzz_targets/geometry_and_runtrace.rs is now read by rust/fuzz/Cargo.toml.
-- rust/fuzz/fuzz_targets/open_text.rs is now read by rust/fuzz/Cargo.toml.
-- 8 files added and 24 changed content, across 8 parts.
+Nothing structural changed since 2026-12-07; 1 file removed and 2 changed content.
 
 ## What comes in
 
@@ -73,11 +66,10 @@ packaging and src hold only C# and PowerShell files, which this map does not rea
 
 ## What tends to change together
 
-- **rust/src/open.rs** and **rust/tests/review_tests.rs** changed together in 10 of 13 commits, inside the rust part.
+- **rust/src/open.rs** and **rust/tests/review_tests.rs** changed together in 10 of 14 commits, inside the rust part.
 - **rust/src/ui.rs** and **rust/src/ui_tests.rs** changed together in 19 of 31 commits, inside the rust part.
 - **rust/src/review.rs** and **rust/src/ui.rs** changed together in 18 of 30 commits, inside the rust part.
 - **rust/src/review.rs** and **rust/tests/review_tests.rs** changed together in 11 of 22 commits, inside the rust part.
-- **rust/src/open.rs** and **rust/tests/edge_tests.rs** changed together in 7 of 14 commits, inside the rust part.
 
 Confidence is low: fewer than 25 source files reach 10 revisions in the window.
 

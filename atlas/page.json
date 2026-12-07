@@ -35,84 +35,32 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 8,
+      "added": 0,
       "assigned": 0,
-      "changed": 24,
+      "changed": 2,
       "moved": 0,
-      "parts": 8,
-      "removed": 0,
+      "parts": 2,
+      "removed": 1,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "door",
-        "sentence": "Coverage now also runs rust/tests/fuzz_corpus_tests.rs.",
-        "subjects": [
-          ".github/workflows/coverage.yml",
-          "rust/tests/fuzz_corpus_tests.rs"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "OpenSSF Scorecard (.github/workflows/scorecard.yml) is a new door. It starts on a `branch_protection_rule` event; on a schedule (`19 21 * * 4`), Thursday at 21:19 UTC; or by hand. It runs no file this map can see.",
-        "subjects": [
-          ".github/workflows/scorecard.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "bundle_verify_open (rust/fuzz/Cargo.toml) is a new command. It runs rust/fuzz/fuzz_targets/bundle_verify_open.rs.",
-        "subjects": [
-          "rust/fuzz/Cargo.toml",
-          "rust/fuzz/fuzz_targets/bundle_verify_open.rs"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "And 2 more changes to doors.",
-        "subjects": []
-      },
-      {
-        "kind": "landing",
-        "sentence": "rust/fuzz/fuzz_targets/bundle_verify_open.rs is now read by rust/fuzz/Cargo.toml.",
-        "subjects": [
-          "rust/fuzz/fuzz_targets/bundle_verify_open.rs",
-          "rust/fuzz/Cargo.toml"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "rust/fuzz/fuzz_targets/geometry_and_runtrace.rs is now read by rust/fuzz/Cargo.toml.",
-        "subjects": [
-          "rust/fuzz/fuzz_targets/geometry_and_runtrace.rs",
-          "rust/fuzz/Cargo.toml"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "rust/fuzz/fuzz_targets/open_text.rs is now read by rust/fuzz/Cargo.toml.",
-        "subjects": [
-          "rust/fuzz/fuzz_targets/open_text.rs",
-          "rust/fuzz/Cargo.toml"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "8 files added and 24 changed content, across 8 parts.",
+        "sentence": "Nothing structural changed since 2026-12-07; 1 file removed and 2 changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "192c1467378181ff5ed35cef9ae8c97d56cfaefa",
-      "generatedAt": "2026-12-05T19:45:17.827Z"
+      "commit": "d8c22d74dda9f6a1cb825f264e9826b91e127ba5",
+      "generatedAt": "2026-12-07T17:55:11.104Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [
     {
       "a": "rust/src/open.rs",
       "b": "rust/tests/review_tests.rs",
-      "either": 13,
+      "either": 14,
       "partLabels": [
         "rust",
         "rust"
@@ -168,21 +116,6 @@
       ],
       "relation": "inside",
       "shared": 11
-    },
-    {
-      "a": "rust/src/open.rs",
-      "b": "rust/tests/edge_tests.rs",
-      "either": 14,
-      "partLabels": [
-        "rust",
-        "rust"
-      ],
-      "parts": [
-        "rust",
-        "rust"
-      ],
-      "relation": "inside",
-      "shared": 7
     }
   ],
   "changesTogetherNote": [
@@ -190,7 +123,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 8 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "d8c22d74dda9f6a1cb825f264e9826b91e127ba5",
+  "commit": "0bccea38b00717ec9a2cbea9973d2566b556ff52",
   "defaultBranch": "main",
   "derived": "10 parts, mostly C# (181 files), Rust (44), CSS (2), PowerShell (2), TypeScript (2), Astro (1), JavaScript (1), Python (1) and shell (1). Work enters through 11 doors; the busiest is Build and Test, which reaches 4 parts. It deploys a site to GitHub Pages. People run scalarscope. bundle_verify_open, geometry_and_runtrace and open_text are commands built from rust/fuzz (nothing ships them).",
   "doors": [
@@ -570,7 +503,7 @@
   "edges": [],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-07T17:55:11.104Z",
+  "generatedAt": "2026-12-07T18:17:26.364Z",
   "limits": [
     "5 writes and 4 reads use paths built at run time and are not named here.",
     "5 writes and 12 reads go to a path their caller passes, not to this repository.",

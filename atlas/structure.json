@@ -9,10 +9,6 @@
       "externals": 0,
       "files": [
         {
-          "hash": "d65efc4949a7a49bd537641c6ed86d4240b50f38a622a45128c5afe36d7eab9b",
-          "path": ".github/CODEOWNERS"
-        },
-        {
           "hash": "007ecff77cea0c64f1fddd25966d15c3016e7030d8d2e49d9771cfc7cf002174",
           "path": ".github/ISSUE_TEMPLATE/bug_report.md"
         },
@@ -29,7 +25,7 @@
           "path": ".github/PULL_REQUEST_TEMPLATE.md"
         },
         {
-          "hash": "bc66c649edbe5eab7c2d8f2fd6f511e185c605567226499db12eae219f4d98b2",
+          "hash": "d642e96e0f397c7ca94a872e694fe7ba9321295423aa9d91ffa92d95b858a145",
           "path": ".github/dependabot.yml"
         },
         {
@@ -426,7 +422,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "4974300ba01b0ca11b49b6764e31274f3d066522fbab75548f011ced6d76cc7a",
+          "hash": "5c66057bc30dd847394b2ec436f1ad9fd4324e370d7b7867a758405ed7868aa8",
           "path": "README.md"
         },
         {
@@ -5954,8 +5950,8 @@
   "edges": [],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "d8c22d74dda9f6a1cb825f264e9826b91e127ba5",
-    "tracked": 492
+    "commit": "0bccea38b00717ec9a2cbea9973d2566b556ff52",
+    "tracked": 491
   },
   "landings": [
     {
