@@ -14,6 +14,6 @@ egui_plot = "0.37"
 rfd = "0.18"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-sha2 = "0.10"
+sha2 = "0.11"
 workbench = { git = "https://github.com/mcp-tool-shop-org/runforge", rev = "ca3aae27d22558f4614bee436704c63dcb0cd663" }
 zip = { version = "9.0.5", default-features = false, features = ["deflate"] }
