@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.2] - 2026-12-07
+
+### Security
+- Resolved all Rust dependency advisories (`serde_json` 1.0.157, `url` 2.5.9, `rustix` 1.1.6, `tokio` 1.54.1; upgraded `rfd` to 0.18 and trimmed unused Wayland/AccessKit Linux-only default features from `eframe` to remove unmaintained `ttf-parser`, `zbus_names`, `zvariant`, and `zvariant_derive`).
+- Hardened GitHub Actions workflows with top-level `permissions: {}` and explicit least-privilege job-level permissions across all workflows.
+- Added SLSA build provenance attestation (`actions/attest-build-provenance`) and `.sigstore.json` bundle upload to the release workflow.
+- Added `.github/dependabot.yml` (weekly updates across `github-actions`, `cargo`, `nuget`, and `npm`) and `.github/CODEOWNERS`.
+- Added `cargo-fuzz` targets under `rust/fuzz/` (`open_text`, `bundle_verify_open`, `geometry_and_runtrace`) and deterministic mutation/corpus tests in `rust/tests/fuzz_corpus_tests.rs`.
+
+### Fixed
+- Guarded `next_step` increment against `i64::MAX` integer overflow in CSV and runtime log parsers (`rust/src/open.rs`).
+
 ### Changed
 - On a pair of per-step geometry exports, the ΔĀ and ΔO tiles carry a caveat: "Per-step readings vary between seeds of the same condition; drift exports are the comparable view." Two seeds of the same condition can fire both on dialogue noise alone, as aspire-si's seed 43 and 44 runs show. A line under the tiles names the tiles it applies to, and the Why panel repeats it. No reading changes.
 

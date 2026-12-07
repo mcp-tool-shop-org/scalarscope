@@ -366,7 +366,7 @@ pub fn open_log(text: &str, label: &str) -> Result<Side, String> {
             continue;
         }
         let at = step.unwrap_or(next_step);
-        next_step = at + 1;
+        next_step = at.saturating_add(1);
         let Some(sample) = sample.filter(|value| value.is_finite()) else {
             continue;
         };
@@ -577,7 +577,7 @@ fn open_csv(text: &str, label: &str) -> Result<Side, String> {
             .and_then(|index| cells.get(index))
             .and_then(|cell| cell.parse::<i64>().ok())
             .unwrap_or(next_step);
-        next_step = step + 1;
+        next_step = step.saturating_add(1);
         steps.push(step);
         latency.push(sample);
         if let Some(index) = throughput_at {
