@@ -10,8 +10,7 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   build-release:
@@ -27,8 +26,8 @@ jobs:
     - name: Reject a tag that is not the Store identity
       shell: pwsh
       run: |
-        if ($env:GITHUB_REF -ne 'refs/tags/v3.1.1.0') {
-          throw "Release runs only for refs/tags/v3.1.1.0. A manual run from another ref is refused. The Store identity stays 3.1.1.0."
+        if ($env:GITHUB_REF -ne 'refs/tags/v3.1.2.0') {
+          throw "Release runs only for refs/tags/v3.1.2.0. A manual run from another ref is refused. The Store identity stays 3.1.2.0."
         }
 
     - name: Setup Rust
@@ -58,6 +57,8 @@ jobs:
     runs-on: windows-latest
     permissions:
       contents: write
+      attestations: write
+      id-token: write
 
     steps:
     - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -69,6 +70,22 @@ jobs:
       with:
         name: store-package
         path: release
+
+    - name: Attest release artifacts (SLSA build provenance)
+      id: attest
+      uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+      with:
+        subject-path: release/*
+
+    - name: Stage Sigstore attestation bundle for release
+      shell: pwsh
+      env:
+        BUNDLE_PATH: ${{ steps.attest.outputs.bundle-path }}
+      run: |
+        if ([string]::IsNullOrWhiteSpace($env:BUNDLE_PATH) -or -not (Test-Path -LiteralPath $env:BUNDLE_PATH)) {
+          throw "actions/attest-build-provenance did not emit bundle-path ('$env:BUNDLE_PATH')."
+        }
+        Copy-Item -LiteralPath $env:BUNDLE_PATH -Destination "release/ScalarScope_3.1.2.0.sigstore.json" -Force
 
     - name: Create Release
       uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1

@@ -9,6 +9,10 @@
       "externals": 0,
       "files": [
         {
+          "hash": "d65efc4949a7a49bd537641c6ed86d4240b50f38a622a45128c5afe36d7eab9b",
+          "path": ".github/CODEOWNERS"
+        },
+        {
           "hash": "007ecff77cea0c64f1fddd25966d15c3016e7030d8d2e49d9771cfc7cf002174",
           "path": ".github/ISSUE_TEMPLATE/bug_report.md"
         },
@@ -25,24 +29,32 @@
           "path": ".github/PULL_REQUEST_TEMPLATE.md"
         },
         {
-          "hash": "26a3b254942c269b28cff625d66113a9dc305ad76048d6427a4d8a41717c00b4",
+          "hash": "bc66c649edbe5eab7c2d8f2fd6f511e185c605567226499db12eae219f4d98b2",
+          "path": ".github/dependabot.yml"
+        },
+        {
+          "hash": "15602bfe0803d844438344ec551c30e27b1aac7c2a305053ffb9c92c74f9aa9e",
           "path": ".github/workflows/build.yml"
         },
         {
-          "hash": "c599cf9f21f36c90ed90f56b412f9f0a0df05f2a15d224357505646b870d7b3c",
+          "hash": "ef5dcfa855d6bcae1777e2b30753a18a05ed1d905acdb778346f0930ef58eaa0",
           "path": ".github/workflows/coverage.yml"
         },
         {
-          "hash": "cc39b471a612a05477f6d27cd8435333ae823a40a38761e678ed769113f2f103",
+          "hash": "f06d5694a279a13eb274c55b50fc4d219c93c57d49dd51eaf7df704a2199bb4f",
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "801b8678e73158719674b68c689c1017feeea6f0b3d904579ced487106126f72",
+          "hash": "7b5236743605ee80b5eab82305f5d29fd4cd2ff32a8ed78bf7f834eda089ecc7",
           "path": ".github/workflows/publish.yml"
         },
         {
-          "hash": "4c4e622e520442cfe40495bc8f95c0d47a3de4d3b3adcbd2dc91213b52ca1ad0",
+          "hash": "4141a92648bd0173b2ddfe15ebc0d62aec734c4f6aea45cac541b215b7247119",
           "path": ".github/workflows/release.yml"
+        },
+        {
+          "hash": "e8074400ec456a649806c9db4c5e69e1767272c0f009d462aee58cb678a36f9f",
+          "path": ".github/workflows/scorecard.yml"
         }
       ],
       "globs": [
@@ -172,7 +184,7 @@
           "path": "docs/QUICK_REFERENCE.md"
         },
         {
-          "hash": "2037721a3ccc6706e3255f1a3a31c988b34c238b84cfa147b85af827a38e61a2",
+          "hash": "1f3b4730ffe1def1aae592bed5cb522e591a47199b7c2ffbc128fcc0640250e3",
           "path": "docs/RELEASE_PROCESS.md"
         },
         {
@@ -200,7 +212,7 @@
           "path": "docs/THESIS.md"
         },
         {
-          "hash": "7ac81890632a732973440ab446486bd002821e76e65801cdf05bf0bde9b09675",
+          "hash": "48dbbfc5c7d0a3f68482e9234e276c0db12320c141dc767c1e8c4f549d330e31",
           "path": "docs/VERIFY_RELEASE.md"
         },
         {
@@ -319,7 +331,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "ba3a8f8f491e6f5c2906dddf745a368f83f7c6cb8993684a6626cb8472da1aec",
+          "hash": "7ce094221ec2f5b53e1c0c1952e6492ce94f06bfdea23c9ffd34156a20f45012",
           "path": "packaging/AppxManifest.xml"
         },
         {
@@ -374,11 +386,11 @@
       "externals": 0,
       "files": [
         {
-          "hash": "44ee9382bba176303ee6d12f387246d8d7a5e22f271eceea9984e598a51af9d7",
+          "hash": "8db7d6eb5f129679fbb7198fc598a50ee49698f27c5d6e2f02bb2f8a8b5abd1f",
           "path": ".gitignore"
         },
         {
-          "hash": "f3cf0e7cc295343dc7e517c958d49233401b33c0566e9fb93cde77cfe7599fe0",
+          "hash": "4f6ae39d683f4253dda7d94f74a43edc365b43bc6139bee307bf5050a43288d9",
           "path": "CHANGELOG.md"
         },
         {
@@ -434,7 +446,7 @@
           "path": "SCORECARD.md"
         },
         {
-          "hash": "0bb6ed3a352d784237e9a161f490f0b03db1eaa26700820b0496a21907ebcc16",
+          "hash": "c6741282c73456520c10236cf1cee6845e513d028ddbc5260b582c6bc0f39cfa",
           "path": "SECURITY.md"
         },
         {
@@ -470,7 +482,7 @@
           "path": "logo.png"
         },
         {
-          "hash": "bc86aea76841879e8b753937955f1593d7da30628399a665eaea2d1291a492f3",
+          "hash": "cb10da44ef4f6b22408e7df63dfd02e22b491ee08d825022267801e0bf490689",
           "path": "passport.json"
         },
         {
@@ -502,21 +514,24 @@
       "dynamicSpawnsInTests": 0,
       "dynamicWrites": 5,
       "entryPoints": [
+        "rust/fuzz/fuzz_targets/bundle_verify_open.rs",
+        "rust/fuzz/fuzz_targets/geometry_and_runtrace.rs",
+        "rust/fuzz/fuzz_targets/open_text.rs",
         "rust/src/lib.rs",
         "rust/src/main.rs"
       ],
       "externals": 0,
       "files": [
         {
-          "hash": "a7bf7e79945dd48d97c547cd4f83de7b3448f13a308749ce4d9ed810c643ce13",
+          "hash": "bb0eaf0da20a674557e3070d3ed99978c32911e0d88be1a03bc43d002d6bc5df",
           "path": "rust/Cargo.lock"
         },
         {
-          "hash": "597c33349bfaba06b7fb785e1072901e04ccb399428b602177ceb2c80bc5e92e",
+          "hash": "ea06d8d23edb6e1c6c5fceeb264af489a5b3e464d84b133c5c5b22cc21b6e11b",
           "path": "rust/Cargo.toml"
         },
         {
-          "hash": "573618b1ec317d7f7d8c20beec3dd6546ed6aef4cf2a6e8ee5175502220aa898",
+          "hash": "72347f504897968d6f37cf44b8514634999edfc2866425b59cae55fffc58f6fb",
           "path": "rust/app.manifest"
         },
         {
@@ -715,6 +730,45 @@
               "name": "main"
             }
           ]
+        },
+        {
+          "hash": "7dcb3ac43282deb988edf1cb44dff4666c0511cc00d0e188540aa3d488cd8bcc",
+          "path": "rust/fuzz/Cargo.toml"
+        },
+        {
+          "hash": "8f077303c00b29d3a557566b59b5c0b185e3d9e378cfe84341dc769b41dfdd45",
+          "importsFiles": [
+            "rust/src/bundle.rs"
+          ],
+          "path": "rust/fuzz/fuzz_targets/bundle_verify_open.rs"
+        },
+        {
+          "hash": "b46862f9f316d184acc3172441d7933b4a25aa57085d3c08ac3b1821d69a4ffd",
+          "importOrder": [
+            "rust/src/geometry_deltas.rs",
+            "rust/src/geometry.rs",
+            "rust/src/runtrace.rs"
+          ],
+          "importsFiles": [
+            "rust/src/geometry.rs",
+            "rust/src/geometry_deltas.rs",
+            "rust/src/runtrace.rs"
+          ],
+          "path": "rust/fuzz/fuzz_targets/geometry_and_runtrace.rs"
+        },
+        {
+          "hash": "be4d54f260b6477cc52074ee469e314a018f4cf59f6d06af488d3ee5fac29238",
+          "importOrder": [
+            "rust/src/open.rs",
+            "rust/src/knobs.rs",
+            "rust/src/lib.rs"
+          ],
+          "importsFiles": [
+            "rust/src/knobs.rs",
+            "rust/src/lib.rs",
+            "rust/src/open.rs"
+          ],
+          "path": "rust/fuzz/fuzz_targets/open_text.rs"
         },
         {
           "hash": "ddb2e2af72081a81e599d6bcedbe421fdb71bba0dd0827c3d1f106c894d5f9d5",
@@ -1024,7 +1078,7 @@
               "line": 757
             }
           ],
-          "hash": "52909684ddec062d6ef615d74cd9d4f46f29d0bb2aa892dd46732d67eae6c9af",
+          "hash": "8d45d73d9ba70c970e190ce022e375716aa839d38a93aef90d9c6d0c562eaa09",
           "importsFiles": [
             "rust/src/geometry.rs",
             "rust/src/knobs.rs",
@@ -2992,6 +3046,30 @@
           "path": "rust/tests/fixtures/workbench/generate.py"
         },
         {
+          "hash": "e82580b6b8882aaa9dc23cdd504b85220eb5a7b024ae418304e3c448aa0d43a2",
+          "importOrder": [
+            "rust/src/bundle.rs",
+            "rust/src/geometry.rs",
+            "rust/src/geometry_deltas.rs",
+            "rust/src/knobs.rs",
+            "rust/src/open.rs",
+            "rust/src/runtrace.rs",
+            "rust/src/lib.rs"
+          ],
+          "importsFiles": [
+            "rust/src/bundle.rs",
+            "rust/src/geometry.rs",
+            "rust/src/geometry_deltas.rs",
+            "rust/src/knobs.rs",
+            "rust/src/lib.rs",
+            "rust/src/open.rs",
+            "rust/src/runtrace.rs"
+          ],
+          "library": "rust/src/lib.rs",
+          "path": "rust/tests/fuzz_corpus_tests.rs",
+          "testsInside": true
+        },
+        {
           "hash": "da13c3980edfffc8616bceac0a8f3a30e1aa24ee502744fe97a4f40db129acf2",
           "importsFiles": [
             "rust/src/geometry.rs",
@@ -3121,7 +3199,7 @@
       "testRunners": [
         "cargo test"
       ],
-      "testedBy": 21,
+      "testedBy": 22,
       "unresolvedSites": 0
     },
     {
@@ -3379,7 +3457,7 @@
         },
         {
           "constantOnly": true,
-          "hash": "eb279325c3ebd9685fa878ea298a9b946450f84f84fe69ae5aa57c382083fbf1",
+          "hash": "56e76a77b53a1d9d82694ec1f388e47a492aedb7f443915be6bddbacd0330c6c",
           "importNames": [
             {
               "form": "import",
@@ -3515,7 +3593,7 @@
           "path": "src/ScalarScope/Platforms/Windows/App.xaml.cs"
         },
         {
-          "hash": "421a2ca135f13eac05415a6c5c33585c31b3b02b6a714863f7561738008f96d4",
+          "hash": "d77e761197771e0d5046eaf75cf351706e675e13740a5dbc9d4411ab02e8fc35",
           "path": "src/ScalarScope/Platforms/Windows/Package.appxmanifest"
         },
         {
@@ -3611,7 +3689,7 @@
           "path": "src/ScalarScope/Resources/Styles/Styles.xaml"
         },
         {
-          "hash": "23b573362bb61111d269cc401c4fbcd4bbbd9f25b325d23259d5b6539ad053b7",
+          "hash": "0b6c44dfeec735afdc7aaa4d3c829caa9b9c66b934988a192d3cf26d70239fd0",
           "path": "src/ScalarScope/ScalarScope.csproj"
         },
         {
@@ -4374,7 +4452,7 @@
           "path": "tests/Fixtures/Bundles/dotnet-inference-review.scbundle"
         },
         {
-          "hash": "67216b27e5b013bc080e09f4de1e7a4ad217c138c553050b3d88c231a423b413",
+          "hash": "94f615b0584035f4dec4a283b0423231c18cc3c61d98c2e33bc3306941ca4402",
           "path": "tests/Fixtures/Bundles/rust-inference-review.scbundle"
         },
         {
@@ -4430,7 +4508,7 @@
           "path": "tests/ScalarScope.FixtureTests/ComparisonLogTests.cs"
         },
         {
-          "hash": "c6e0591ca72e0929b2d0361a4f74f81889c6b30206ee94bd5e9f63b3d985090b",
+          "hash": "03485164ac840f1a3dd7dba3133786cb7237c6a7f394a166b811b8b41b80c3be",
           "path": "tests/ScalarScope.FixtureTests/FeatureSliceTests.cs"
         },
         {
@@ -4442,7 +4520,7 @@
           "path": "tests/ScalarScope.FixtureTests/FixtureSmokeTests.cs"
         },
         {
-          "hash": "8e7b635f1cd0f5d9023ec659c9570c88fa62ae6a03199c06130fbba9e59c046e",
+          "hash": "d1a9939dd1996a875dff034961ba2a8d8b5f4504f5bb8e4f90a514cc120b2a42",
           "path": "tests/ScalarScope.FixtureTests/HealthFixTests.cs"
         },
         {
@@ -4466,7 +4544,7 @@
           "path": "tests/ScalarScope.FixtureTests/StageCShellTests.cs"
         },
         {
-          "hash": "0185376bfe86be2e3a9a3c5d5837fa991a06fb1583946f799a28376685b4fe7a",
+          "hash": "84039227983063d0369d9d88f859bc38441fdf52e5ed3eb21aa62001fba21a67",
           "path": "tests/ScalarScope.FixtureTests/StageCWordingTests.cs"
         },
         {
@@ -4482,7 +4560,7 @@
           "path": "tests/ScalarScope.FixtureTests/TraceReviewTests.cs"
         },
         {
-          "hash": "a830e7e0fb5d434f80cdfc13d51b2c569bb838c98479bf8e2989d9a60ca959db",
+          "hash": "f5021a31cef0a40a83fb8ed6b994d56f0416edbaaec1d366d86dca1450fa4481",
           "path": "tests/ScalarScope.FixtureTests/VersionConsistencyTests.cs"
         },
         {
@@ -4938,7 +5016,7 @@
         {
           "boundary": "rust",
           "depth": 0,
-          "files": 37
+          "files": 39
         }
       ],
       "readers": [],
@@ -5037,6 +5115,13 @@
         {
           "job": "test",
           "matched": true,
+          "path": "rust/tests/fuzz_corpus_tests.rs",
+          "runKind": "executes",
+          "via": "cargo test"
+        },
+        {
+          "job": "test",
+          "matched": true,
           "path": "rust/tests/geometry_delta_tests.rs",
           "runKind": "executes",
           "via": "cargo test"
@@ -5098,7 +5183,7 @@
           "via": "cargo test"
         }
       ],
-      "runsCount": 22,
+      "runsCount": 23,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -5115,7 +5200,7 @@
         {
           "coverage": true,
           "dir": "rust",
-          "files": 22,
+          "files": 23,
           "job": "test",
           "runner": "cargo test",
           "step": "Test"
@@ -5360,6 +5445,7 @@
       "mentions": [],
       "name": "Publish to NuGet",
       "permissions": [
+        "contents:read",
         "id-token:write"
       ],
       "pushes": false,
@@ -5438,6 +5524,17 @@
             "./packaging/pack.ps1"
           ],
           "step": "Pack the unsigned MSIX"
+        },
+        {
+          "dir": "",
+          "job": "publish",
+          "programs": [
+            "-or",
+            "Copy-Item",
+            "Test-Path",
+            "throw"
+          ],
+          "step": "Stage Sigstore attestation bundle for release"
         }
       ],
       "elsewhere": [],
@@ -5483,8 +5580,10 @@
       ],
       "name": "Release",
       "permissions": [
+        "attestations:write",
         "contents:read",
-        "contents:write"
+        "contents:write",
+        "id-token:write"
       ],
       "pushes": false,
       "reach": [
@@ -5559,6 +5658,7 @@
         }
       ],
       "uses": [
+        "actions/attest-build-provenance",
         "actions/checkout",
         "actions/download-artifact",
         "actions/upload-artifact",
@@ -5566,6 +5666,75 @@
         "softprops/action-gh-release"
       ],
       "usesWorkflowToken": true
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": ".github/workflows/scorecard.yml",
+      "jobs": [
+        {
+          "basis": "declared",
+          "name": "analysis",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        }
+      ],
+      "landings": [],
+      "mentions": [],
+      "name": "OpenSSF Scorecard",
+      "permissions": [
+        "actions:read",
+        "contents:read",
+        "id-token:write",
+        "security-events:write"
+      ],
+      "pushes": false,
+      "reach": [],
+      "readers": [],
+      "runs": [],
+      "runsCount": 0,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [
+        {
+          "event": "branch_protection_rule"
+        },
+        {
+          "cron": "19 21 * * 4",
+          "event": "schedule"
+        },
+        {
+          "event": "workflow_dispatch"
+        }
+      ],
+      "uses": [
+        "actions/checkout",
+        "actions/upload-artifact",
+        "github/codeql-action/upload-sarif",
+        "ossf/scorecard-action"
+      ],
+      "usesWorkflowToken": false
     },
     {
       "checksCount": 0,
@@ -5651,13 +5820,142 @@
       "triggers": [],
       "uses": [],
       "usesWorkflowToken": false
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": "rust/fuzz/Cargo.toml",
+      "kind": "command",
+      "landings": [],
+      "mentions": [],
+      "name": "bundle_verify_open",
+      "permissions": [],
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "rust",
+          "depth": 0,
+          "files": 13
+        }
+      ],
+      "readers": [],
+      "runs": [
+        {
+          "path": "rust/fuzz/fuzz_targets/bundle_verify_open.rs",
+          "runKind": "executes"
+        }
+      ],
+      "runsCount": 1,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [],
+      "unshipped": true,
+      "uses": [],
+      "usesWorkflowToken": false
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": "rust/fuzz/Cargo.toml",
+      "kind": "command",
+      "landings": [],
+      "mentions": [],
+      "name": "geometry_and_runtrace",
+      "permissions": [],
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "rust",
+          "depth": 0,
+          "files": 4
+        }
+      ],
+      "readers": [],
+      "runs": [
+        {
+          "path": "rust/fuzz/fuzz_targets/geometry_and_runtrace.rs",
+          "runKind": "executes"
+        }
+      ],
+      "runsCount": 1,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [],
+      "unshipped": true,
+      "uses": [],
+      "usesWorkflowToken": false
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": "rust/fuzz/Cargo.toml",
+      "kind": "command",
+      "landings": [],
+      "mentions": [],
+      "name": "open_text",
+      "permissions": [],
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "rust",
+          "depth": 0,
+          "files": 25
+        }
+      ],
+      "readers": [],
+      "runs": [
+        {
+          "path": "rust/fuzz/fuzz_targets/open_text.rs",
+          "runKind": "executes"
+        }
+      ],
+      "runsCount": 1,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [],
+      "unshipped": true,
+      "uses": [],
+      "usesWorkflowToken": false
     }
   ],
   "edges": [],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "192c1467378181ff5ed35cef9ae8c97d56cfaefa",
-    "tracked": 484
+    "commit": "d8c22d74dda9f6a1cb825f264e9826b91e127ba5",
+    "tracked": 492
   },
   "landings": [
     {
@@ -5743,6 +6041,39 @@
         }
       ],
       "target": "rust/Cargo.toml",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "rust/fuzz/Cargo.toml",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "rust/fuzz/fuzz_targets/bundle_verify_open.rs",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "rust/fuzz/Cargo.toml",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "rust/fuzz/fuzz_targets/geometry_and_runtrace.rs",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "rust/fuzz/Cargo.toml",
+          "call": "configuration",
+          "confidence": "config"
+        }
+      ],
+      "target": "rust/fuzz/fuzz_targets/open_text.rs",
       "writers": []
     },
     {
@@ -5962,7 +6293,7 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 103,
+  "testFiles": 104,
   "unassigned": [
     {
       "hash": "ad49e4674452bc0d29d4c241cf9aa952ffe06745e4a67547cb7fc46c8877bb9e",
