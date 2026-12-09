@@ -205,7 +205,7 @@ public class HealthFixTests
         yml.Should().Contain("actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a");
         yml.Should().Contain("actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c");
         yml.Should().Contain("actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8");
-        yml.Should().Contain("3.1.2.0");
+        yml.Should().Contain("3.1.2.1");
         yml.Should().Contain("permissions: {}");
         yml.Should().NotContain("llvm-tools");
 
