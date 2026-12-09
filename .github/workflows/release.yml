@@ -26,8 +26,8 @@ jobs:
     - name: Reject a tag that is not the Store identity
       shell: pwsh
       run: |
-        if ($env:GITHUB_REF -ne 'refs/tags/v3.1.2.0') {
-          throw "Release runs only for refs/tags/v3.1.2.0. A manual run from another ref is refused. The Store identity stays 3.1.2.0."
+        if ($env:GITHUB_REF -ne 'refs/tags/v3.1.2.1') {
+          throw "Release runs only for refs/tags/v3.1.2.1. A manual run from another ref is refused. The Store identity stays 3.1.2.1."
         }
 
     - name: Setup Rust
@@ -85,7 +85,7 @@ jobs:
         if ([string]::IsNullOrWhiteSpace($env:BUNDLE_PATH) -or -not (Test-Path -LiteralPath $env:BUNDLE_PATH)) {
           throw "actions/attest-build-provenance did not emit bundle-path ('$env:BUNDLE_PATH')."
         }
-        Copy-Item -LiteralPath $env:BUNDLE_PATH -Destination "release/ScalarScope_3.1.2.0.sigstore.json" -Force
+        Copy-Item -LiteralPath $env:BUNDLE_PATH -Destination "release/ScalarScope_3.1.2.1.sigstore.json" -Force
 
     - name: Create Release
       uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1

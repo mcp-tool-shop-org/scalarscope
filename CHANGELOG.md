@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.2.1] - 2026-12-08
+
+### Security
+- Added OpenSSF Scorecard and OpenSSF Best Practices Passing (`#17693`) badges alongside supply-chain pinning, least-privilege workflow permissions, SLSA provenance attestation, and `cargo-fuzz` coverage introduced in `3.1.2`.
+- Configured `.github/dependabot.yml` with `open-pull-requests-limit: 0` (security-updates-only mode) and removed `.github/CODEOWNERS` for solo-maintainer CI hygiene.
+
+### Changed
+- Bumped Windows Store package identity revision from `3.1.2.0` to `3.1.2.1` (`ApplicationVersion` `34`) and updated CI/release workflow artifact and tag gates in lockstep.
+
 ## [3.1.2] - 2026-12-07
 
 ### Security
