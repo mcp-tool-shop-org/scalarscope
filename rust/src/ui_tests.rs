@@ -281,6 +281,15 @@ fn number_keys_choose_views() {
     assert_eq!(super::pages::view_for_key(egui::Key::Num2), Some(super::View::Warmup));
     assert_eq!(super::pages::view_for_key(egui::Key::Num6), Some(super::View::HeatMap));
     assert_eq!(super::pages::view_for_key(egui::Key::A), None);
+
+    let none = egui::Modifiers::NONE;
+    let cmd = egui::Modifiers { command: true, ..Default::default() };
+    let alt = egui::Modifiers { alt: true, ..Default::default() };
+    assert_eq!(super::pages::shortcut_view(egui::Key::Num3, none, true), Some(super::View::Distribution));
+    assert_eq!(super::pages::shortcut_view(egui::Key::Num3, none, false), None);
+    assert_eq!(super::pages::shortcut_view(egui::Key::Num3, cmd, false), Some(super::View::Distribution));
+    assert_eq!(super::pages::shortcut_view(egui::Key::Num3, cmd, true), Some(super::View::Distribution));
+    assert_eq!(super::pages::shortcut_view(egui::Key::Num3, alt, false), None);
 }
 
 #[test]
@@ -300,8 +309,21 @@ fn each_view_exports_an_svg_and_a_png_round_trips() {
     ] {
         assert!(svg.starts_with("<svg") && svg.ends_with("</svg>"));
         assert!(svg.contains("base&lt;line&gt;"), "labels are escaped");
+        assert!(svg.contains(r#"role="img""#), "SVG must declare role=img");
+        assert!(svg.contains(r#"aria-labelledby="chart-title chart-desc""#), "SVG must reference title and desc");
+        assert!(svg.contains(r#"<title id="chart-title">"#), "SVG must include title");
+        assert!(svg.contains(r#"<desc id="chart-desc">"#), "SVG must include desc");
         assert_eq!(svg.matches("<svg").count(), 1);
     }
+    for svg in [
+        crate::svg::series(&review, colors),
+        crate::svg::warmup(&review, colors),
+        crate::svg::distribution(&review, colors, Some(10.0)),
+        crate::svg::spectrum(&review, colors),
+    ] {
+        assert!(svg.contains(r#"stroke-dasharray="6 4""#), "Path B must be dashed in SVG exports");
+    }
+    assert!(crate::svg::distribution(&review, colors, Some(10.0)).contains(r#"stroke-dasharray="2 3""#), "threshold must be dotted");
     let dir = std::env::temp_dir().join(format!("scalarscope-export-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
     let path = dir.join("view.svg");
@@ -772,7 +794,8 @@ fn mark_points_skip_an_index_the_series_does_not_have() {
     assert_eq!(super::mark_coords(&[Some(1.0), None], &[0, 4]), vec![[0.0, 1.0]]);
     assert_eq!(super::at_x(vec![[1.0, 5.0]], Some(&[0.0, 2.5])), vec![[2.5, 5.0]]);
     assert_eq!(super::x_of(3, None), 3.0);
-    let _line = super::series_line("A", Color32::WHITE, vec![[0.0, 1.0]]);
+    let _line = super::series_line("A", Color32::WHITE, vec![[0.0, 1.0]], false);
+    let _dashed = super::series_line("B", Color32::WHITE, vec![[0.0, 1.0]], true);
     assert_eq!(super::value_points(&[Some(1.0), None]), vec![[0.0, 1.0]]);
     assert_eq!(super::plain_points(&[2.0]), vec![[0.0, 2.0]]);
     assert_eq!(super::cdf_points(&[(3.0, 1.0)]), vec![[3.0, 1.0]]);
@@ -1095,4 +1118,145 @@ fn caveats_show_once_under_the_tiles_with_the_tiles_they_belong_to() {
     let tiles = [tile("ΔF", None), tile("ΔĀ", Some("Per-step readings vary.")), tile("ΔO", Some("Per-step readings vary."))];
     assert_eq!(super::caveat_lines(&tiles), vec!["ΔĀ, ΔO: Per-step readings vary.".to_string()]);
     assert!(super::caveat_lines(&tiles[..1]).is_empty());
+}
+
+fn relative_luminance(color: Color32) -> f64 {
+    let channel = |byte: u8| {
+        let s = f64::from(byte) / 255.0;
+        if s <= 0.04045 { s / 12.92 } else { ((s + 0.055) / 1.055).powf(2.4) }
+    };
+    0.2126 * channel(color.r()) + 0.7152 * channel(color.g()) + 0.0722 * channel(color.b())
+}
+
+fn contrast_ratio(a: Color32, b: Color32) -> f64 {
+    let (la, lb) = (relative_luminance(a), relative_luminance(b));
+    (la.max(lb) + 0.05) / (la.min(lb) + 0.05)
+}
+
+#[test]
+fn all_themes_and_color_vision_modes_meet_wcag_aa_contrast() {
+    let cases = [
+        (0u8, false),
+        (0, true),
+        (1, false),
+        (2, false),
+        (3, false),
+        (4, false),
+        (5, false),
+    ];
+    for (mode, hc) in cases {
+        let palette = prefs::series_palette(mode, hc);
+        for light in [false, true] {
+            let paint = Paint::themed(palette, light);
+            let theme_name = if light { "light" } else { "dark" };
+            for (token, color) in [
+                ("left", paint.left),
+                ("right", paint.right),
+                ("mark", paint.mark),
+                ("note", paint.note),
+                ("text", paint.text),
+            ] {
+                let ratio = contrast_ratio(color, paint.background);
+                assert!(
+                    ratio >= 4.5,
+                    "mode={mode} hc={hc} ({:?}) theme={theme_name} token={token} rgb={:?} bg={:?} contrast={ratio:.2}:1 < 4.5:1",
+                    palette.label,
+                    color.to_array(),
+                    paint.background.to_array(),
+                );
+            }
+        }
+    }
+    // Light mode must not reuse dark-mode palettes for deuteranopia, protanopia, or tritanopia.
+    for mode in [1u8, 2, 3] {
+        let palette = prefs::series_palette(mode, false);
+        let light = Paint::themed(palette, true);
+        let dark = Paint::themed(palette, false);
+        assert_ne!(light.left, dark.left, "light mode {mode} reused dark left color");
+        assert_ne!(light.right, dark.right, "light mode {mode} reused dark right color");
+        assert_ne!(light.mark, dark.mark, "light mode {mode} reused dark mark color");
+    }
+}
+
+fn collect_accesskit_update(app: &mut ScalarScopeApp) -> egui::accesskit::TreeUpdate {
+    let ctx = egui::Context::default();
+    ctx.enable_accesskit();
+    let raw = egui::RawInput {
+        screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::Vec2::new(1200.0, 900.0))),
+        time: Some(0.0),
+        ..Default::default()
+    };
+    let mut frame = eframe::Frame::_new_kittest();
+    let mut out = ctx.run_ui(raw, |ui| app.ui(ui, &mut frame));
+    let update = out.platform_output.accesskit_update.take().expect("accesskit tree update must be emitted");
+    out.drop_without_applying_deltas();
+    update
+}
+
+fn assert_input_nodes_are_labelled(page_name: &str, update: &egui::accesskit::TreeUpdate) {
+    use egui::accesskit::Role;
+    use std::collections::HashMap;
+    let nodes: HashMap<_, _> = update.nodes.iter().map(|(id, node)| (*id, node)).collect();
+    let mut checked = 0usize;
+    for (id, node) in &update.nodes {
+        let is_input = matches!(
+            node.role(),
+            Role::TextInput | Role::MultilineTextInput | Role::ComboBox | Role::Slider | Role::SpinButton
+        );
+        if !is_input {
+            continue;
+        }
+        checked += 1;
+        let has_label = node.label().is_some_and(|l| !l.trim().is_empty());
+        let has_labelled_by = node.labelled_by().iter().any(|label_id| {
+            nodes
+                .get(label_id)
+                .and_then(|label_node| label_node.value().or_else(|| label_node.label()))
+                .is_some_and(|text| !text.trim().is_empty())
+        });
+        assert!(
+            has_label || has_labelled_by,
+            "{page_name}: input node {id:?} role={:?} lacks label or valid labelled_by",
+            node.role()
+        );
+    }
+    assert!(checked > 0, "{page_name}: expected at least one interactive input node in AccessKit tree");
+}
+
+#[test]
+fn interactive_inputs_expose_accesskit_labels_on_all_four_pages() {
+    // 1. Settings
+    let mut settings_app = blank(None);
+    settings_app.page = super::Page::Settings;
+    assert_input_nodes_are_labelled("Settings", &collect_accesskit_update(&mut settings_app));
+
+    // 2. Guide
+    let mut guide_app = blank(None);
+    guide_app.page = super::Page::Guide;
+    assert_input_nodes_are_labelled("Guide", &collect_accesskit_update(&mut guide_app));
+
+    // 3. Workbench
+    let mut bench_app = blank(None);
+    bench_app.page = super::Page::Workbench;
+    bench_app.bench.runs = super::bench_page::open_runs(&[workbench_folder()]).unwrap();
+    assert_input_nodes_are_labelled("Workbench", &collect_accesskit_update(&mut bench_app));
+
+    // 4. Compare — Distribution (threshold Slider)
+    let mut dist_app = blank(None);
+    dist_app.page = super::Page::Compare;
+    dist_app.view = super::View::Distribution;
+    dist_app.left = Some(loaded("baseline.csv", &long_csv(12.0, 1)));
+    dist_app.right = Some(loaded("optimized.csv", &long_csv(8.0, 2)));
+    assert_input_nodes_are_labelled("Compare/Distribution", &collect_accesskit_update(&mut dist_app));
+
+    // 4b. Compare — Geometry (Time scrub Slider)
+    let sample = |name: &str| {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../src/ScalarScope/Resources/Raw/Samples").join(name);
+        fs::read_to_string(path).unwrap()
+    };
+    let mut geo_app = blank(None);
+    geo_app.page = super::Page::Compare;
+    geo_app.left = Some(loaded("orthogonal.json", &sample("orthogonal_professors.json")));
+    geo_app.right = Some(loaded("correlated.json", &sample("correlated_professors.json")));
+    assert_input_nodes_are_labelled("Compare/Geometry", &collect_accesskit_update(&mut geo_app));
 }

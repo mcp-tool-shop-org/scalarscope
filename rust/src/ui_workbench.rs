@@ -313,9 +313,10 @@ ScalarScope computes every number and sets every verdict. The model talks only t
         ui.separator();
         self.draw_bench_verdicts(ui, &board);
         ui.separator();
-        ui.label(RichText::new("Your call first (optional)").strong().color(paint.text));
+        let your_call_label = ui.label(RichText::new("Your call first (optional)").strong().color(paint.text));
         ui.label(RichText::new("Write what you expect before you ask. It is kept with the session record.").color(paint.note));
-        ui.add(egui::TextEdit::multiline(&mut self.bench.your_call).desired_rows(2).desired_width(f32::INFINITY));
+        ui.add(egui::TextEdit::multiline(&mut self.bench.your_call).desired_rows(2).desired_width(f32::INFINITY))
+            .labelled_by(your_call_label.id);
         let running = self.bench.ask.is_some();
         let reviewing = self.opened.is_some();
         ui.horizontal(|ui| {
@@ -333,9 +334,10 @@ ScalarScope computes every number and sets every verdict. The model talks only t
         });
         self.draw_last_session(ui);
         ui.separator();
-        ui.label(RichText::new("Try a formula").strong().color(paint.text));
+        let formula_label = ui.label(RichText::new("Try a formula").strong().color(paint.text));
         ui.horizontal(|ui| {
-            ui.add(egui::TextEdit::singleline(&mut self.bench.formula).hint_text("p99 / p50").desired_width(320.0));
+            ui.add(egui::TextEdit::singleline(&mut self.bench.formula).hint_text("p99 / p50").desired_width(320.0))
+                .labelled_by(formula_label.id);
             if ui.button("Evaluate").clicked() {
                 self.bench.formula_lines = match workbench::evaluate(&board, &self.bench.formula, &self.bench.tools) {
                     Ok(column) => column.lines(),

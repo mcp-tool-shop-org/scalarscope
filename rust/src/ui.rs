@@ -266,7 +266,7 @@ impl Default for ScalarScopeApp {
             recent,
             files: saved.recent,
             views,
-            paint: Paint::from_palette(prefs::series_palette(saved.color_vision, saved.high_contrast)),
+            paint: Paint::themed(prefs::series_palette(saved.color_vision, saved.high_contrast), false),
             text_scale: saved.text_scale,
             sitting_key: String::new(),
             bench: Default::default(),
@@ -365,9 +365,9 @@ impl ScalarScopeApp {
             None => (side_name(&self.left, "Path A"), side_name(&self.right, "Path B")),
         };
         ui.horizontal(|ui| {
-            ui.label(RichText::new(left_name).color(paint.left));
+            ui.label(RichText::new(format!("{left_name} (solid)")).color(paint.left));
             ui.label("vs");
-            ui.label(RichText::new(right_name).color(paint.right));
+            ui.label(RichText::new(format!("{right_name} (dashed)")).color(paint.right));
         });
         if let Some(label) = paint.label {
             ui.label(RichText::new(format!("Series colors follow the saved {label} palette.")).color(paint.note));
@@ -788,8 +788,8 @@ impl ScalarScopeApp {
                         let range = x_of(from, left_x)..=x_of(to.saturating_sub(1).max(from), left_x);
                         plot.span(egui_plot::Span::new("shown", range).fill(Color32::from_rgba_unmultiplied(paint.mark.r(), paint.mark.g(), paint.mark.b(), 40)));
                     }
-                    plot.line(series_line("A", paint.left, at_x(value_points(&review.left), left_x)));
-                    plot.line(series_line("B", paint.right, at_x(value_points(&review.right), right_x)));
+                    plot.line(series_line("A", paint.left, at_x(value_points(&review.left), left_x), false));
+                    plot.line(series_line("B", paint.right, at_x(value_points(&review.right), right_x), true));
                     plot.points(Points::new("A marks", PlotPoints::new(at_x(mark_coords(&review.left, &review.left_marks), left_x))).color(paint.mark).radius(4.0));
                     plot.points(Points::new("B marks", PlotPoints::new(at_x(mark_coords(&review.right, &review.right_marks), right_x))).color(paint.mark).radius(4.0));
                     if let Some(step) = review.left_steady {
@@ -812,23 +812,23 @@ impl ScalarScopeApp {
                 .height(140.0)
                 .y_axis_label("items/s")
                 .show(ui, |plot| {
-                    plot.line(series_line("A throughput", paint.left, plain_points(&review.left_throughput)));
-                    plot.line(series_line("B throughput", paint.right, plain_points(&review.right_throughput)));
+                    plot.line(series_line("A throughput", paint.left, plain_points(&review.left_throughput), false));
+                    plot.line(series_line("B throughput", paint.right, plain_points(&review.right_throughput), true));
                 });
         }
         let utilization = (!review.left_cpu.is_empty() && !review.right_cpu.is_empty()) || (!review.left_gpu.is_empty() && !review.right_gpu.is_empty());
         if utilization {
-            ui.label(RichText::new("Utilization, %, same steps: CPU solid, GPU dashed.").color(paint.note));
+            ui.label(RichText::new("Utilization, %, same steps: A CPU solid, B CPU dashed, A GPU dotted, B GPU short-dashed.").color(paint.note));
             Plot::new("utilization")
                 .height(120.0)
                 .include_y(0.0)
                 .include_y(100.0)
                 .y_axis_label("%")
                 .show(ui, |plot| {
-                    plot.line(series_line("A CPU", paint.left, plain_points(&review.left_cpu)));
-                    plot.line(series_line("B CPU", paint.right, plain_points(&review.right_cpu)));
-                    plot.line(series_line("A GPU", paint.left, plain_points(&review.left_gpu)).style(LineStyle::dashed_loose()));
-                    plot.line(series_line("B GPU", paint.right, plain_points(&review.right_gpu)).style(LineStyle::dashed_loose()));
+                    plot.line(series_line("A CPU", paint.left, plain_points(&review.left_cpu), false));
+                    plot.line(series_line("B CPU", paint.right, plain_points(&review.right_cpu), true));
+                    plot.line(series_line("A GPU", paint.left, plain_points(&review.left_gpu), false).style(LineStyle::dotted_dense()));
+                    plot.line(series_line("B GPU", paint.right, plain_points(&review.right_gpu), true).style(LineStyle::dashed_dense()));
                 });
         }
         if !review.left_memory.is_empty() && !review.right_memory.is_empty() {
@@ -837,8 +837,8 @@ impl ScalarScopeApp {
                 .height(120.0)
                 .y_axis_label("MiB")
                 .show(ui, |plot| {
-                    plot.line(series_line("A memory", paint.left, plain_points(&review.left_memory)));
-                    plot.line(series_line("B memory", paint.right, plain_points(&review.right_memory)));
+                    plot.line(series_line("A memory", paint.left, plain_points(&review.left_memory), false));
+                    plot.line(series_line("B memory", paint.right, plain_points(&review.right_memory), true));
                 });
         }
         self.draw_caption(ui, review);
@@ -970,18 +970,25 @@ impl ScalarScopeApp {
             ui.radio_value(&mut self.settings.theme, 2, "Dark");
         });
         ui.horizontal(|ui| {
-            ui.label("Series colors");
+            let color_label = ui.label("Series colors");
             let names = ["Default", "Deuteranopia", "Protanopia", "Tritanopia", "High contrast", "Monochrome"];
-            egui::ComboBox::from_id_salt("color-vision")
+            let combo = egui::ComboBox::from_id_salt("color-vision")
                 .selected_text(names[usize::from(self.settings.color_vision.min(5))])
                 .show_ui(ui, |ui| {
                     for (code, name) in names.iter().enumerate() {
                         ui.selectable_value(&mut self.settings.color_vision, code as u8, *name);
                     }
                 });
+            combo.response.labelled_by(color_label.id);
         });
         ui.checkbox(&mut self.settings.high_contrast, "High contrast (when the series colors are Default)");
         ui.add(egui::Slider::new(&mut self.settings.text_scale, 0.75..=2.0).text("Text scale"));
+        ui.add_space(8.0);
+        ui.heading("Keyboard");
+        ui.checkbox(
+            &mut self.settings.single_key_shortcuts,
+            "Single-key view shortcuts (1–6 on Compare; off disables bare keys, Ctrl+1–6 always works)",
+        );
         ui.add_space(8.0);
         ui.heading("Analysis");
         ui.label(RichText::new("Which samples count as anomalies, for the marks and ΔF. A stored review's caption says which rule made it.").color(paint.note));
@@ -991,11 +998,10 @@ impl ScalarScopeApp {
         ui.heading("Recent files");
         ui.horizontal(|ui| {
             let mut limit = self.settings.recent_limit as u32;
-            ui.label("Keep");
-            if ui.add(egui::DragValue::new(&mut limit).range(1..=40)).changed() {
+            let keep_label = ui.label("Recent files to keep");
+            if ui.add(egui::DragValue::new(&mut limit).range(1..=40)).labelled_by(keep_label.id).changed() {
                 self.settings.recent_limit = limit as usize;
             }
-            ui.label("files");
             if ui.button("Clear recent files").clicked() {
                 if let Some(dir) = self.history_dir.clone() {
                     match prefs::clear_recent(&dir) {
@@ -1100,10 +1106,17 @@ impl ScalarScopeApp {
         ui.label(RichText::new(&review.caption).color(self.paint.note));
     }
 
-    /// The CDF with a threshold the reader drags, its exceedance read-out, and the quantile dots.
+    /// The CDF with a threshold the reader drags or adjusts with the keyboard, its exceedance read-out, and the quantile dots.
     fn draw_distribution(&mut self, ui: &mut egui::Ui, review: &InferenceReview) {
         let paint = self.paint;
         let threshold = self.threshold.or(review.left_p95).unwrap_or(0.0);
+        let bounds = review
+            .left_cdf
+            .iter()
+            .chain(&review.right_cdf)
+            .map(|(x, _)| *x)
+            .filter(|x| x.is_finite())
+            .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), x| (lo.min(x), hi.max(x)));
         let mut moved = None;
         Plot::new("distribution")
             .height(320.0)
@@ -1112,9 +1125,9 @@ impl ScalarScopeApp {
             .x_axis_label("latency_ms")
             .y_axis_label("empirical CDF")
             .show(ui, |plot| {
-                plot.line(series_line("A distribution", paint.left, cdf_points(&review.left_cdf)));
-                plot.line(series_line("B distribution", paint.right, cdf_points(&review.right_cdf)));
-                plot.vline(VLine::new("threshold", threshold).color(paint.mark).width(1.5));
+                plot.line(series_line("A distribution", paint.left, cdf_points(&review.left_cdf), false));
+                plot.line(series_line("B distribution", paint.right, cdf_points(&review.right_cdf), true));
+                plot.vline(VLine::new("threshold", threshold).color(paint.mark).width(1.5).style(LineStyle::dotted_dense()));
                 let response = plot.response();
                 if response.clicked() || response.dragged() {
                     moved = plot.pointer_coordinate().map(|point| point.x);
@@ -1123,12 +1136,52 @@ impl ScalarScopeApp {
         if let Some(x) = moved {
             self.threshold = Some(x);
         }
+        let current = self.threshold.or(review.left_p95).unwrap_or(0.0);
+        ui.horizontal(|ui| {
+            let mut editable = current;
+            if bounds.0.is_finite() && bounds.1 > bounds.0 {
+                let low = bounds.0.min(current);
+                let high = bounds.1.max(current);
+                let step = ((bounds.1 - bounds.0) / 200.0).max(0.001);
+                let response = ui
+                    .add(
+                        egui::Slider::new(&mut editable, low..=high)
+                            .step_by(step)
+                            .suffix(" ms")
+                            .text("Threshold (ms)"),
+                    )
+                    .on_hover_text("Use arrow keys or enter a number to move the threshold");
+                if response.changed() {
+                    self.threshold = Some(editable);
+                }
+                let dec = ui.button("−").on_hover_text("Decrease threshold by one step");
+                ui.ctx().accesskit_node_builder(dec.id, |builder| builder.set_label("Decrease threshold"));
+                if dec.clicked() {
+                    self.threshold = Some((editable - step).max(low));
+                }
+                let inc = ui.button("+").on_hover_text("Increase threshold by one step");
+                ui.ctx().accesskit_node_builder(inc.id, |builder| builder.set_label("Increase threshold"));
+                if inc.clicked() {
+                    self.threshold = Some((editable + step).min(high));
+                }
+            } else {
+                let label = ui.label("Threshold (ms)");
+                if ui
+                    .add(egui::DragValue::new(&mut editable).speed(0.1).suffix(" ms"))
+                    .labelled_by(label.id)
+                    .changed()
+                {
+                    self.threshold = Some(editable);
+                }
+            }
+        });
+        let threshold = self.threshold.or(review.left_p95).unwrap_or(0.0);
         let share = |values: &[Option<f64>]| {
             views::exceedance(values, threshold).map_or("none".to_string(), |share| format!("{:.1}%", share * 100.0))
         };
         ui.label(
             RichText::new(format!(
-                "P(latency > {threshold:.3} ms): A {} · B {}. Click or drag on the plot to move the threshold.",
+                "P(latency > {threshold:.3} ms): A {} · B {}. Click or drag on the plot, or use the Threshold control above.",
                 share(&review.left),
                 share(&review.right)
             ))
@@ -1211,8 +1264,8 @@ fn draw_spectrum(ui: &mut egui::Ui, lines: &[Vec<[f64; 2]>; 2], paint: Paint) {
         .x_grid_spacer(percentile_marks)
         .x_axis_formatter(|mark, _| percentile_label(mark.value))
         .show(ui, |plot| {
-            plot.line(series_line("A", paint.left, lines[0].clone()));
-            plot.line(series_line("B", paint.right, lines[1].clone()));
+            plot.line(series_line("A", paint.left, lines[0].clone(), false));
+            plot.line(series_line("B", paint.right, lines[1].clone(), true));
         });
 }
 
@@ -1237,8 +1290,8 @@ fn draw_warmup(ui: &mut egui::Ui, review: &InferenceReview, paint: Paint) {
                     plot.span(egui_plot::Span::new(name, low as f64..=high.max(low) as f64 + 0.5).fill(fill));
                 }
             }
-            plot.line(series_line("A", paint.left, value_points(&left)));
-            plot.line(series_line("B", paint.right, value_points(&right)));
+            plot.line(series_line("A", paint.left, value_points(&left), false));
+            plot.line(series_line("B", paint.right, value_points(&right), true));
         });
 }
 
@@ -1279,15 +1332,16 @@ fn draw_training(ui: &mut egui::Ui, review: &TrainingReview, paint: Paint) {
         .x_axis_label("stored sample")
         .y_axis_label("training loss")
         .show(ui, |plot| {
-            plot.line(series_line(&review.left.run_id, paint.left, plain_points(&review.left.loss)));
-            plot.line(series_line(&review.right.run_id, paint.right, plain_points(&review.right.loss)));
+            plot.line(series_line(&review.left.run_id, paint.left, plain_points(&review.left.loss), false));
+            plot.line(series_line(&review.right.run_id, paint.right, plain_points(&review.right.loss), true));
         });
     ui.add_space(6.0);
     ui.label(RichText::new(&review.caption).color(paint.note));
 }
 
-fn series_line(name: &str, color: Color32, points: Vec<[f64; 2]>) -> Line<'static> {
-    Line::new(name, PlotPoints::new(points)).color(color).width(2.0)
+fn series_line(name: &str, color: Color32, points: Vec<[f64; 2]>, dashed: bool) -> Line<'static> {
+    let style = if dashed { LineStyle::dashed_loose() } else { LineStyle::Solid };
+    Line::new(name, PlotPoints::new(points)).color(color).width(2.0).style(style)
 }
 
 fn value_points(values: &[Option<f64>]) -> Vec<[f64; 2]> {
@@ -1623,26 +1677,34 @@ impl Paint {
         }
     }
 
-    /// The palette on a light or dark page. On light, the background and text invert, and the
-    /// default and monochrome series darken so they keep their contrast.
+    /// The palette on a light or dark page. Every text, label, heading, note, and series token
+    /// meets WCAG 2.1 AA contrast (>= 4.5:1) against the page background in every mode.
     fn themed(palette: prefs::SeriesPalette, light: bool) -> Self {
-        let dark = Self::from_palette(palette);
         if !light {
-            return dark;
+            let dark = Self::from_palette(palette);
+            let (left, right, mark) = match palette.label {
+                Some("deuteranopia") => (hex_color("3399e6"), dark.right, dark.mark),
+                Some("protanopia") => (hex_color("3399e6"), dark.right, dark.mark),
+                _ => (dark.left, dark.right, dark.mark),
+            };
+            return Self { left, right, mark, ..dark };
         }
-        let (left, right, mark) = match palette.label {
-            None => (hex_color("138a83"), hex_color("c83e4d"), hex_color("a86b00")),
-            Some("monochrome") => (hex_color("000000"), hex_color("555555"), hex_color("888888")),
-            Some("high contrast") => (hex_color("005f87"), hex_color("b00020"), hex_color("6a1b9a")),
-            _ => (dark.left, dark.right, dark.mark),
+        let (left, right, mark, note, text) = match palette.label {
+            None => (hex_color("0d736d"), hex_color("b83240"), hex_color("8a5800"), hex_color("4f5566"), hex_color("15171c")),
+            Some("deuteranopia") => (hex_color("0066a3"), hex_color("ad4b14"), hex_color("006b8f"), hex_color("4f5566"), hex_color("15171c")),
+            Some("protanopia") => (hex_color("0066a3"), hex_color("7a6800"), hex_color("006b8f"), hex_color("4f5566"), hex_color("15171c")),
+            Some("tritanopia") => (hex_color("b81d57"), hex_color("007366"), hex_color("ad4b14"), hex_color("4f5566"), hex_color("15171c")),
+            Some("high contrast") => (hex_color("005f87"), hex_color("b00020"), hex_color("6a1b9a"), hex_color("333845"), hex_color("000000")),
+            Some("monochrome") => (hex_color("000000"), hex_color("555555"), hex_color("6b6b6b"), hex_color("4f5566"), hex_color("15171c")),
+            _ => (hex_color("0d736d"), hex_color("b83240"), hex_color("8a5800"), hex_color("4f5566"), hex_color("15171c")),
         };
         Self {
             left,
             right,
             mark,
-            note: hex_color("4f5566"),
+            note,
             background: hex_color("f7f7fa"),
-            text: hex_color("15171c"),
+            text,
             label: palette.label,
         }
     }
