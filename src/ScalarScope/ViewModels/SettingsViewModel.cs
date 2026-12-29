@@ -42,9 +42,19 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private bool _reduceAnimations;
 
+    [ObservableProperty]
+    private bool _playbackShortcuts = UserPreferencesService.GetPlaybackShortcuts();
+
+    partial void OnPlaybackShortcutsChanged(bool value)
+    {
+        UserPreferencesService.SetPlaybackShortcuts(value);
+        KeyboardService.ShortcutsEnabled = value;
+    }
+
     partial void OnReduceAnimationsChanged(bool value)
     {
         UserPreferencesService.SetReduceAnimations(value);
+        AccessibilityService.Instance.Settings = AccessibilityService.Instance.Settings with { ReducedMotionEnabled = value };
         NoteStorage();
     }
 

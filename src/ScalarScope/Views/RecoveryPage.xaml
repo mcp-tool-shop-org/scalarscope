@@ -9,7 +9,7 @@
 
         <!-- Header -->
         <VerticalStackLayout Grid.Row="0" Spacing="16">
-            <Label Text="Recovered from Unexpected Stop"
+            <Label SemanticProperties.HeadingLevel="Level1" Text="Recovered from Unexpected Stop"
                    FontSize="28"
                    FontAttributes="Bold"
                    TextColor="{AppThemeBinding Light=#333333, Dark=#FFFFFF}"
@@ -81,7 +81,7 @@
             <Button Text="Resume Last Session"
                     Clicked="OnResumeClicked"
                     BackgroundColor="#4ecdc4"
-                    TextColor="White"
+                    TextColor="#090d18"
                     FontAttributes="Bold"
                     Padding="24,12"
                     CornerRadius="8" />

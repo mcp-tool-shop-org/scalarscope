@@ -28,7 +28,7 @@ public class AccessibilityService : IDisposable
         }
     }
 
-    public ColorPalette CurrentPalette => _settings.ColorPaletteMode switch
+    public ColorPalette CurrentPalette => _settings.HighContrastEnabled ? ColorPalettes.HighContrast : _settings.ColorPaletteMode switch
     {
         ColorPaletteMode.Default => ColorPalettes.Default,
         ColorPaletteMode.Deuteranopia => ColorPalettes.Deuteranopia,
@@ -302,12 +302,12 @@ public static class ColorPalettes
     public static ColorPalette Deuteranopia { get; } = new()
     {
         Name = "Deuteranopia Safe",
-        Primary = SKColor.Parse("#0077BB"),    // Blue
+        Primary = SKColor.Parse("#52B8FF"),    // Blue
         Secondary = SKColor.Parse("#33BBEE"),  // Cyan
         Accent = SKColor.Parse("#EE7733"),     // Orange
         Success = SKColor.Parse("#009988"),    // Teal
         Warning = SKColor.Parse("#EE7733"),    // Orange
-        Error = SKColor.Parse("#CC3311"),      // Red-orange
+        Error = SKColor.Parse("#FF9270"),      // Red-orange
         Background = SKColor.Parse("#0f0f1a"),
         Surface = SKColor.Parse("#1a1a2e"),
         Text = SKColors.White,
@@ -321,12 +321,12 @@ public static class ColorPalettes
     public static ColorPalette Protanopia { get; } = new()
     {
         Name = "Protanopia Safe",
-        Primary = SKColor.Parse("#0077BB"),    // Blue
+        Primary = SKColor.Parse("#52B8FF"),    // Blue
         Secondary = SKColor.Parse("#33BBEE"),  // Cyan
         Accent = SKColor.Parse("#DDCC77"),     // Yellow
         Success = SKColor.Parse("#009988"),    // Teal
         Warning = SKColor.Parse("#DDCC77"),    // Yellow
-        Error = SKColor.Parse("#BB5566"),      // Muted magenta
+        Error = SKColor.Parse("#FF9EB0"),      // Muted magenta
         Background = SKColor.Parse("#0f0f1a"),
         Surface = SKColor.Parse("#1a1a2e"),
         Text = SKColors.White,
@@ -340,12 +340,12 @@ public static class ColorPalettes
     public static ColorPalette Tritanopia { get; } = new()
     {
         Name = "Tritanopia Safe",
-        Primary = SKColor.Parse("#EE3377"),    // Magenta
+        Primary = SKColor.Parse("#FF85BA"),    // Magenta
         Secondary = SKColor.Parse("#EE7733"),  // Orange
         Accent = SKColor.Parse("#009988"),     // Teal
         Success = SKColor.Parse("#009988"),    // Teal
         Warning = SKColor.Parse("#EE7733"),    // Orange
-        Error = SKColor.Parse("#CC3311"),      // Red
+        Error = SKColor.Parse("#FF9270"),      // Red
         Background = SKColor.Parse("#0f0f1a"),
         Surface = SKColor.Parse("#1a1a2e"),
         Text = SKColors.White,
@@ -363,7 +363,7 @@ public static class ColorPalettes
         Accent = SKColors.Magenta,
         Success = SKColors.Lime,
         Warning = SKColors.Yellow,
-        Error = SKColors.Red,
+        Error = SKColor.Parse("#FF8585"),
         Background = SKColors.Black,
         Surface = SKColor.Parse("#1a1a1a"),
         Text = SKColors.White,

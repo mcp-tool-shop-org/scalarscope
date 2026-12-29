@@ -57,13 +57,13 @@
         <HorizontalStackLayout Grid.Row="0" Spacing="12" Margin="0,0,0,24">
             <Border BackgroundColor="#1a1a2e"
                     StrokeShape="RoundRectangle 8"
-                    Stroke="#2a2a4e"
+                    Stroke="#8597b7"
                     HeightRequest="40"
                     WidthRequest="40">
                 <Label Text="📊" FontSize="18" HorizontalOptions="Center" VerticalOptions="Center"/>
             </Border>
             <VerticalStackLayout VerticalOptions="Center">
-                <Label Text="ScalarScope" FontSize="18" FontAttributes="Bold" TextColor="White"/>
+                <Label SemanticProperties.HeadingLevel="Level1" Text="ScalarScope" FontSize="18" FontAttributes="Bold" TextColor="White"/>
                 <Label Text="Inference comparison instrument" Style="{StaticResource StatusText}"/>
             </VerticalStackLayout>
         </HorizontalStackLayout>
@@ -188,14 +188,14 @@
                                 BackgroundColor="Transparent"
                                 TextColor="#666"
                                 FontSize="10"
-                                HeightRequest="20"
+                                HeightRequest="24"
                                 Padding="4,0"
                                 Command="{Binding ClearLogCommand}"
                                 IsVisible="{Binding HasComparisonLog}"/>
                     </Grid>
                     <Label Text="{Binding ClearNotice}"
                            IsVisible="{Binding HasClearNotice}"
-                           TextColor="#c45c26"
+                           TextColor="#c4cee5"
                            FontSize="11"/>
                     
                     <!-- Comparison log -->
@@ -205,11 +205,8 @@
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="svc:ComparisonLogEntry">
                                 <Border Style="{StaticResource Card}" Padding="12">
-                                    <Border.GestureRecognizers>
-                                        <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:WelcomeViewModel}}, Path=OpenLogEntryCommand}"
-                                                              CommandParameter="{Binding .}"/>
-                                    </Border.GestureRecognizers>
-                                    <Grid ColumnDefinitions="*,Auto">
+                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                        <Button Grid.Column="2" Text="Open" SemanticProperties.Description="{Binding Title, StringFormat='Open {0}'}" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:WelcomeViewModel}}, Path=OpenLogEntryCommand}" CommandParameter="{Binding .}" />
                                         <VerticalStackLayout Spacing="2">
                                             <Label Text="{Binding Title}" Style="{StaticResource ItemTitle}" FontSize="13" LineBreakMode="TailTruncation"/>
                                             <Label Text="{Binding Subtitle}" Style="{StaticResource ItemDescription}" FontSize="11" LineBreakMode="TailTruncation"/>

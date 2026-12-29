@@ -16,21 +16,21 @@
               BackgroundColor="#1a1a2e"
               ColumnDefinitions="*,Auto">
             <VerticalStackLayout>
-                <Label Text="Failure Analysis"
+                <Label SemanticProperties.HeadingLevel="Level1" Text="Failure Analysis"
                        FontSize="18"
                        FontAttributes="Bold"
                        TextColor="White"/>
                 <Label Text="{Binding FailureCount, StringFormat='{0} failures detected during training'}"
-                       TextColor="#888"
+                       TextColor="#c4cee5"
                        FontSize="12"/>
             </VerticalStackLayout>
 
             <HorizontalStackLayout Grid.Column="1" Spacing="15" VerticalOptions="Center">
                 <Label Text="Filter by severity:"
-                       TextColor="#888"
+                       TextColor="#c4cee5"
                        FontSize="11"
                        VerticalOptions="Center"/>
-                <Picker x:Name="severityFilter"
+                <Picker SemanticProperties.Description="Filter by severity" x:Name="severityFilter"
                         SelectedIndex="0"
                         TextColor="White"
                         BackgroundColor="#2a2a4e"
@@ -63,7 +63,7 @@
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:FailureEvent">
                     <Frame BackgroundColor="#16213e"
-                           BorderColor="#2a2a4e"
+                           BorderColor="#8597b7"
                            CornerRadius="8"
                            Padding="15"
                            Margin="0,5">
@@ -95,7 +95,7 @@
                             <Label Grid.Column="2"
                                    Text="{Binding T, StringFormat='t={0:P0}'}"
                                    FontSize="12"
-                                   TextColor="#888"/>
+                                   TextColor="#c4cee5"/>
 
                             <!-- Description -->
                             <Label Grid.Row="1"
@@ -121,7 +121,7 @@
                                TextColor="#4ecdc4"
                                HorizontalOptions="Center"/>
                         <Label Text="This run completed without any recorded failures."
-                               TextColor="#555"
+                               TextColor="#c4cee5"
                                HorizontalOptions="Center"/>
                     </VerticalStackLayout>
                 </ContentView>

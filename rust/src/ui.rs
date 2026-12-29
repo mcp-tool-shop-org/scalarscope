@@ -165,7 +165,28 @@ fn pick_save_path(dialog: rfd::FileDialog) -> Option<std::path::PathBuf> {
 
 
 
+#[derive(Default)]
+struct PlotCache {
+    owner: std::sync::Weak<Pair>,
+    dots: Option<(Vec<f64>, Vec<f64>)>,
+    spectrum: Option<[Vec<[f64; 2]>; 2]>,
+}
+
+impl PlotCache {
+    fn select(&mut self, pair: &std::sync::Arc<Pair>) {
+        let owner = std::sync::Arc::downgrade(pair);
+        if !self.owner.ptr_eq(&owner) {
+            *self = Self { owner, ..Self::default() };
+        }
+    }
+}
+
+type ApplyReview = Box<dyn FnOnce(&mut ScalarScopeApp) + Send>;
+
 pub struct ScalarScopeApp {
+    pending: Option<std::thread::JoinHandle<ApplyReview>>,
+    stored: Option<(String, Option<std::sync::Arc<Pair>>)>,
+    plots: PlotCache,
     left: Option<Loaded>,
     right: Option<Loaded>,
     opened: Option<OpenedBundle>,
@@ -181,7 +202,8 @@ pub struct ScalarScopeApp {
     highlight: Option<(usize, usize)>,
     /// The review built from the two loaded sides, kept until either side changes. Building it
     /// runs the bootstraps, so it is not rebuilt every frame.
-    built: Option<(String, Result<Pair, String>)>,
+    built: Option<(String, Result<std::sync::Arc<Pair>, String>)>,
+    file_presence: Option<(std::time::Instant, Vec<(String, bool)>)>,
     /// The hash of the bundle saved last, for "Copy hash".
     saved_hash: Option<String>,
     page: Page,
@@ -230,6 +252,10 @@ impl Default for ScalarScopeApp {
             why: None,
             highlight: None,
             built: None,
+            file_presence: None,
+            pending: None,
+            stored: None,
+            plots: PlotCache::default(),
             saved_hash: None,
             page: Page::Welcome,
             guide_query: String::new(),
@@ -265,7 +291,25 @@ impl eframe::App for ScalarScopeApp {
 }
 
 impl ScalarScopeApp {
+    fn finish_task(&mut self) {
+        if let Some(task) = self.pending.take() {
+            match task.join() {
+                Ok(apply) => apply(self),
+                Err(_) => self.note = "The review worker stopped unexpectedly.".to_string(),
+            }
+        }
+    }
+
     fn page(&mut self, ui: &mut egui::Ui) {
+        if let Some(task) = &self.pending {
+            if !task.is_finished() {
+                ui.spinner();
+                ui.label("Processing review…");
+                ui.ctx().request_repaint_after(std::time::Duration::from_millis(40));
+                return;
+            }
+            self.finish_task();
+        }
         ui.ctx().set_zoom_factor(self.text_scale);
         self.apply_theme(ui.ctx());
         self.handle_shortcuts(ui.ctx());
@@ -312,6 +356,10 @@ impl ScalarScopeApp {
             }
         });
         ui.add_space(6.0);
+        if self.pending.is_some() {
+            ui.ctx().request_repaint();
+            return;
+        }
         let (left_name, right_name) = match self.opened.as_ref().and_then(|opened| stored_names(&opened.review)) {
             Some(names) => names,
             None => (side_name(&self.left, "Path A"), side_name(&self.right, "Path B")),
@@ -335,7 +383,7 @@ impl ScalarScopeApp {
             });
         }
 
-        let opened = self.opened.clone();
+        let opened = self.opened.take();
         let current = if opened.is_none() { self.current_pair() } else { None };
         if let Some(Err(error)) = &current {
             self.note = error.clone();
@@ -370,10 +418,23 @@ impl ScalarScopeApp {
             });
             ui.label(RichText::new(bundle::CONTENT_CHECK).color(paint.note));
             ui.add_space(6.0);
-            match bundle::stored_pair(&opened.review) {
-                Some(Pair::Inference(review)) => self.draw_inference(ui, &review),
-                Some(Pair::Training(review)) => draw_training(ui, &review, paint),
-                Some(Pair::Geometry(review)) => self.draw_geometry(ui, &review),
+            // Only verified content hashes identify immutable stored drawings.
+            let drawing = if opened.verified && !opened.bundle_hash.is_empty() {
+                if self.stored.as_ref().is_none_or(|(hash, _)| *hash != opened.bundle_hash) {
+                    self.stored = Some((opened.bundle_hash.clone(), bundle::stored_pair(&opened.review).map(std::sync::Arc::new)));
+                }
+                self.stored.as_ref().and_then(|(_, pair)| pair.clone())
+            } else {
+                self.stored = None;
+                bundle::stored_pair(&opened.review).map(std::sync::Arc::new)
+            };
+            if let Some(pair) = &drawing {
+                self.plots.select(pair);
+            }
+            match drawing.as_deref() {
+                Some(Pair::Inference(review)) => self.draw_inference(ui, review),
+                Some(Pair::Training(review)) => draw_training(ui, review, paint),
+                Some(Pair::Geometry(review)) => self.draw_geometry(ui, review),
                 None => {
                     if !opened.review.left_text.is_empty() || !opened.review.right_text.is_empty() {
                         ui.label(RichText::new(format!("{} vs {}", opened.review.left_text, opened.review.right_text)).color(paint.note));
@@ -388,11 +449,16 @@ impl ScalarScopeApp {
                     ui.label(RichText::new(&opened.review.caption).color(paint.note));
                 }
             }
+            self.opened = Some(opened);
         } else {
-            match built {
-                Some(Pair::Inference(review)) => self.draw_inference(ui, &review),
-                Some(Pair::Training(review)) => draw_training(ui, &review, paint),
-                Some(Pair::Geometry(review)) => self.draw_geometry(ui, &review),
+            self.stored = None;
+            if let Some(pair) = &built {
+                self.plots.select(pair);
+            }
+            match built.as_deref() {
+                Some(Pair::Inference(review)) => self.draw_inference(ui, review),
+                Some(Pair::Training(review)) => draw_training(ui, review, paint),
+                Some(Pair::Geometry(review)) => self.draw_geometry(ui, review),
                 None => {
                     ui.label(
                         RichText::new("Open two inference traces, or two backpropagate run histories. Or open a .scbundle.")
@@ -439,7 +505,26 @@ impl ScalarScopeApp {
             return;
         };
         self.note_folder(&paths[0]);
-        self.load_paths(left, &paths);
+        // Move the opposite side to the single worker, avoiding a clone of a large trace.
+        let other = if left { self.right.take() } else { self.left.take() };
+        let options = self.options();
+        self.pending = Some(std::thread::spawn(move || -> ApplyReview {
+            let loaded = open_paths(&paths);
+            let result = match (&loaded, &other) {
+                (Ok(new), Some(old)) => {
+                    let (a, b) = if left { (new, old) } else { (old, new) };
+                    Some(review::pair_with(&a.side, &b.side, options).map(std::sync::Arc::new))
+                }
+                _ => None,
+            };
+            Box::new(move |app| {
+                if left { app.right = other; } else { app.left = other; }
+                app.apply_load(left, loaded);
+                if let (Some(pair), Some(a), Some(b)) = (result, &app.left, &app.right) {
+                    app.built = Some((app.pair_key(a, b), pair));
+                }
+            })
+        }));
     }
 
     /// Open a pair named on the command line (`scalarscope <path A> <path B>`), as if each had
@@ -519,10 +604,14 @@ impl ScalarScopeApp {
     }
 
     fn load_paths(&mut self, left: bool, paths: &[std::path::PathBuf]) {
+        self.apply_load(left, open_paths(paths));
+    }
+
+    fn apply_load(&mut self, left: bool, result: Result<Loaded, String>) {
         self.built = None;
         self.highlight = None;
         self.page = Page::Compare;
-        match open_paths(paths) {
+        match result {
             Ok(loaded) => {
                 self.opened = None;
                 let remembered = self.remember_opened_file(&loaded);
@@ -551,7 +640,14 @@ impl ScalarScopeApp {
             return;
         };
         self.note_folder(&path);
-        match bundle::open_file(&path) {
+        self.pending = Some(std::thread::spawn(move || -> ApplyReview {
+            let result = bundle::open_file(&path);
+            Box::new(move |app| app.apply_bundle(&path, result))
+        }));
+    }
+
+    fn apply_bundle(&mut self, path: &std::path::Path, result: Result<OpenedBundle, String>) {
+        match result {
             Ok(opened) => {
                 let path_text = path.display().to_string();
                 let hash = opened.bundle_hash.clone();
@@ -567,11 +663,11 @@ impl ScalarScopeApp {
     }
 
     fn save_bundle(&mut self) {
-        let (Some(left), Some(right)) = (&self.left, &self.right) else {
+        let Some(current) = self.current_pair() else {
             self.note = "Open both sides before saving a bundle.".to_string();
             return;
         };
-        let built = match review::pair(&left.side, &right.side) {
+        let built = match current {
             Ok(pair) => pair,
             Err(error) => {
                 self.note = error;
@@ -582,23 +678,26 @@ impl ScalarScopeApp {
             return;
         };
         self.note_folder(&path);
-        let document = bundle::document_from_pair(&built);
-        match bundle::seal(&document, &bundle::utc_now()) {
-            Ok(sealed) => match bundle::write_file(&path, &sealed) {
-                Ok(()) => {
-                    self.note = format!("Saved the stored review. Content check {}.", sealed.bundle_hash);
-                    self.saved_hash = Some(sealed.bundle_hash.clone());
-                    if let Some(dir) = self.history_dir.clone() {
-                        match history::attach_bundle(&path.display().to_string(), Some(&sealed.bundle_hash), &dir) {
-                            Ok(_) => self.refresh_recent(),
-                            Err(error) => self.note = format!("{} The history was not stamped. {error}", self.note),
+        self.pending = Some(std::thread::spawn(move || -> ApplyReview {
+            let document = bundle::document_from_pair(&built);
+            let result = bundle::seal(&document, &bundle::utc_now()).and_then(|sealed| {
+                bundle::write_file(&path, &sealed)?;
+                Ok(sealed.bundle_hash)
+            });
+            Box::new(move |app| match result {
+                Ok(hash) => {
+                    app.note = format!("Saved the stored review. Content check {hash}.");
+                    if let Some(dir) = app.history_dir.clone() {
+                        match history::attach_bundle(&path.display().to_string(), Some(&hash), &dir) {
+                            Ok(_) => app.refresh_recent(),
+                            Err(error) => app.note = format!("{} The history was not stamped. {error}", app.note),
                         }
                     }
+                    app.saved_hash = Some(hash);
                 }
-                Err(error) => self.note = error,
-            },
-            Err(error) => self.note = error,
-        }
+                Err(error) => app.note = error,
+            })
+        }));
     }
 
     fn draw_inference(&mut self, ui: &mut egui::Ui, review: &InferenceReview) {
@@ -648,7 +747,10 @@ impl ScalarScopeApp {
                 return self.draw_caption(ui, review);
             }
             View::Spectrum => {
-                draw_spectrum(ui, review, paint);
+                let lines = self.plots.spectrum.get_or_insert_with(|| {
+                    [views::spectrum(&review.left), views::spectrum(&review.right)]
+                });
+                draw_spectrum(ui, lines, paint);
                 return self.draw_caption(ui, review);
             }
             View::HeatMap => {
@@ -742,16 +844,20 @@ impl ScalarScopeApp {
         self.draw_caption(ui, review);
     }
 
+    fn pair_key(&self, left: &Loaded, right: &Loaded) -> String {
+        format!("{}|{}|{:?}|{:?}|{:?}", left.path, right.path, left.side.name(), right.side.name(), self.options())
+    }
+
     /// The two sides' review, built when either side changed since the last frame.
-    fn current_pair(&mut self) -> Option<Result<Pair, String>> {
+    fn current_pair(&mut self) -> Option<Result<std::sync::Arc<Pair>, String>> {
         let (Some(left), Some(right)) = (&self.left, &self.right) else {
             self.built = None;
             return None;
         };
         let options = self.options();
-        let key = format!("{}|{}|{:?}|{:?}|{options:?}", left.path, right.path, side_name(&self.left, ""), side_name(&self.right, ""));
+        let key = self.pair_key(left, right);
         if self.built.as_ref().map(|(cached, _)| cached) != Some(&key) {
-            self.built = Some((key, review::pair_with(&left.side, &right.side, options)));
+            self.built = Some((key, review::pair_with(&left.side, &right.side, options).map(std::sync::Arc::new)));
         }
         self.built.as_ref().map(|(_, pair)| pair.clone())
     }
@@ -1028,7 +1134,9 @@ impl ScalarScopeApp {
             ))
             .color(self.paint.text),
         );
-        let (left_dots, right_dots) = (views::quantile_strip(&review.left), views::quantile_strip(&review.right));
+        let (left_dots, right_dots) = self.plots.dots.get_or_insert_with(|| {
+            (views::quantile_strip(&review.left), views::quantile_strip(&review.right))
+        });
         if !left_dots.is_empty() && !right_dots.is_empty() {
             ui.label(RichText::new("Quantile dots: each dot is 5% of the samples in this window.").color(paint.note));
             Plot::new("quantile-dots")
@@ -1040,8 +1148,8 @@ impl ScalarScopeApp {
                 .x_axis_label("latency_ms")
                 .show(ui, |plot| {
                     let row = |dots: &[f64], y: f64| dots.iter().map(|dot| [*dot, y]).collect::<Vec<_>>();
-                    plot.points(Points::new("A dots", PlotPoints::new(row(&left_dots, 1.0))).color(paint.left).radius(4.0));
-                    plot.points(Points::new("B dots", PlotPoints::new(row(&right_dots, 0.0))).color(paint.right).radius(4.0));
+                    plot.points(Points::new("A dots", PlotPoints::new(row(left_dots, 1.0))).color(paint.left).radius(4.0));
+                    plot.points(Points::new("B dots", PlotPoints::new(row(right_dots, 0.0))).color(paint.right).radius(4.0));
                 });
         }
     }
@@ -1090,7 +1198,7 @@ fn draw_difference(ui: &mut egui::Ui, review: &InferenceReview, paint: Paint) {
         });
 }
 
-fn draw_spectrum(ui: &mut egui::Ui, review: &InferenceReview, paint: Paint) {
+fn draw_spectrum(ui: &mut egui::Ui, lines: &[Vec<[f64; 2]>; 2], paint: Paint) {
     ui.label(
         RichText::new("Latency by percentile on a log tail axis. Each line stops at the highest percentile its sample count bounds.")
             .color(paint.note),
@@ -1103,8 +1211,8 @@ fn draw_spectrum(ui: &mut egui::Ui, review: &InferenceReview, paint: Paint) {
         .x_grid_spacer(percentile_marks)
         .x_axis_formatter(|mark, _| percentile_label(mark.value))
         .show(ui, |plot| {
-            plot.line(series_line("A", paint.left, views::spectrum(&review.left)));
-            plot.line(series_line("B", paint.right, views::spectrum(&review.right)));
+            plot.line(series_line("A", paint.left, lines[0].clone()));
+            plot.line(series_line("B", paint.right, lines[1].clone()));
         });
 }
 
@@ -1335,6 +1443,7 @@ impl ScalarScopeApp {
             self.recent.clear();
             return;
         };
+        self.history.invalidate();
         let mut entries = history::read(dir);
         entries.truncate(history::HOME_COUNT);
         self.recent = entries;
@@ -1353,12 +1462,12 @@ impl ScalarScopeApp {
         if self.recent.is_empty() {
             ui.label(RichText::new("No reviews in this package folder yet.").color(self.paint.note));
         } else {
-            let recent = self.recent.clone();
-            for entry in recent {
+            let selected = self.recent.iter().find(|entry| {
                 let label = format!("{}   {}", entry.title(), entry.subtitle());
-                if ui.button(label).clicked() {
-                    self.reopen(&entry);
-                }
+                ui.button(label).clicked()
+            }).cloned();
+            if let Some(entry) = selected {
+                self.reopen(&entry);
             }
         }
         self.draw_files(ui);
@@ -1366,21 +1475,31 @@ impl ScalarScopeApp {
     }
 
     fn draw_files(&mut self, ui: &mut egui::Ui) {
-        let present: Vec<_> = self.files.iter().filter(|file| Path::new(&file.path).is_file()).cloned().collect();
-        let missing = self.files.len().saturating_sub(present.len());
-        if present.is_empty() && missing == 0 {
+        if self.files.is_empty() {
             return;
         }
+        let stale = self.file_presence.as_ref().is_none_or(|(at, paths)| {
+            at.elapsed().as_secs() >= 2 || !paths.iter().map(|(path, _)| path).eq(self.files.iter().map(|file| &file.path))
+        });
+        if stale {
+            let paths = self.files.iter().map(|file| (file.path.clone(), Path::new(&file.path).is_file())).collect();
+            self.file_presence = Some((std::time::Instant::now(), paths));
+        }
+        let Some((_, paths)) = &self.file_presence else { return };
+        let missing = paths.iter().filter(|(_, exists)| !exists).count();
         ui.add_space(8.0);
         ui.label(RichText::new("Files").color(self.paint.mark));
         if missing > 0 {
             ui.label(RichText::new(format!("{missing} saved files are not on this machine.")).color(self.paint.note));
         }
-        for file in present {
-            let path = file.path.clone();
-            if ui.button(file.name).clicked() {
-                self.open_saved_path(&path);
+        let mut selected = None;
+        for (file, (_, exists)) in self.files.iter().zip(paths) {
+            if *exists && ui.button(&file.name).clicked() {
+                selected = Some(file.path.clone());
             }
+        }
+        if let Some(path) = selected {
+            self.open_saved_path(&path);
         }
     }
 

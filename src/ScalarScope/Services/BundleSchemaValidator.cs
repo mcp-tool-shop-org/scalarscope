@@ -66,7 +66,7 @@ public static class BundleSchemaValidator
         
         try
         {
-            using var archive = ZipFile.OpenRead(bundlePath);
+            using var archive = ArchiveLimits.Open(bundlePath);
             
             // Check required files
             foreach (var requiredFile in RequiredFiles)
@@ -84,7 +84,7 @@ public static class BundleSchemaValidator
             var manifestEntry = archive.GetEntry("manifest.json")!;
             BundleManifest? manifest;
             
-            using (var stream = manifestEntry.Open())
+            using (var stream = ArchiveLimits.Read(manifestEntry))
             using (var reader = new StreamReader(stream))
             {
                 var json = await reader.ReadToEndAsync();
@@ -140,7 +140,7 @@ public static class BundleSchemaValidator
             
             // Validate deltas.json structure
             var deltasEntry = archive.GetEntry("findings/deltas.json")!;
-            using (var stream = deltasEntry.Open())
+            using (var stream = ArchiveLimits.Read(deltasEntry))
             using (var reader = new StreamReader(stream))
             {
                 var json = await reader.ReadToEndAsync();
@@ -159,7 +159,7 @@ public static class BundleSchemaValidator
             
             // Validate repro.json structure
             var reproEntry = archive.GetEntry("repro/repro.json")!;
-            using (var stream = reproEntry.Open())
+            using (var stream = ArchiveLimits.Read(reproEntry))
             using (var reader = new StreamReader(stream))
             {
                 var json = await reader.ReadToEndAsync();
@@ -223,7 +223,7 @@ public static class BundleSchemaValidator
         
         try
         {
-            using var archive = ZipFile.OpenRead(bundlePath);
+            using var archive = ArchiveLimits.Open(bundlePath);
             
             // Check for manifest
             if (archive.GetEntry("manifest.json") is null) return false;
@@ -248,11 +248,11 @@ public static class BundleSchemaValidator
         
         try
         {
-            using var archive = ZipFile.OpenRead(bundlePath);
+            using var archive = ArchiveLimits.Open(bundlePath);
             var entry = archive.GetEntry("manifest.json");
             if (entry is null) return null;
             
-            using var stream = entry.Open();
+            using var stream = ArchiveLimits.Read(entry);
             using var reader = new StreamReader(stream);
             var json = await reader.ReadToEndAsync();
             return JsonSerializer.Deserialize<BundleManifest>(json, GetJsonOptions());

@@ -109,7 +109,7 @@ public partial class AdvancedSection : ContentView
         }
     }
 
-    private void OnHeaderTapped(object? sender, TappedEventArgs e)
+    private void OnHeaderTapped(object? sender, EventArgs e)
     {
         IsExpanded = !IsExpanded;
     }

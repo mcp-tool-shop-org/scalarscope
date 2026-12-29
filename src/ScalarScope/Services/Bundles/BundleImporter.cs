@@ -116,7 +116,7 @@ public sealed class BundleImporter
         
         try
         {
-            using var archive = ZipFile.OpenRead(bundlePath);
+            using var archive = ArchiveLimits.Open(bundlePath);
             var options = BundleHashAlgorithm.GetCanonicalOptions();
             
             // Check required files
@@ -137,7 +137,7 @@ public sealed class BundleImporter
             }
             
             ComparisonBundleManifest? manifest;
-            using (var stream = manifestEntry.Open())
+            using (var stream = ArchiveLimits.Read(manifestEntry))
             {
                 manifest = await JsonSerializer.DeserializeAsync<ComparisonBundleManifest>(stream, options);
             }
@@ -194,7 +194,7 @@ public sealed class BundleImporter
     /// </summary>
     private async Task<LoadedBundleV1?> LoadAsync(string bundlePath)
     {
-        using var archive = ZipFile.OpenRead(bundlePath);
+        using var archive = ArchiveLimits.Open(bundlePath);
         var options = BundleHashAlgorithm.GetCanonicalOptions();
         
         // Load manifest
@@ -324,7 +324,7 @@ public sealed class BundleImporter
                 continue;
             }
 
-            await using var stream = entry.Open();
+            await using var stream = ArchiveLimits.Read(entry);
             using var ms = new MemoryStream();
             await stream.CopyToAsync(ms);
             var bytes = ms.ToArray();
@@ -408,7 +408,7 @@ public sealed class BundleImporter
         var entry = archive.GetEntry(path);
         if (entry == null) return default;
         
-        using var stream = entry.Open();
+        using var stream = ArchiveLimits.Read(entry);
         return await JsonSerializer.DeserializeAsync<T>(stream, options);
     }
     
@@ -417,7 +417,7 @@ public sealed class BundleImporter
         var entry = archive.GetEntry(path);
         if (entry == null) return null;
         
-        using var stream = entry.Open();
+        using var stream = ArchiveLimits.Read(entry);
         using var reader = new StreamReader(stream);
         return await reader.ReadToEndAsync();
     }

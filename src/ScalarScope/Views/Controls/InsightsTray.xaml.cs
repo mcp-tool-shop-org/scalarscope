@@ -93,7 +93,7 @@ public partial class InsightsTray : ContentView
         }
     }
 
-    private void OnToggleTapped(object? sender, TappedEventArgs e)
+    private void OnToggleTapped(object? sender, EventArgs e)
     {
         IsExpanded = !IsExpanded;
     }
@@ -294,7 +294,10 @@ public partial class InsightsTray : ContentView
             grid.Children.Add(confidenceStack);
         }
 
-        container.Content = grid;
+        var action = new Button { Text = "Show", MinimumHeightRequest = 32, Padding = new Thickness(8, 4) };
+        SemanticProperties.SetDescription(action, $"Show {insight.Title}");
+        action.Clicked += (s, e) => ShowMeRequested?.Invoke(insight);
+        container.Content = new VerticalStackLayout { Children = { grid, action } };
 
         // Tap to show details
         var tapGesture = new TapGestureRecognizer();

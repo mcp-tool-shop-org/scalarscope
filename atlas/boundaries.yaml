@@ -28,6 +28,10 @@ boundaries:
     globs:
       - rust/**
     role: code
+  - name: samples
+    globs:
+      - samples/**
+    role: data
   - name: site
     globs:
       - site/**

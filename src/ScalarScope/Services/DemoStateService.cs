@@ -107,7 +107,17 @@ public class DemoStateService : IDisposable
     public void Initialize()
     {
         IsDemo = true;
-        StartAnimationLoop();
+        AccessibilityService.Instance.SettingsChanged -= SyncMotion;
+        AccessibilityService.Instance.SettingsChanged += SyncMotion;
+        SyncMotion();
+    }
+
+    private void SyncMotion()
+    {
+        if (IsDemo && !AccessibilityService.Instance.ReducedMotion)
+            StartAnimationLoop();
+        else
+            StopAnimationLoop();
     }
 
     /// <summary>
@@ -117,7 +127,7 @@ public class DemoStateService : IDisposable
     public void TransitionToRealData()
     {
         IsDemo = false;
-        // Animation continues but views will show real data instead
+        SyncMotion();
     }
 
     /// <summary>
@@ -126,6 +136,7 @@ public class DemoStateService : IDisposable
     public void ReturnToDemo()
     {
         IsDemo = true;
+        SyncMotion();
     }
 
     /// <summary>
@@ -141,6 +152,7 @@ public class DemoStateService : IDisposable
 
     public void Dispose()
     {
+        AccessibilityService.Instance.SettingsChanged -= SyncMotion;
         StopAnimationLoop();
         GC.SuppressFinalize(this);
     }

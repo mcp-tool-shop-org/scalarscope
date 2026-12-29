@@ -16,57 +16,27 @@
             Padding="10,6"
             StrokeShape="RoundRectangle 6">
         <HorizontalStackLayout Spacing="10">
-            <Label Text="Align by:"
-                   TextColor="#888"
+            <Label SemanticProperties.HeadingLevel="Level2" Text="Align by:"
+                   TextColor="#c4cee5"
                    FontSize="10"
                    VerticalOptions="Center"/>
             
             <!-- Alignment options as segmented buttons -->
             <HorizontalStackLayout Spacing="4">
                 <!-- By Step (default) -->
-                <Border x:Name="byStepBtn"
-                        StrokeThickness="1"
-                        Stroke="#4ecdc4"
-                        BackgroundColor="#4ecdc4"
-                        Padding="8,4"
-                        StrokeShape="RoundRectangle 4">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnByStepTapped"/>
-                    </Border.GestureRecognizers>
-                    <Label x:Name="byStepLabel" Text="Step" TextColor="#0f0f1a" FontSize="10" FontAttributes="Bold"/>
-                </Border>
+                <Button x:Name="byStepBtn" Text="Step" Clicked="OnByStepTapped" BackgroundColor="#4ecdc4" TextColor="#0f0f1a" FontSize="12" Padding="8,4" CornerRadius="4" BorderWidth="1" BorderColor="#4ecdc4" MinimumHeightRequest="32" />
                 
                 <!-- By Convergence -->
-                <Border x:Name="byConvergenceBtn"
-                        StrokeThickness="1"
-                        Stroke="#4ecdc4"
-                        BackgroundColor="Transparent"
-                        Padding="8,4"
-                        StrokeShape="RoundRectangle 4">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnByConvergenceTapped"/>
-                    </Border.GestureRecognizers>
-                    <Label x:Name="byConvergenceLabel" Text="Convergence" TextColor="#4ecdc4" FontSize="10"/>
-                </Border>
+                <Button x:Name="byConvergenceBtn" Text="Convergence" Clicked="OnByConvergenceTapped" BackgroundColor="#16213e" TextColor="#4ecdc4" FontSize="12" Padding="8,4" CornerRadius="4" BorderWidth="1" BorderColor="#4ecdc4" MinimumHeightRequest="32" />
                 
                 <!-- By First Change -->
-                <Border x:Name="byInstabilityBtn"
-                        StrokeThickness="1"
-                        Stroke="#4ecdc4"
-                        BackgroundColor="Transparent"
-                        Padding="8,4"
-                        StrokeShape="RoundRectangle 4">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnByInstabilityTapped"/>
-                    </Border.GestureRecognizers>
-                    <Label x:Name="byInstabilityLabel" Text="First Change" TextColor="#4ecdc4" FontSize="10"/>
-                </Border>
+                <Button x:Name="byInstabilityBtn" Text="First Change" Clicked="OnByInstabilityTapped" BackgroundColor="#16213e" TextColor="#4ecdc4" FontSize="12" Padding="8,4" CornerRadius="4" BorderWidth="1" BorderColor="#4ecdc4" MinimumHeightRequest="32" />
             </HorizontalStackLayout>
             
             <!-- Alignment description -->
             <Label x:Name="alignmentDescriptionLabel"
                    Text="Aligned by training step"
-                   TextColor="#555"
+                   TextColor="#c4cee5"
                    FontSize="9"
                    VerticalOptions="Center"
                    MaximumWidthRequest="200"

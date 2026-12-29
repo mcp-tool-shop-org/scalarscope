@@ -12,17 +12,17 @@
               ColumnSpacing="10">
 
             <!-- Play/Pause Button -->
-            <Button Grid.Column="0"
+            <Button SemanticProperties.Description="Play or pause" Grid.Column="0"
                     Text="{Binding IsPlaying, Converter={StaticResource BoolToPlayPauseConverter}}"
                     Command="{Binding PlayPauseCommand}"
                     WidthRequest="50"
                     HeightRequest="40"
                     BackgroundColor="#00d9ff"
-                    TextColor="White"
+                    TextColor="#090d18"
                     FontAttributes="Bold"/>
 
             <!-- Time Slider -->
-            <Slider Grid.Column="1"
+            <Slider SemanticProperties.Description="Playback position" Grid.Column="1"
                     Minimum="0"
                     Maximum="1"
                     Value="{Binding Time}"
@@ -40,8 +40,8 @@
 
             <!-- Speed Control -->
             <HorizontalStackLayout Grid.Column="3" Spacing="5">
-                <Label Text="Speed:" TextColor="#888" VerticalOptions="Center" FontSize="11"/>
-                <Picker SelectedIndex="{Binding SpeedIndex}"
+                <Label Text="Speed:" TextColor="#c4cee5" VerticalOptions="Center" FontSize="11"/>
+                <Picker SemanticProperties.Description="Speed" SelectedIndex="{Binding SpeedIndex}"
                         WidthRequest="60"
                         TextColor="White"
                         BackgroundColor="#2a2a4e">
@@ -58,7 +58,7 @@
             </HorizontalStackLayout>
 
             <!-- Step Controls -->
-            <Button Grid.Column="4"
+            <Button SemanticProperties.Description="Step backward" Grid.Column="4"
                     Text="◀"
                     Command="{Binding StepBackwardCommand}"
                     WidthRequest="35"
@@ -66,7 +66,7 @@
                     BackgroundColor="#2a2a4e"
                     TextColor="White"/>
 
-            <Button Grid.Column="5"
+            <Button SemanticProperties.Description="Step forward" Grid.Column="5"
                     Text="▶"
                     Command="{Binding StepForwardCommand}"
                     WidthRequest="35"
@@ -79,10 +79,10 @@
             <!-- Loop Toggle -->
             <HorizontalStackLayout Spacing="5">
                 <Label Text="🔁 Loop" TextColor="#a29bfe" VerticalOptions="Center" FontSize="11"/>
-                <Switch x:Name="loopSwitch" 
+                <Switch SemanticProperties.Description="Loop playback" x:Name="loopSwitch"
                         IsToggled="{Binding Loop}" 
                         OnColor="#a29bfe" 
-                        Scale="0.8"/>
+                        MinimumHeightRequest="28"/>
             </HorizontalStackLayout>
         </HorizontalStackLayout>
     </Grid>

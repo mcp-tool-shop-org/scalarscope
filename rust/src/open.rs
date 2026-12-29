@@ -126,11 +126,15 @@ pub fn open_path(path: &Path) -> Result<Loaded, String> {
     let name = path.file_name().and_then(|name| name.to_str()).unwrap_or("run").to_string();
     let lower = name.to_ascii_lowercase();
     let text = if lower.ends_with(".gz") {
-        let bytes = fs::read(path).map_err(|error| format!("Could not read the file. {error}"))?;
+        let file = fs::File::open(path).map_err(|error| format!("Could not read the file. {error}"))?;
         let mut text = String::new();
-        flate2::read::GzDecoder::new(bytes.as_slice())
+        const MAX_TRACE: u64 = 64 * 1024 * 1024;
+        flate2::read::GzDecoder::new(file).take(MAX_TRACE + 1)
             .read_to_string(&mut text)
             .map_err(|error| format!("The file is not a readable gzip archive. {error}"))?;
+        if text.len() as u64 > MAX_TRACE {
+            return Err("Expanded trace exceeds 64 MiB.".into());
+        }
         text
     } else {
         fs::read_to_string(path).map_err(|error| format!("Could not read the file. {error}"))?
@@ -290,14 +294,20 @@ fn config_warmup(folder: &Path) -> Option<i64> {
 }
 
 /// A CSV the .NET connector would take: its header names latency, throughput or memory.
+fn prefix(path: &Path) -> std::io::Result<String> {
+    let mut bytes = Vec::new();
+    fs::File::open(path)?.take(64 * 1024).read_to_end(&mut bytes)?;
+    Ok(String::from_utf8_lossy(&bytes).into_owned())
+}
+
 fn is_latency_csv(path: &Path) -> bool {
-    fs::read_to_string(path).ok().and_then(|text| text.lines().next().map(str::to_ascii_lowercase)).is_some_and(|header| {
+    prefix(path).ok().and_then(|text| text.lines().next().map(str::to_ascii_lowercase)).is_some_and(|header| {
         header.contains("latency") || header.contains("throughput") || header.contains("memory")
     })
 }
 
 fn is_runtime_log_file(path: &Path) -> bool {
-    fs::read_to_string(path).is_ok_and(|text| is_runtime_log(&text))
+    prefix(path).is_ok_and(|text| is_runtime_log(&text))
 }
 
 /// The .NET check: one of the first 20 lines mentions TensorRT, latency_ms, TF-TRT or batch size.

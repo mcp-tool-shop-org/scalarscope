@@ -9,21 +9,15 @@
         <Border BackgroundColor="#1a1a2e"
                 StrokeThickness="0"
                 Padding="8,6">
-            <Border.GestureRecognizers>
-                <TapGestureRecognizer Tapped="OnHeaderTapped"/>
-            </Border.GestureRecognizers>
             <HorizontalStackLayout Spacing="6">
                 <Label x:Name="expandIcon"
                        Text="▸"
-                       TextColor="#666"
+                       TextColor="#c4cee5"
                        FontSize="10"
                        VerticalOptions="Center"/>
-                <Label Text="{Binding HeaderText, Source={x:Reference root}}"
-                       TextColor="#888"
-                       FontSize="11"
-                       VerticalOptions="Center"/>
+                <Button Text="{Binding HeaderText, Source={x:Reference root}}" Clicked="OnHeaderTapped" BackgroundColor="Transparent" TextColor="White" MinimumHeightRequest="32" Padding="4" />
                 <Label Text="(optional)"
-                       TextColor="#444"
+                       TextColor="#c4cee5"
                        FontSize="10"
                        FontAttributes="Italic"
                        VerticalOptions="Center"

@@ -321,7 +321,10 @@ pub fn seal(document: &BundleDocument, created_at: &str) -> Result<Sealed, Strin
 }
 
 pub fn verify(bytes: &[u8]) -> Result<Verification, String> {
-    let entries = unpack(bytes)?;
+    verify_entries(&unpack(bytes)?)
+}
+
+fn verify_entries(entries: &[(String, Vec<u8>)]) -> Result<Verification, String> {
     let mut verification = Verification {
         valid: false,
         actual_bundle_hash: String::new(),
@@ -359,7 +362,7 @@ pub fn verify(bytes: &[u8]) -> Result<Verification, String> {
     }
 
     let mut actual = BTreeMap::new();
-    for (path, data) in &entries {
+    for (path, data) in entries {
         if path.is_empty() || path.ends_with('/') || path.eq_ignore_ascii_case("integrity.json") {
             continue;
         }
@@ -403,10 +406,10 @@ pub fn verify(bytes: &[u8]) -> Result<Verification, String> {
 }
 
 pub fn open_bytes(bytes: &[u8]) -> Result<OpenedBundle, String> {
-    let verification = verify(bytes)?;
+    let entries = unpack(bytes)?;
+    let verification = verify_entries(&entries)?;
     if !verification.valid && verification.codes == ["MissingIntegrity"] {
         // 2.0 auto-saved an inference review as review/review.json alone, with no integrity.json.
-        let entries = unpack(bytes)?;
         if let Some(opened) = dotnet_review(&entries) {
             return opened;
         }
@@ -417,7 +420,6 @@ pub fn open_bytes(bytes: &[u8]) -> Result<OpenedBundle, String> {
             verification.codes.join(", ")
         ));
     }
-    let entries = unpack(bytes)?;
     let review = if let Some((_, data)) = entries.iter().find(|(path, _)| path == REVIEW_PATH) {
         serde_json::from_slice(data).map_err(|_| "The stored review did not parse.".to_string())?
     } else {
@@ -514,7 +516,9 @@ pub fn write_file(path: &Path, sealed: &Sealed) -> Result<(), String> {
 }
 
 pub fn open_file(path: &Path) -> Result<OpenedBundle, String> {
-    let bytes = fs::read(path).map_err(|error| format!("Could not read the bundle. {error}"))?;
+    let mut bytes = Vec::new();
+    fs::File::open(path).and_then(|file| file.take(MAX_BUNDLE + 1).read_to_end(&mut bytes))
+        .map_err(|error| format!("Could not read the bundle. {error}"))?;
     open_bytes(&bytes)
 }
 
@@ -632,11 +636,24 @@ pub fn pack(entries: &[(String, Vec<u8>)]) -> Result<Vec<u8>, String> {
     Ok(cursor.into_inner())
 }
 
+const MAX_BUNDLE: u64 = 128 * 1024 * 1024;
+const MAX_ENTRY: u64 = 64 * 1024 * 1024;
+
 pub fn unpack(bytes: &[u8]) -> Result<Vec<(String, Vec<u8>)>, String> {
+    if bytes.len() as u64 > MAX_BUNDLE {
+        return Err("Bundle exceeds 128 MiB.".into());
+    }
+    unpack_limited(bytes, 1024, MAX_ENTRY, MAX_BUNDLE)
+}
+
+fn unpack_limited(bytes: &[u8], count: usize, per_file: u64, mut remaining: u64) -> Result<Vec<(String, Vec<u8>)>, String> {
     let mut archive = ZipArchive::new(Cursor::new(bytes)).map_err(|error| format!("This is not a bundle archive. {error}"))?;
     let mut entries = Vec::new();
+    if archive.len() > count {
+        return Err("Too many bundle entries.".into());
+    }
     for index in 0..archive.len() {
-        let mut file = archive
+        let file = archive
             .by_index(index)
             .map_err(|error| format!("Could not read a bundle entry. {error}"))?;
         let name = file
@@ -647,8 +664,13 @@ pub fn unpack(bytes: &[u8]) -> Result<Vec<(String, Vec<u8>)>, String> {
             continue;
         }
         let mut data = Vec::new();
-        file.read_to_end(&mut data)
+        let limit = remaining.min(per_file);
+        file.take(limit + 1).read_to_end(&mut data)
             .map_err(|error| format!("Could not read a bundle entry. {error}"))?;
+        if data.len() as u64 > limit {
+            return Err("Expanded bundle exceeds its size limit.".into());
+        }
+        remaining -= data.len() as u64;
         entries.push((path, data));
     }
     Ok(entries)
@@ -1178,4 +1200,14 @@ struct Environment<'a> {
     dot_net_version: &'a str,
     is64_bit_process: bool,
     processor_count: i32,
+}
+
+
+#[test]
+fn archive_limits_apply_to_real_zip_entries() {
+    let bytes = pack(&[("a".into(), vec![0; 5]), ("b".into(), vec![0; 4])]).unwrap();
+    assert!(unpack_limited(&bytes, 2, 5, 9).is_ok());
+    assert!(unpack_limited(&bytes, 1, 5, 9).is_err());
+    assert!(unpack_limited(&bytes, 2, 4, 9).is_err());
+    assert!(unpack_limited(&bytes, 2, 5, 8).is_err());
 }

@@ -53,7 +53,11 @@ public partial class App : MauiWinUIApplication
 				if (nativeWindow?.Content is Microsoft.UI.Xaml.UIElement content)
 				{
 					content.KeyDown += OnKeyDown;
-					content.PreviewKeyDown += OnPreviewKeyDown;
+					content.GotFocus += (_, args) =>
+					{
+						if (args.OriginalSource is Microsoft.UI.Xaml.Controls.Control control)
+							control.UseSystemFocusVisuals = true;
+					};
 					_keyboardHooked = true;
 				}
 			}
@@ -64,13 +68,6 @@ public partial class App : MauiWinUIApplication
 		}
 	}
 
-	private void OnPreviewKeyDown(object sender, KeyRoutedEventArgs e)
-	{
-		// PreviewKeyDown fires before the event reaches child elements
-		// This catches keys that might otherwise be swallowed
-		HandleKey(e);
-	}
-
 	private void OnKeyDown(object sender, KeyRoutedEventArgs e)
 	{
 		HandleKey(e);
@@ -78,7 +75,7 @@ public partial class App : MauiWinUIApplication
 
 	private void HandleKey(KeyRoutedEventArgs e)
 	{
-		if (e.Handled) return;
+		if (e.Handled || !ScalarScope.Services.KeyboardService.ShortcutsEnabled) return;
 
 		// Don't handle if a text input has focus
 		if (e.OriginalSource is Microsoft.UI.Xaml.Controls.TextBox)
@@ -135,6 +132,17 @@ public partial class App : MauiWinUIApplication
 					return;
 				}
 
+				// Native controls own navigation and activation, including their template children.
+				for (var node = e.OriginalSource as DependencyObject; node != null;
+					node = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(node))
+				{
+					if (node is Microsoft.UI.Xaml.Controls.Primitives.ButtonBase
+						or Microsoft.UI.Xaml.Controls.Primitives.RangeBase
+						or Microsoft.UI.Xaml.Controls.Primitives.Selector
+						or Microsoft.UI.Xaml.Controls.TextBox or Microsoft.UI.Xaml.Controls.PasswordBox
+						or Microsoft.UI.Xaml.Controls.RichEditBox or Microsoft.UI.Xaml.Controls.ToggleSwitch)
+						return;
+				}
 				var handled = ScalarScope.App.Keyboard.HandleKeyPress(keyName, ctrl, shift);
 				if (handled)
 				{

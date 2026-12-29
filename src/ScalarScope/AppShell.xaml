@@ -12,7 +12,7 @@
         <Style TargetType="TabBar">
             <Setter Property="Shell.TabBarBackgroundColor" Value="#1a1a2e"/>
             <Setter Property="Shell.TabBarForegroundColor" Value="White"/>
-            <Setter Property="Shell.TabBarUnselectedColor" Value="#666"/>
+            <Setter Property="Shell.TabBarUnselectedColor" Value="#bfc9df"/>
             <Setter Property="Shell.TabBarTitleColor" Value="#00d9ff"/>
         </Style>
     </Shell.Resources>

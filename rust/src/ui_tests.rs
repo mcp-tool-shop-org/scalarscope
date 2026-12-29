@@ -38,6 +38,10 @@ fn blank(history: Option<PathBuf>) -> ScalarScopeApp {
         why: None,
         highlight: None,
         built: None,
+        file_presence: None,
+        pending: None,
+        stored: None,
+        plots: Default::default(),
         saved_hash: None,
         page: super::Page::Compare,
         guide_query: String::new(),
@@ -193,7 +197,7 @@ fn tiles_open_why_and_show_me_moves_to_the_anchor() {
     app.left = Some(loaded("baseline.csv", &long_csv(12.0, 1)));
     app.right = Some(loaded("optimized.csv", &long_csv(8.0, 2)));
     show(&mut app);
-    let Some((_, Ok(crate::review::Pair::Inference(review)))) = app.built.clone() else { panic!("built") };
+    let Some((_, Ok(crate::review::Pair::Inference(review)))) = app.built.clone().map(|(k, v)| (k, v.map(|pair| (*pair).clone()))) else { panic!("built") };
     let symbols: Vec<&str> = review.explanations.iter().map(|tile| tile.symbol.as_str()).collect();
     assert_eq!(symbols, vec!["ΔF", "ΔTc", "ΔO"]);
     app.why = Some("ΔTc".to_string());
@@ -210,8 +214,10 @@ fn the_review_is_built_once_per_pair_of_inputs() {
     app.right = Some(loaded("optimized.csv", &long_csv(8.0, 2)));
     show(&mut app);
     let first = app.built.clone().unwrap().0;
+    let cached = app.built.clone().unwrap().1.unwrap();
     show(&mut app);
     assert_eq!(app.built.clone().unwrap().0, first);
+    assert!(std::sync::Arc::ptr_eq(&cached, app.built.as_ref().unwrap().1.as_ref().unwrap()));
     app.right = Some(loaded("other.csv", &long_csv(9.0, 3)));
     show(&mut app);
     assert_ne!(app.built.clone().unwrap().0, first);
@@ -248,7 +254,7 @@ fn the_anomaly_setting_reaches_the_review_and_rebuilds_it() {
     show(&mut app);
     let sigma = app.built.clone().unwrap();
     assert_ne!(mad.0, sigma.0);
-    let Ok(crate::review::Pair::Inference(review)) = sigma.1 else { panic!("inference") };
+    let Ok(crate::review::Pair::Inference(review)) = sigma.1.as_deref() else { panic!("inference") };
     assert!(review.caption.contains("3 population standard deviations"), "{}", review.caption);
 }
 
@@ -260,7 +266,7 @@ fn welcome_loads_the_sample_and_guide_search_filters() {
     app.load_sample();
     assert_eq!(app.page, super::Page::Compare);
     show(&mut app);
-    let Some((_, Ok(crate::review::Pair::Inference(review)))) = app.built.clone() else { panic!("the sample builds: {}", app.note) };
+    let Some((_, Ok(crate::review::Pair::Inference(review)))) = app.built.clone().map(|(k, v)| (k, v.map(|pair| (*pair).clone()))) else { panic!("the sample builds: {}", app.note) };
     assert!(review.headline.starts_with("B/A p50 0.6"), "{}", review.headline);
     assert_eq!(super::pages::search("").len(), super::pages::GUIDE.len());
     assert!(super::pages::search("ΔTc").iter().any(|section| section.title.starts_with("ΔTc")));
@@ -283,7 +289,7 @@ fn each_view_exports_an_svg_and_a_png_round_trips() {
     app.left = Some(loaded("base<line>.csv", &long_csv(12.0, 1)));
     app.right = Some(loaded("optimized.csv", &long_csv(8.0, 2)));
     show(&mut app);
-    let Some((_, Ok(crate::review::Pair::Inference(review)))) = app.built.clone() else { panic!("built") };
+    let Some((_, Ok(crate::review::Pair::Inference(review)))) = app.built.clone().map(|(k, v)| (k, v.map(|pair| (*pair).clone()))) else { panic!("built") };
     let colors = app.svg_colors();
     for svg in [
         crate::svg::series(&review, colors),
@@ -325,7 +331,7 @@ fn a_geometry_pair_draws_and_the_scrub_moves() {
     app.right = Some(loaded("correlated.json", &sample("correlated_professors.json")));
     show(&mut app);
     assert!(app.note.is_empty(), "{}", app.note);
-    let Some((_, Ok(crate::review::Pair::Geometry(review)))) = app.built.clone() else { panic!("a geometry pair") };
+    let Some((_, Ok(crate::review::Pair::Geometry(review)))) = app.built.clone().map(|(k, v)| (k, v.map(|pair| (*pair).clone()))) else { panic!("a geometry pair") };
     assert_eq!(review.left_label, "sample_orthogonal_001");
     app.scrub = Some(0.0);
     show(&mut app);
@@ -422,6 +428,7 @@ fn recent_files_and_views_are_listed_when_a_package_folder_is_set() {
     let present = dir.join("trace.csv");
     fs::write(&present, latency_csv(false)).unwrap();
     let mut app = blank(Some(dir));
+    app.page = super::Page::Welcome;
     app.recent = vec![entry("compare", None), entry("bundle", Some("missing.scbundle"))];
     app.files = vec![
         RecentFile {
@@ -447,10 +454,38 @@ fn recent_files_and_views_are_listed_when_a_package_folder_is_set() {
     ];
     show(&mut app);
 
+    let snapshot = app.file_presence.clone().unwrap();
+    assert!(snapshot.1[0].1 && !snapshot.1[1].1);
+    show(&mut app);
+    assert_eq!(app.file_presence.as_ref().unwrap().0, snapshot.0);
+    app.files.remove(0);
+    show(&mut app);
+    assert_eq!(app.file_presence.as_ref().unwrap().1.len(), 1);
     app.recent.clear();
     app.files.clear();
     app.views.clear();
     show(&mut app);
+}
+
+#[test]
+fn a_pending_review_yields_the_frame_and_applies_once_ready() {
+    let mut app = blank(None);
+    let (send, receive) = std::sync::mpsc::channel();
+    app.pending = Some(std::thread::spawn(move || -> super::ApplyReview {
+        receive.recv_timeout(std::time::Duration::from_secs(10)).unwrap();
+        Box::new(|app| app.note = "complete".into())
+    }));
+    show(&mut app);
+    assert!(app.pending.is_some());
+    send.send(()).unwrap();
+    let start = std::time::Instant::now();
+    while !app.pending.as_ref().unwrap().is_finished() {
+        assert!(start.elapsed().as_secs() < 10);
+        std::thread::yield_now();
+    }
+    show(&mut app);
+    assert!(app.pending.is_none());
+    assert_eq!(app.note, "complete");
 }
 
 #[test]
@@ -462,15 +497,18 @@ fn loading_a_path_fills_one_side_and_a_cancel_or_a_missing_file_does_not() {
 
     queue_pick(None);
     app.load(true, false);
+    app.finish_task();
     assert!(app.left.is_none());
 
     queue_pick(Some(dir.join("missing.csv")));
     app.load(true, false);
+    app.finish_task();
     assert!(app.left.is_none());
     assert!(app.note.contains("Could not read"));
 
     queue_pick(Some(csv));
     app.load(true, false);
+    app.finish_task();
     assert!(app.left.is_some());
     assert!(app.note.is_empty());
 
@@ -478,6 +516,7 @@ fn loading_a_path_fills_one_side_and_a_cancel_or_a_missing_file_does_not() {
     fs::write(&bad, "not a run").unwrap();
     queue_pick(Some(bad));
     app.load(false, false);
+    app.finish_task();
     assert!(app.right.is_none());
     assert!(!app.note.is_empty());
 }
@@ -492,6 +531,7 @@ fn a_preferences_folder_that_is_a_file_keeps_the_opened_run_and_the_error() {
     let mut app = blank(Some(blocked));
     queue_pick(Some(csv));
     app.load(false, false);
+    app.finish_task();
     assert!(app.right.is_some());
     assert!(app.note.contains("preferences"));
 }
@@ -511,15 +551,18 @@ fn opening_a_bundle_stores_the_review_and_a_cancel_or_a_bad_file_does_not() {
 
     queue_pick(None);
     app.open_bundle();
+    app.finish_task();
     assert!(app.opened.is_none());
 
     queue_pick(Some(dir.join("missing.scbundle")));
     app.open_bundle();
+    app.finish_task();
     assert!(app.opened.is_none());
     assert!(app.note.contains("Could not read"));
 
     queue_pick(Some(path.clone()));
     app.open_bundle();
+    app.finish_task();
     assert!(app.opened.is_some());
     assert!(app.note.is_empty());
     assert_eq!(history::read(&dir).len(), 1);
@@ -529,6 +572,7 @@ fn opening_a_bundle_stores_the_review_and_a_cancel_or_a_bad_file_does_not() {
     app.history_dir = Some(blocked);
     queue_pick(Some(path));
     app.open_bundle();
+    app.finish_task();
     assert!(app.opened.is_some());
 }
 
@@ -537,24 +581,29 @@ fn saving_needs_two_runs_of_the_same_kind_and_a_chosen_file() {
     let dir = directory();
     let mut app = blank(Some(dir.clone()));
     app.save_bundle();
+    app.finish_task();
     assert!(app.note.contains("Open both sides"));
 
     app.left = Some(loaded("left.csv", &latency_csv(false)));
     app.save_bundle();
+    app.finish_task();
     assert!(app.note.contains("Open both sides"));
 
     app.right = Some(loaded("train.json", &training_json("train")));
     app.save_bundle();
+    app.finish_task();
     assert!(app.note.contains("same kind"));
 
     app.right = Some(loaded("right.csv", &latency_csv(true)));
     queue_save(None);
     app.save_bundle();
+    app.finish_task();
     assert!(app.note.contains("same kind"));
 
     let destination = dir.join("review.scbundle");
     queue_save(Some(destination.clone()));
     app.save_bundle();
+    app.finish_task();
     assert!(destination.is_file());
     assert!(app.note.contains("Saved the stored review"));
     assert_eq!(history::read(&dir).len(), 1);
@@ -562,11 +611,13 @@ fn saving_needs_two_runs_of_the_same_kind_and_a_chosen_file() {
     app.history_dir = None;
     queue_save(Some(dir.join("again.scbundle")));
     app.save_bundle();
+    app.finish_task();
     assert!(app.note.contains("Saved the stored review"));
     assert!(!app.note.contains("not stamped"));
 
     queue_save(Some(dir.clone()));
     app.save_bundle();
+    app.finish_task();
     assert!(app.note.contains("Could not write"));
 }
 
@@ -580,6 +631,7 @@ fn a_history_folder_that_is_a_file_reports_that_the_save_was_not_stamped() {
     app.right = Some(loaded("right.csv", &latency_csv(true)));
     queue_save(Some(dir.join("review.scbundle")));
     app.save_bundle();
+    app.finish_task();
     assert!(app.note.contains("not stamped"));
 }
 
@@ -962,11 +1014,13 @@ fn file_dialogs_start_in_the_folder_used_last_and_never_the_working_directory() 
     // A cancel remembers nothing.
     queue_pick(None);
     app.load(true, false);
+    app.finish_task();
     assert!(app.last_folder.is_none());
 
     // A picked file: its folder is remembered, in preferences.json too.
     queue_pick(Some(csv));
     app.load(true, false);
+    app.finish_task();
     assert_eq!(app.last_folder.as_deref(), Some(data.as_path()));
     assert_eq!(app.start_folder().as_deref(), Some(data.as_path()));
     assert_eq!(prefs::read(&prefs_dir).last_folder, Some(data.display().to_string()));
@@ -983,12 +1037,15 @@ fn file_dialogs_start_in_the_folder_used_last_and_never_the_working_directory() 
     let out = directory();
     queue_pick(Some(data.join("left.csv")));
     app.load(true, false);
+    app.finish_task();
     let right = data.join("right.csv");
     fs::write(&right, latency_csv(true)).unwrap();
     queue_pick(Some(right));
     app.load(false, false);
+    app.finish_task();
     queue_save(Some(out.join("review.scbundle")));
     app.save_bundle();
+    app.finish_task();
     assert_eq!(app.last_folder.as_deref(), Some(out.as_path()), "{}", app.note);
     let bytes = fs::read(out.join("review.scbundle")).unwrap();
     assert!(!String::from_utf8_lossy(&bytes).contains("LastFolder"));
@@ -1004,6 +1061,7 @@ fn review_mode_draws_an_older_bundle_with_its_stored_verdict_and_the_labelled_cu
     app.page = super::Page::Compare;
     queue_pick(Some(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/bundles/drift-saved-by-3.1.0.scbundle")));
     app.open_bundle();
+    app.finish_task();
     assert!(app.note.is_empty(), "{}", app.note);
     show(&mut app);
     assert_eq!(

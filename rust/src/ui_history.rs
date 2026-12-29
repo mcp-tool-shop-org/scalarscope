@@ -14,6 +14,15 @@ use super::ScalarScopeApp;
 pub struct HistoryState {
     pub project: usize,
     pub measure: usize,
+    snapshot: Option<(std::time::Instant, std::sync::Arc<Vec<Project>>)>,
+    selected: Option<(usize, usize, trends::Trend)>,
+}
+
+impl HistoryState {
+    pub(super) fn invalidate(&mut self) {
+        self.snapshot = None;
+        self.selected = None;
+    }
 }
 
 impl ScalarScopeApp {
@@ -31,8 +40,14 @@ The program finds where a measure shifts, and marks the reviews where the code o
             ui.label(RichText::new("This build is not the Store package, so there is no comparison log to read.").color(paint.note));
             return;
         };
-        let projects: Vec<Project> = trends::projects(&history::read(&dir));
-        self.draw_history_projects(ui, &projects);
+        if self.history.snapshot.as_ref().is_none_or(|(when, _)| when.elapsed().as_secs() >= 5) {
+            self.history.invalidate();
+            let projects = trends::projects(&history::read(&dir));
+            self.history.snapshot = Some((std::time::Instant::now(), std::sync::Arc::new(projects)));
+        }
+        if let Some((_, projects)) = self.history.snapshot.clone() {
+            self.draw_history_projects(ui, &projects);
+        }
     }
 
     pub(super) fn draw_history_projects(&mut self, ui: &mut egui::Ui, projects: &[Project]) {
@@ -59,7 +74,11 @@ The program finds where a measure shifts, and marks the reviews where the code o
         });
         let project = &projects[self.history.project];
         let (measure, label) = trends::MEASURES[self.history.measure];
-        let trend = trends::trend(project, measure);
+        let key = (self.history.project, self.history.measure);
+        if self.history.selected.as_ref().map(|(p, m, _)| (*p, *m)) != Some(key) {
+            self.history.selected = Some((key.0, key.1, trends::trend(project, measure)));
+        }
+        let Some((_, _, trend)) = &self.history.selected else { return };
         if trend.points.is_empty() {
             ui.label(RichText::new(format!("No review in this project recorded {label}. Reviews logged by 2.0 carry no measures.")).color(paint.note));
             return;

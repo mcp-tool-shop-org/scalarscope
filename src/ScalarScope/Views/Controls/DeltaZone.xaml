@@ -19,14 +19,14 @@
     
     <Border BackgroundColor="#12121f"
             StrokeThickness="1"
-            Stroke="#2a2a4e"
+            Stroke="#8597b7"
             Padding="12,10"
             StrokeShape="RoundRectangle 8">
         <Grid RowDefinitions="Auto,Auto,*,Auto">
             <!-- Header with Export, Why? and Copy buttons -->
             <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto">
                 <Label Grid.Column="0" Text="⟷" TextColor="#ffd93d" FontSize="14"/>
-                <Label Grid.Column="1" 
+                <Label SemanticProperties.HeadingLevel="Level2" Grid.Column="1"
                        Text="Differences" 
                        TextColor="#ffd93d" 
                        FontSize="13" 
@@ -34,11 +34,11 @@
                        Margin="8,0,0,0"/>
                 <Label Grid.Column="2"
                        Text="{Binding DeltaCount, Source={x:Reference deltaZoneRoot}, StringFormat='({0})'}"
-                       TextColor="#666"
+                       TextColor="#c4cee5"
                        FontSize="11"
                        VerticalOptions="Center"
                        Margin="6,0,0,0"/>
-                <Button Grid.Column="3"
+                <Button SemanticProperties.Description="Export comparison bundle" Grid.Column="3"
                         x:Name="exportButton"
                         Text="📦"
                         ToolTipProperties.Text="Export comparison bundle"
@@ -49,7 +49,7 @@
                         CornerRadius="4"
                         IsVisible="False"
                         Clicked="OnExportBundleClicked"/>
-                <Button Grid.Column="4"
+                <Button SemanticProperties.Description="Copy comparison summary" Grid.Column="4"
                         x:Name="copyButton"
                         Text="📋"
                         ToolTipProperties.Text="Copy comparison summary"
@@ -74,9 +74,9 @@
             
             <!-- Alignment indicator -->
             <HorizontalStackLayout Grid.Row="1" Spacing="6" Margin="0,6,0,8">
-                <Label Text="Aligned:" TextColor="#555" FontSize="10"/>
+                <Label Text="Aligned:" TextColor="#c4cee5" FontSize="10"/>
                 <Label Text="{Binding AlignmentDescription, Source={x:Reference deltaZoneRoot}}"
-                       TextColor="#888"
+                       TextColor="#c4cee5"
                        FontSize="10"
                        LineBreakMode="TailTruncation"/>
             </HorizontalStackLayout>
@@ -85,7 +85,7 @@
             <VerticalStackLayout Grid.Row="2" Spacing="8">
                 <!-- Empty state -->
                 <Label Text="No meaningful divergence observed"
-                       TextColor="#555"
+                       TextColor="#c4cee5"
                        FontSize="11"
                        FontAttributes="Italic"
                        HorizontalOptions="Center"

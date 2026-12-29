@@ -443,7 +443,7 @@ public partial class DeltaZone : ContentView
         var explanationLabel = new Label
         {
             Text = isSuppressed ? $"(suppressed) {delta.Explanation}" : delta.Explanation,
-            TextColor = isSuppressed ? Color.FromArgb("#666") : Color.FromArgb("#aaa"),
+            TextColor = isSuppressed ? Color.FromArgb("#c4cee5") : Color.FromArgb("#aaa"),
             FontSize = 10,
             LineBreakMode = LineBreakMode.TailTruncation
         };
@@ -507,13 +507,14 @@ public partial class DeltaZone : ContentView
         {
             Text = "?",
             FontSize = 10,
-            TextColor = Color.FromArgb("#666"),
+            TextColor = Color.FromArgb("#c4cee5"),
             BackgroundColor = Colors.Transparent,
             Padding = new Thickness(6, 2),
             WidthRequest = 24,
             HeightRequest = 24,
             VerticalOptions = LayoutOptions.Center
         };
+        SemanticProperties.SetDescription(infoButton, $"Explain {delta.Name}");
         infoButton.Clicked += (s, e) =>
         {
             SelectedDelta = delta;
@@ -528,7 +529,7 @@ public partial class DeltaZone : ContentView
         {
             Text = "📋",
             FontSize = 10,
-            TextColor = Color.FromArgb("#666"),
+            TextColor = Color.FromArgb("#c4cee5"),
             BackgroundColor = Colors.Transparent,
             Padding = new Thickness(4, 2),
             WidthRequest = 24,
@@ -548,18 +549,21 @@ public partial class DeltaZone : ContentView
         grid.Children.Add(copyButton);
 
         // Visual anchor indicator (clickable)
-        var anchorLabel = new Label
+        SemanticProperties.SetDescription(copyButton, $"Copy {delta.Name}");
+        var anchorLabel = new Button
         {
             Text = $"@ {delta.VisualAnchorTime:P0}",
-            TextColor = Color.FromArgb("#666"),
+            BackgroundColor = Colors.Transparent,
+            Padding = new Thickness(0),
+            MinimumHeightRequest = 28,
+            TextColor = Color.FromArgb("#c4cee5"),
             FontSize = 9,
             VerticalOptions = LayoutOptions.Center
         };
         Grid.SetColumn(anchorLabel, AnchorColumn);
         Grid.SetRowSpan(anchorLabel, 2);
-        var anchorTap = new TapGestureRecognizer();
-        anchorTap.Tapped += (s, e) => DeltaClicked?.Invoke(delta);
-        anchorLabel.GestureRecognizers.Add(anchorTap);
+        SemanticProperties.SetDescription(anchorLabel, $"{anchorLabel.Text} — show {delta.Name}");
+        anchorLabel.Clicked += (s, e) => DeltaClicked?.Invoke(delta);
         grid.Children.Add(anchorLabel);
 
         container.Content = grid;
@@ -645,7 +649,7 @@ public partial class DeltaZone : ContentView
     private static Color GetStatusBadgeTextColor(DeltaStatus status) => status switch
     {
         DeltaStatus.Present => Color.FromArgb("#4ade80"),        // Bright green for fired
-        DeltaStatus.Suppressed => Color.FromArgb("#666"),        // Gray for suppressed
+        DeltaStatus.Suppressed => Color.FromArgb("#c4cee5"),        // Gray for suppressed
         DeltaStatus.Indeterminate => Color.FromArgb("#fbbf24"),  // Yellow for pending
         _ => Color.FromArgb("#888")
     };

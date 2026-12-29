@@ -34,36 +34,36 @@
     <Color x:Key="BgHover">#242a4a</Color>
     
     <!-- Borders -->
-    <Color x:Key="BorderSubtle">#2a2a4e</Color>
-    <Color x:Key="BorderMedium">#3a3a5e</Color>
+    <Color x:Key="BorderSubtle">#8391ae</Color>
+    <Color x:Key="BorderMedium">#94a5c5</Color>
     <Color x:Key="BorderFocus">#00d9ff</Color>
     
     <!-- Text -->
     <Color x:Key="TextPrimary">White</Color>
     <Color x:Key="TextSecondary">#aaaaaa</Color>
-    <Color x:Key="TextMuted">#888888</Color>
-    <Color x:Key="TextDisabled">#666666</Color>
-    <Color x:Key="TextLabel">#666666</Color>
+    <Color x:Key="TextMuted">#c3cee6</Color>
+    <Color x:Key="TextDisabled">#bdc9df</Color>
+    <Color x:Key="TextLabel">#bdc9df</Color>
     
     <!-- Semantic Accent Colors -->
     <Color x:Key="AccentPrimary">#00d9ff</Color>
     <Color x:Key="AccentSuccess">#00ff88</Color>
     <Color x:Key="AccentWarning">#ffd93d</Color>
-    <Color x:Key="AccentError">#ff6b6b</Color>
+    <Color x:Key="AccentError">#ff9797</Color>
     <Color x:Key="AccentInfo">#74b9ff</Color>
-    <Color x:Key="AccentPurple">#c56cf0</Color>
+    <Color x:Key="AccentPurple">#db9bff</Color>
     
     <!-- Delta Colors (consistent across tiles, tray, export) -->
     <Color x:Key="DeltaTcColor">#00d9ff</Color>   <!-- Convergence -->
-    <Color x:Key="DeltaTdColor">#888888</Color>   <!-- Total duration (often suppressed) -->
-    <Color x:Key="DeltaAColor">#888888</Color>    <!-- Average (often suppressed) -->
+    <Color x:Key="DeltaTdColor">#c3cee6</Color>   <!-- Total duration (often suppressed) -->
+    <Color x:Key="DeltaAColor">#c3cee6</Color>    <!-- Average (often suppressed) -->
     <Color x:Key="DeltaLatencyColor">#ffd93d</Color>
     <Color x:Key="DeltaThroughputColor">#00ff88</Color>
-    <Color x:Key="DeltaMemoryColor">#c56cf0</Color>
+    <Color x:Key="DeltaMemoryColor">#db9bff</Color>
     
     <!-- Path Colors (A vs B) -->
     <Color x:Key="PathAColor">#4ecdc4</Color>
-    <Color x:Key="PathBColor">#ff6b6b</Color>
+    <Color x:Key="PathBColor">#ff9797</Color>
 
     <!-- ==================== Typography Scale ==================== -->
     
@@ -240,7 +240,7 @@
     <!-- Delta Value Colors (based on intensity/significance) -->
     <Color x:Key="DeltaIntensityHigh">#00d9ff</Color>
     <Color x:Key="DeltaIntensityMedium">#74b9ff</Color>
-    <Color x:Key="DeltaIntensityLow">#666666</Color>
+    <Color x:Key="DeltaIntensityLow">#bdc9df</Color>
     <Color x:Key="DeltaSuppressed">#444444</Color>
     
     <!-- ==================== Status Icons ==================== -->

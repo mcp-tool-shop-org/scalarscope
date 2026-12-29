@@ -26,10 +26,10 @@
                        FontAttributes="Bold"/>
                 <Label Grid.Column="1"
                        Text="{Binding TriggerType, Source={x:Reference whyPanelRoot}, StringFormat=' ({0})'}"
-                       TextColor="#888"
+                       TextColor="#c4cee5"
                        FontSize="11"
                        IsVisible="{Binding HasTriggerType, Source={x:Reference whyPanelRoot}}"/>
-                <Button Grid.Column="2"
+                <Button SemanticProperties.Description="Close panel" Grid.Column="2"
                         Text="×"
                         FontSize="12"
                         TextColor="#888"
@@ -40,7 +40,7 @@
             
             <!-- Why fired explanation -->
             <VerticalStackLayout Spacing="4">
-                <Label Text="{Binding WhyHeading, Source={x:Reference whyPanelRoot}}" TextColor="#666" FontSize="10"/>
+                <Label Text="{Binding WhyHeading, Source={x:Reference whyPanelRoot}}" TextColor="#c4cee5" FontSize="10"/>
                 <Label Text="{Binding WhyFired, Source={x:Reference whyPanelRoot}}"
                        TextColor="#ccc"
                        FontSize="11"
@@ -50,21 +50,21 @@
             <!-- Confidence (if available) -->
             <HorizontalStackLayout Spacing="8" 
                                    IsVisible="{Binding HasConfidence, Source={x:Reference whyPanelRoot}}">
-                <Label Text="Confidence:" TextColor="#666" FontSize="10"/>
+                <Label Text="Confidence:" TextColor="#c4cee5" FontSize="10"/>
                 <ProgressBar Progress="{Binding Confidence, Source={x:Reference whyPanelRoot}}"
                              WidthRequest="80"
                              HeightRequest="6"
                              ProgressColor="{Binding AccentColor, Source={x:Reference whyPanelRoot}}"
                              VerticalOptions="Center"/>
                 <Label Text="{Binding Confidence, Source={x:Reference whyPanelRoot}, StringFormat='{0:P0}'}"
-                       TextColor="#888"
+                       TextColor="#c4cee5"
                        FontSize="10"/>
             </HorizontalStackLayout>
             
             <!-- Key parameters -->
             <VerticalStackLayout Spacing="4"
                                  IsVisible="{Binding HasParameters, Source={x:Reference whyPanelRoot}}">
-                <Label Text="Parameters:" TextColor="#666" FontSize="10"/>
+                <Label Text="Parameters:" TextColor="#c4cee5" FontSize="10"/>
                 <FlexLayout x:Name="parametersContainer"
                             Wrap="Wrap"
                             JustifyContent="Start"

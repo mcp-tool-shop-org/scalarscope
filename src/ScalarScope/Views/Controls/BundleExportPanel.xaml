@@ -15,7 +15,7 @@
     
     <Border BackgroundColor="#1a1a2e"
             StrokeThickness="1"
-            Stroke="#3a3a5e"
+            Stroke="#8597b7"
             Padding="16"
             StrokeShape="RoundRectangle 8"
             IsVisible="{Binding IsVisible, Source={x:Reference panelRoot}}">
@@ -23,12 +23,12 @@
             
             <!-- Header -->
             <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-                <Label Text="📦 Export Bundle"
+                <Label SemanticProperties.HeadingLevel="Level2" Text="📦 Export Bundle"
                        TextColor="#ffd93d"
                        FontSize="16"
                        FontAttributes="Bold"
                        VerticalOptions="Center"/>
-                <Button Grid.Column="1"
+                <Button SemanticProperties.Description="Close panel" Grid.Column="1"
                         Text="✕"
                         TextColor="#888"
                         BackgroundColor="Transparent"
@@ -48,14 +48,14 @@
                         Padding="12,10"
                         StrokeShape="RoundRectangle 6">
                     <Grid ColumnDefinitions="Auto,*">
-                        <RadioButton Grid.Column="0"
+                        <RadioButton SemanticProperties.Description="Share" Grid.Column="0"
                                      GroupName="profile"
                                      IsChecked="{Binding IsShareSelected, Source={x:Reference panelRoot}}"
                                      CheckedChanged="OnProfileChanged"/>
                         <VerticalStackLayout Grid.Column="1" Spacing="2" Margin="8,0,0,0">
                             <Label Text="Share" TextColor="#fff" FontSize="13" FontAttributes="Bold"/>
                             <Label Text="Minimal: deltas + why + summary + repro.json" 
-                                   TextColor="#888" 
+                                   TextColor="#c4cee5"
                                    FontSize="11"/>
                         </VerticalStackLayout>
                     </Grid>
@@ -68,14 +68,14 @@
                         Padding="12,10"
                         StrokeShape="RoundRectangle 6">
                     <Grid ColumnDefinitions="Auto,*">
-                        <RadioButton Grid.Column="0"
+                        <RadioButton SemanticProperties.Description="Review" Grid.Column="0"
                                      GroupName="profile"
                                      IsChecked="{Binding IsReviewSelected, Source={x:Reference panelRoot}}"
                                      CheckedChanged="OnProfileChanged"/>
                         <VerticalStackLayout Grid.Column="1" Spacing="2" Margin="8,0,0,0">
                             <Label Text="Review" TextColor="#fff" FontSize="13" FontAttributes="Bold"/>
                             <Label Text="Share + key assets (screenshots, social cards)" 
-                                   TextColor="#888" 
+                                   TextColor="#c4cee5"
                                    FontSize="11"/>
                         </VerticalStackLayout>
                     </Grid>
@@ -88,14 +88,14 @@
                         Padding="12,10"
                         StrokeShape="RoundRectangle 6">
                     <Grid ColumnDefinitions="Auto,*">
-                        <RadioButton Grid.Column="0"
+                        <RadioButton SemanticProperties.Description="Audit" Grid.Column="0"
                                      GroupName="profile"
                                      IsChecked="{Binding IsAuditSelected, Source={x:Reference panelRoot}}"
                                      CheckedChanged="OnProfileChanged"/>
                         <VerticalStackLayout Grid.Column="1" Spacing="2" Margin="8,0,0,0">
                             <Label Text="Audit" TextColor="#fff" FontSize="13" FontAttributes="Bold"/>
                             <Label Text="Review + embedded audit bundle (full reproducibility)" 
-                                   TextColor="#888" 
+                                   TextColor="#c4cee5"
                                    FontSize="11"/>
                         </VerticalStackLayout>
                     </Grid>
@@ -107,7 +107,7 @@
                 <Label Text="Bundle Contents" TextColor="#aaa" FontSize="12"/>
                 <Border BackgroundColor="#12121f"
                         StrokeThickness="1"
-                        Stroke="#2a2a4e"
+                        Stroke="#8597b7"
                         Padding="10,8"
                         StrokeShape="RoundRectangle 4">
                     <VerticalStackLayout Spacing="4">
@@ -135,7 +135,7 @@
             <!-- Notes Input (Optional) -->
             <VerticalStackLayout Grid.Row="3" Spacing="6">
                 <Label Text="Notes (optional)" TextColor="#aaa" FontSize="12"/>
-                <Editor x:Name="notesEditor"
+                <Editor SemanticProperties.Description="Bundle notes" x:Name="notesEditor"
                         Placeholder="Add notes to this bundle..."
                         PlaceholderColor="#555"
                         TextColor="#ddd"
@@ -169,7 +169,7 @@
                                    HorizontalOptions="Center"/>
                 <Label x:Name="statusLabel"
                        Text="Exporting bundle..."
-                       TextColor="#888"
+                       TextColor="#c4cee5"
                        FontSize="11"
                        HorizontalOptions="Center"/>
             </VerticalStackLayout>

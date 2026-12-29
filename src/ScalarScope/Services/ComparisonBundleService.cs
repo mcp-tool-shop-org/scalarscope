@@ -304,11 +304,11 @@ public sealed class ComparisonBundleService
         {
             try
             {
-                using var archive = ZipFile.OpenRead(file);
+                using var archive = ArchiveLimits.Open(file);
                 var manifestEntry = archive.GetEntry("manifest.json");
                 if (manifestEntry is not null)
                 {
-                    using var stream = manifestEntry.Open();
+                    using var stream = ArchiveLimits.Read(manifestEntry);
                     using var reader = new StreamReader(stream);
                     var json = reader.ReadToEnd();
                     var manifest = JsonSerializer.Deserialize<BundleManifest>(json, GetJsonOptions());

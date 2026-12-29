@@ -14,7 +14,7 @@
         <Border Grid.Row="0"
                 BackgroundColor="#1a1a2e"
                 StrokeThickness="1"
-                Stroke="#2a2a4e"
+                Stroke="#8597b7"
                 Padding="8,6"
                 StrokeShape="RoundRectangle 6,6,0,0">
             <Grid ColumnDefinitions="Auto,*,Auto">
@@ -22,7 +22,7 @@
                        Text="💡"
                        FontSize="14"
                        VerticalOptions="Center"/>
-                <Label Grid.Column="1"
+                <Label SemanticProperties.HeadingLevel="Level2" Grid.Column="1"
                        Text="Insights"
                        TextColor="#00d9ff"
                        FontSize="12"
@@ -41,15 +41,13 @@
                                FontSize="10"/>
                     </Border>
                     <!-- Expand/collapse chevron -->
-                    <Label x:Name="chevronLabel"
+                    <Button x:Name="chevronLabel" Clicked="OnToggleTapped" SemanticProperties.Description="Toggle insights" BackgroundColor="Transparent" Padding="4" MinimumWidthRequest="32" MinimumHeightRequest="32"
                            Text="▲"
                            TextColor="#666"
                            FontSize="10"
                            VerticalOptions="Center"/>
                 </HorizontalStackLayout>
-                <Grid.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnToggleTapped"/>
-                </Grid.GestureRecognizers>
+
             </Grid>
         </Border>
         
@@ -58,7 +56,7 @@
                 x:Name="trayContent"
                 BackgroundColor="#12121f"
                 StrokeThickness="1"
-                Stroke="#2a2a4e"
+                Stroke="#8597b7"
                 Padding="8"
                 StrokeShape="RoundRectangle 0,0,6,6"
                 IsVisible="{Binding IsExpanded, Source={x:Reference insightsTrayRoot}}"
@@ -92,7 +90,7 @@
                         <!-- Empty state -->
                         <Label x:Name="emptyLabel"
                                Text="No insights yet. Navigate the comparison to learn."
-                               TextColor="#555"
+                               TextColor="#c4cee5"
                                FontSize="11"
                                FontAttributes="Italic"
                                HorizontalOptions="Center"

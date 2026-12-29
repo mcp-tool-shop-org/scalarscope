@@ -9,6 +9,7 @@ namespace ScalarScope.Services;
 /// </summary>
 public class KeyboardService
 {
+    public static bool ShortcutsEnabled { get; set; } = UserPreferencesService.GetPlaybackShortcuts();
     private readonly VortexSessionViewModel _session;
     private readonly ExportService _exportService;
 
@@ -25,6 +26,7 @@ public class KeyboardService
     /// </summary>
     public bool HandleKeyPress(string key, bool ctrl = false, bool shift = false)
     {
+        if (!ShortcutsEnabled) return false;
         // Playback controls
         if (key == "Space")
         {

@@ -67,18 +67,18 @@ public partial class AlignmentControl : ContentView
 
         // By Step
         byStepBtn.BackgroundColor = SelectedAlignment == TemporalAlignment.ByStep ? activeColor : inactiveColor;
-        byStepLabel.TextColor = SelectedAlignment == TemporalAlignment.ByStep ? activeTextColor : inactiveTextColor;
-        byStepLabel.FontAttributes = SelectedAlignment == TemporalAlignment.ByStep ? FontAttributes.Bold : FontAttributes.None;
+        byStepBtn.TextColor = SelectedAlignment == TemporalAlignment.ByStep ? activeTextColor : inactiveTextColor;
+        byStepBtn.FontAttributes = SelectedAlignment == TemporalAlignment.ByStep ? FontAttributes.Bold : FontAttributes.None;
 
         // By Convergence
         byConvergenceBtn.BackgroundColor = SelectedAlignment == TemporalAlignment.ByConvergence ? activeColor : inactiveColor;
-        byConvergenceLabel.TextColor = SelectedAlignment == TemporalAlignment.ByConvergence ? activeTextColor : inactiveTextColor;
-        byConvergenceLabel.FontAttributes = SelectedAlignment == TemporalAlignment.ByConvergence ? FontAttributes.Bold : FontAttributes.None;
+        byConvergenceBtn.TextColor = SelectedAlignment == TemporalAlignment.ByConvergence ? activeTextColor : inactiveTextColor;
+        byConvergenceBtn.FontAttributes = SelectedAlignment == TemporalAlignment.ByConvergence ? FontAttributes.Bold : FontAttributes.None;
 
         // By First Instability
         byInstabilityBtn.BackgroundColor = SelectedAlignment == TemporalAlignment.ByFirstInstability ? activeColor : inactiveColor;
-        byInstabilityLabel.TextColor = SelectedAlignment == TemporalAlignment.ByFirstInstability ? activeTextColor : inactiveTextColor;
-        byInstabilityLabel.FontAttributes = SelectedAlignment == TemporalAlignment.ByFirstInstability ? FontAttributes.Bold : FontAttributes.None;
+        byInstabilityBtn.TextColor = SelectedAlignment == TemporalAlignment.ByFirstInstability ? activeTextColor : inactiveTextColor;
+        byInstabilityBtn.FontAttributes = SelectedAlignment == TemporalAlignment.ByFirstInstability ? FontAttributes.Bold : FontAttributes.None;
 
         // Update description
         alignmentDescriptionLabel.Text = AlignmentDescription;

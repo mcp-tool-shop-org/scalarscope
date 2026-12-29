@@ -11,7 +11,7 @@
     
     <Border BackgroundColor="#12121f"
             StrokeThickness="1"
-            Stroke="#2a2a4e"
+            Stroke="#8597b7"
             Padding="12"
             StrokeShape="RoundRectangle 6">
         <VerticalStackLayout Spacing="10">
@@ -23,7 +23,7 @@
                        TextColor="{Binding StatusColor, Source={x:Reference panelRoot}}"
                        FontSize="16"
                        VerticalOptions="Center"/>
-                <Label Grid.Column="1"
+                <Label SemanticProperties.HeadingLevel="Level2" Grid.Column="1"
                        Text="Bundle Integrity"
                        TextColor="#ddd"
                        FontSize="13"
@@ -42,7 +42,7 @@
             <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding HasBundleHash, Source={x:Reference panelRoot}}">
                 <Label Grid.Column="0"
                        Text="Hash:"
-                       TextColor="#888"
+                       TextColor="#c4cee5"
                        FontSize="11"
                        VerticalOptions="Center"/>
                 <Label Grid.Column="1"
@@ -54,7 +54,7 @@
                        Margin="8,0"
                        VerticalOptions="Center"
                        LineBreakMode="TailTruncation"/>
-                <Button Grid.Column="2"
+                <Button SemanticProperties.Description="Copy bundle hash" Grid.Column="2"
                         Text="📋"
                         TextColor="#888"
                         BackgroundColor="Transparent"
@@ -67,7 +67,7 @@
             <!-- File Count -->
             <HorizontalStackLayout Spacing="8" IsVisible="{Binding HasVerification, Source={x:Reference panelRoot}}">
                 <Label Text="Files verified:"
-                       TextColor="#888"
+                       TextColor="#c4cee5"
                        FontSize="11"/>
                 <Label Text="{Binding FileCountText, Source={x:Reference panelRoot}}"
                        TextColor="#aaa"
@@ -94,7 +94,7 @@
             
             <!-- Timestamp -->
             <Label Text="{Binding TimestampText, Source={x:Reference panelRoot}}"
-                   TextColor="#666"
+                   TextColor="#c4cee5"
                    FontSize="10"
                    HorizontalOptions="End"
                    IsVisible="{Binding HasTimestamp, Source={x:Reference panelRoot}}"/>
