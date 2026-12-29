@@ -75,7 +75,7 @@ pub const GUIDE: &[Section] = &[
     },
     Section {
         title: "Keyboard shortcuts",
-        body: "F1: Guide. Ctrl+,: Settings. Ctrl+H: Welcome. On Compare, 1 to 6 choose Series, Warmup, Distribution, Difference, Spectrum and Heat map. Esc closes the Why panel.",
+        body: "F1: Guide. Ctrl+,: Settings. Ctrl+H: Welcome. On Compare, 1 to 6 (or Ctrl+1 to Ctrl+6) choose Series, Warmup, Distribution, Difference, Spectrum and Heat map; single-key 1 to 6 can be turned off in Settings. Esc closes the Why panel.",
     },
 ];
 
@@ -97,15 +97,28 @@ pub fn view_for_key(key: egui::Key) -> Option<View> {
     Some(order[index])
 }
 
+/// The view a number key shortcut chooses on Compare.
+/// Bare 1–6 require `allow_single_key`; Ctrl+1–6 (Command on macOS) always work.
+pub fn shortcut_view(key: egui::Key, modifiers: egui::Modifiers, allow_single_key: bool) -> Option<View> {
+    let bare = allow_single_key && modifiers.is_none();
+    let modified = modifiers.command && !modifiers.alt && !modifiers.shift;
+    if bare || modified {
+        view_for_key(key)
+    } else {
+        None
+    }
+}
+
 impl ScalarScopeApp {
-    /// F1, Ctrl+,, Ctrl+H, 1–6 and Esc. Ignored while a text field has the keyboard.
+    /// F1, Ctrl+,, Ctrl+H, 1–6 (when enabled) / Ctrl+1–6, and Esc. Ignored while a text field has the keyboard.
     pub(super) fn handle_shortcuts(&mut self, ctx: &egui::Context) {
         if ctx.egui_wants_keyboard_input() {
             return;
         }
+        let allow_single_key = self.settings.single_key_shortcuts;
         let (help, settings, home, escape, number) = ctx.input(|input| {
             let number = input.events.iter().find_map(|event| match event {
-                egui::Event::Key { key, pressed: true, modifiers, .. } if modifiers.is_none() => view_for_key(*key),
+                egui::Event::Key { key, pressed: true, modifiers, .. } => shortcut_view(*key, *modifiers, allow_single_key),
                 _ => None,
             });
             (
@@ -200,8 +213,9 @@ impl ScalarScopeApp {
     pub(super) fn draw_guide(&mut self, ui: &mut egui::Ui) {
         let paint = self.paint;
         ui.horizontal(|ui| {
-            ui.label("Search");
-            ui.add(egui::TextEdit::singleline(&mut self.guide_query).hint_text("ΔTc, bundle, warmup, p99…").desired_width(320.0));
+            let search_label = ui.label("Search");
+            ui.add(egui::TextEdit::singleline(&mut self.guide_query).hint_text("ΔTc, bundle, warmup, p99…").desired_width(320.0))
+                .labelled_by(search_label.id);
         });
         let found = search(&self.guide_query);
         if found.is_empty() {

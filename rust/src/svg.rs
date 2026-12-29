@@ -109,6 +109,31 @@ impl Frame {
     }
 }
 
+/// Line pattern for non-color series differentiation in SVG exports.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Dash {
+    Solid,
+    Dashed,
+    Dotted,
+}
+
+impl Dash {
+    fn attr(self) -> &'static str {
+        match self {
+            Dash::Solid => "",
+            Dash::Dashed => r#" stroke-dasharray="6 4""#,
+            Dash::Dotted => r#" stroke-dasharray="2 3""#,
+        }
+    }
+}
+
+/// Swatch shape shown in an SVG legend entry.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Swatch {
+    Line(Dash),
+    Dot,
+}
+
 struct Chart {
     body: String,
     colors: Colors,
@@ -119,7 +144,9 @@ impl Chart {
         let mut body = String::new();
         let _ = write!(
             body,
-            r#"<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" font-family="Segoe UI, Arial, sans-serif"><rect width="100%" height="100%" fill="{}"/><text x="{LEFT}" y="26" font-size="17" fill="{}">{}</text>"#,
+            r#"<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-labelledby="chart-title chart-desc" font-family="Segoe UI, Arial, sans-serif"><title id="chart-title">{}</title><desc id="chart-desc">{}</desc><rect width="100%" height="100%" fill="{}"/><text x="{LEFT}" y="26" font-size="17" fill="{}">{}</text>"#,
+            escape(title),
+            escape(subtitle),
             hex(colors.background),
             hex(colors.text),
             escape(title),
@@ -159,9 +186,8 @@ impl Chart {
         );
     }
 
-    fn line(&mut self, frame: &Frame, points: &[[f64; 2]], color: [u8; 3], width: f64, dashed: bool) {
-        let dash = if dashed { r#" stroke-dasharray="6 4""# } else { "" };
-        let _ = write!(self.body, r#"<polyline fill="none" stroke="{}" stroke-width="{width}"{dash} points="{}"/>"#, hex(color), frame.path(points));
+    fn line(&mut self, frame: &Frame, points: &[[f64; 2]], color: [u8; 3], width: f64, dash: Dash) {
+        let _ = write!(self.body, r#"<polyline fill="none" stroke="{}" stroke-width="{width}"{} points="{}"/>"#, hex(color), dash.attr(), frame.path(points));
     }
 
     fn polygon(&mut self, frame: &Frame, points: &[[f64; 2]], color: [u8; 3], opacity: f64) {
@@ -174,17 +200,24 @@ impl Chart {
         }
     }
 
-    fn legend(&mut self, entries: &[(&str, [u8; 3])]) {
+    fn legend(&mut self, entries: &[(&str, [u8; 3], Swatch)]) {
         let mut x = WIDTH - RIGHT - 10.0;
-        for (name, color) in entries.iter().rev() {
-            let width = 18.0 + 7.0 * name.chars().count() as f64;
+        for (name, color, swatch) in entries.iter().rev() {
+            let width = 26.0 + 7.0 * name.chars().count() as f64;
             x -= width;
+            match swatch {
+                Swatch::Line(dash) => {
+                    let y = TOP - 13.0;
+                    let _ = write!(self.body, r#"<line x1="{x:.1}" y1="{y}" x2="{:.1}" y2="{y}" stroke="{}" stroke-width="2"{}/>"#, x + 18.0, hex(*color), dash.attr());
+                }
+                Swatch::Dot => {
+                    let _ = write!(self.body, r#"<circle cx="{:.1}" cy="{}" r="3.5" fill="{}"/>"#, x + 9.0, TOP - 13.0, hex(*color));
+                }
+            }
             let _ = write!(
                 self.body,
-                r#"<rect x="{x:.1}" y="{}" width="10" height="10" fill="{}"/><text x="{:.1}" y="{}" font-size="12" fill="{}">{}</text>"#,
-                TOP - 18.0,
-                hex(*color),
-                x + 14.0,
+                r#"<text x="{:.1}" y="{}" font-size="12" fill="{}">{}</text>"#,
+                x + 22.0,
                 TOP - 9.0,
                 hex(self.colors.text),
                 escape(name)
@@ -231,13 +264,13 @@ pub fn series(review: &InferenceReview, colors: Colors) -> String {
             }
         }
     }
-    chart.line(&frame, &left, colors.left, 1.5, false);
-    chart.line(&frame, &right, colors.right, 1.5, false);
+    chart.line(&frame, &left, colors.left, 1.5, Dash::Solid);
+    chart.line(&frame, &right, colors.right, 1.5, Dash::Dashed);
     for (values, marks) in [(&review.left, &review.left_marks), (&review.right, &review.right_marks)] {
         let points: Vec<[f64; 2]> = marks.iter().filter_map(|index| values.get(*index).copied().flatten().map(|value| [*index as f64, value])).collect();
         chart.dots(&frame, &points, colors.mark, 3.5);
     }
-    chart.legend(&[(&review.left_label, colors.left), (&review.right_label, colors.right), ("anomaly", colors.mark)]);
+    chart.legend(&[(&review.left_label, colors.left, Swatch::Line(Dash::Solid)), (&review.right_label, colors.right, Swatch::Line(Dash::Dashed)), ("anomaly", colors.mark, Swatch::Dot)]);
     chart.finish("The band is the p10–p90 of an 11-sample window, a spread of the samples, not a confidence interval.")
 }
 
@@ -256,9 +289,9 @@ pub fn warmup(review: &InferenceReview, colors: Colors) -> String {
             chart.polygon(&frame, &[[low, frame.y.0], [high, frame.y.0], [high, frame.y.1], [low, frame.y.1]], color, 0.18);
         }
     }
-    chart.line(&frame, &left, colors.left, 1.5, false);
-    chart.line(&frame, &right, colors.right, 1.5, false);
-    chart.legend(&[(&review.left_label, colors.left), (&review.right_label, colors.right)]);
+    chart.line(&frame, &left, colors.left, 1.5, Dash::Solid);
+    chart.line(&frame, &right, colors.right, 1.5, Dash::Dashed);
+    chart.legend(&[(&review.left_label, colors.left, Swatch::Line(Dash::Solid)), (&review.right_label, colors.right, Swatch::Line(Dash::Dashed))]);
     chart.finish("A range when the steady start is detected; one step when the file states it.")
 }
 
@@ -271,15 +304,15 @@ pub fn distribution(review: &InferenceReview, colors: Colors, threshold: Option<
     };
     let mut chart = Chart::new(colors, &format!("Distribution: {} vs {}", review.left_label, review.right_label), &review.headline);
     chart.axes(&frame, "latency, ms", "share of samples at or below", &step_ticks(&frame));
-    chart.line(&frame, &left, colors.left, 1.8, false);
-    chart.line(&frame, &right, colors.right, 1.8, false);
+    chart.line(&frame, &left, colors.left, 1.8, Dash::Solid);
+    chart.line(&frame, &right, colors.right, 1.8, Dash::Dashed);
     let mut caption = "The empirical cumulative distribution of the samples in the window.".to_string();
     if let Some(x) = threshold.filter(|x| x.is_finite()) {
-        chart.line(&frame, &[[x, frame.y.0], [x, frame.y.1]], colors.mark, 1.2, true);
+        chart.line(&frame, &[[x, frame.y.0], [x, frame.y.1]], colors.mark, 1.2, Dash::Dotted);
         let share = |values: &[Option<f64>]| views::exceedance(values, x).map_or("none".to_string(), |share| format!("{:.1}%", share * 100.0));
         caption = format!("P(latency > {x:.3} ms): {} {}, {} {}.", review.left_label, share(&review.left), review.right_label, share(&review.right));
     }
-    chart.legend(&[(&review.left_label, colors.left), (&review.right_label, colors.right)]);
+    chart.legend(&[(&review.left_label, colors.left, Swatch::Line(Dash::Solid)), (&review.right_label, colors.right, Swatch::Line(Dash::Dashed))]);
     chart.finish(&caption)
 }
 
@@ -296,10 +329,10 @@ pub fn difference(review: &InferenceReview, colors: Colors) -> String {
     };
     let mut chart = Chart::new(colors, &format!("{} − {}, by percentile", review.right_label, review.left_label), &review.headline);
     chart.axes(&frame, "percentile", "difference, ms", &percentile_ticks(&frame));
-    chart.line(&frame, &[[frame.x.0, 0.0], [frame.x.1, 0.0]], colors.note, 1.0, true);
+    chart.line(&frame, &[[frame.x.0, 0.0], [frame.x.1, 0.0]], colors.note, 1.0, Dash::Dashed);
     for point in &review.difference {
         let x = views::nines(point.probability);
-        chart.line(&frame, &[[x, point.low], [x, point.high]], colors.right, 3.0, false);
+        chart.line(&frame, &[[x, point.low], [x, point.high]], colors.right, 3.0, Dash::Solid);
     }
     let estimates: Vec<[f64; 2]> = review.difference.iter().map(|point| [views::nines(point.probability), point.estimate]).collect();
     chart.dots(&frame, &estimates, colors.mark, 4.5);
@@ -314,9 +347,9 @@ pub fn spectrum(review: &InferenceReview, colors: Colors) -> String {
     };
     let mut chart = Chart::new(colors, &format!("Latency spectrum: {} vs {}", review.left_label, review.right_label), &review.headline);
     chart.axes(&frame, "percentile", "latency, ms", &percentile_ticks(&frame));
-    chart.line(&frame, &left, colors.left, 1.8, false);
-    chart.line(&frame, &right, colors.right, 1.8, false);
-    chart.legend(&[(&review.left_label, colors.left), (&review.right_label, colors.right)]);
+    chart.line(&frame, &left, colors.left, 1.8, Dash::Solid);
+    chart.line(&frame, &right, colors.right, 1.8, Dash::Dashed);
+    chart.legend(&[(&review.left_label, colors.left, Swatch::Line(Dash::Solid)), (&review.right_label, colors.right, Swatch::Line(Dash::Dashed))]);
     chart.finish("Each line stops at the highest percentile its sample count bounds.")
 }
 
@@ -344,5 +377,29 @@ mod tests {
     #[test]
     fn text_is_escaped() {
         assert_eq!(escape("a<b & \"c\">"), "a&lt;b &amp; &quot;c&quot;&gt;");
+    }
+
+    #[test]
+    fn chart_includes_accessible_title_desc_and_role() {
+        let colors = Colors {
+            left: [0, 102, 163],
+            right: [173, 75, 20],
+            mark: [0, 107, 143],
+            note: [79, 85, 102],
+            text: [21, 23, 28],
+            background: [247, 247, 250],
+        };
+        let svg = Chart::new(colors, "A < B & C", "Subtitle with \"quotes\"").finish("caption");
+        assert!(svg.contains(r#"role="img""#));
+        assert!(svg.contains(r#"aria-labelledby="chart-title chart-desc""#));
+        assert!(svg.contains(r#"<title id="chart-title">A &lt; B &amp; C</title>"#));
+        assert!(svg.contains(r#"<desc id="chart-desc">Subtitle with &quot;quotes&quot;</desc>"#));
+    }
+
+    #[test]
+    fn dash_attributes_distinguish_solid_dashed_and_dotted() {
+        assert_eq!(Dash::Solid.attr(), "");
+        assert_eq!(Dash::Dashed.attr(), r#" stroke-dasharray="6 4""#);
+        assert_eq!(Dash::Dotted.attr(), r#" stroke-dasharray="2 3""#);
     }
 }

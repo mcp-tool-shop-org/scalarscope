@@ -156,8 +156,11 @@ impl ScalarScopeApp {
         };
         let mut t = self.scrub.unwrap_or(end).clamp(start, end);
         ui.horizontal(|ui| {
-            ui.label("Time");
-            if ui.add(egui::Slider::new(&mut t, start..=end)).on_hover_text("Moves the marker through every view; nothing moves on its own").changed() {
+            if ui
+                .add(egui::Slider::new(&mut t, start..=end).text("Time"))
+                .on_hover_text("Moves the marker through every view; nothing moves on its own")
+                .changed()
+            {
                 self.scrub = Some(t);
             }
         });
@@ -180,10 +183,10 @@ impl ScalarScopeApp {
             .data_aspect(1.0)
             .legend(egui_plot::Legend::default())
             .show(ui, |plot| {
-                for (name, color, run) in [(&review.left_label, paint.left, &review.left), (&review.right_label, paint.right, &review.right)] {
+                for (name, color, run, dashed) in [(&review.left_label, paint.left, &review.left, false), (&review.right_label, paint.right, &review.right, true)] {
                     let path: Vec<[f64; 2]> = run.trajectory.timesteps.iter().filter(|step| step.state_2d.len() >= 2).map(|step| [step.state_2d[0], step.state_2d[1]]).collect();
                     if run.metadata.steps_are_time() {
-                        plot.line(series_line(name, color, path.clone()));
+                        plot.line(series_line(name, color, path.clone(), dashed));
                     } else {
                         for (block, points) in checkpoint_blocks(&path, run.metadata.checkpoints).into_iter().enumerate() {
                             let count = run.metadata.checkpoints.unwrap_or(1).max(1) as usize;
@@ -242,8 +245,8 @@ impl ScalarScopeApp {
                         .allow_drag(false)
                         .allow_zoom(false)
                         .show(ui, |plot| {
-                            plot.line(series_line(&review.left_label, paint.left, left.clone()));
-                            plot.line(series_line(&review.right_label, paint.right, right.clone()));
+                            plot.line(series_line(&review.left_label, paint.left, left.clone(), false));
+                            plot.line(series_line(&review.right_label, paint.right, right.clone(), true));
                             plot.vline(VLine::new("time", t).color(paint.mark).width(1.0));
                         });
                 });

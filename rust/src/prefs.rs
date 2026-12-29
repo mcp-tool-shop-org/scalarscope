@@ -40,6 +40,9 @@ pub struct ReviewPrefs {
     /// `LastFolder`, new in 3.1: the folder a file dialog was last used in. It lives only here,
     /// never in a bundle or in workbench.json.
     pub last_folder: Option<String>,
+    /// `SingleKeyShortcuts`, new in 3.1.2: whether bare 1–6 keys switch Compare views.
+    /// When false, Ctrl+1–6 still works (WCAG 2.1.4).
+    pub single_key_shortcuts: bool,
 }
 
 impl Default for ReviewPrefs {
@@ -53,6 +56,7 @@ impl Default for ReviewPrefs {
             recent_limit: 10,
             recent: Vec::new(),
             last_folder: None,
+            single_key_shortcuts: true,
         }
     }
 }
@@ -119,6 +123,7 @@ pub fn write_settings(directory: &Path, settings: &ReviewPrefs) -> Result<(), St
     root.insert("TextScale".to_string(), Value::from(f64::from(settings.text_scale.clamp(0.75, 2.0))));
     root.insert("RecentFilesLimit".to_string(), Value::from(settings.recent_limit.clamp(1, 40) as u64));
     root.insert("AnomalyRule".to_string(), Value::from(settings.anomaly_rule));
+    root.insert("SingleKeyShortcuts".to_string(), Value::from(settings.single_key_shortcuts));
     write_object(directory, &root)
 }
 
@@ -255,6 +260,7 @@ fn prefs_from(map: &Map<String, Value>) -> ReviewPrefs {
         recent_limit: recent_limit(map.get("RecentFilesLimit")),
         recent,
         last_folder: string_field(map, "LastFolder").filter(|folder| !folder.trim().is_empty()),
+        single_key_shortcuts: map.get("SingleKeyShortcuts").and_then(Value::as_bool).unwrap_or(true),
     }
 }
 
