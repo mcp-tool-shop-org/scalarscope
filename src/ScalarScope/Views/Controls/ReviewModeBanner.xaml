@@ -24,7 +24,7 @@
             <VerticalStackLayout Grid.Column="1" 
                                  VerticalOptions="Center"
                                  Spacing="2">
-                <Label x:Name="titleLabel"
+                <Label SemanticProperties.HeadingLevel="Level2" x:Name="titleLabel"
                        Text="Review Mode"
                        FontSize="12"
                        FontAttributes="Bold"
@@ -32,7 +32,7 @@
                 <Label x:Name="subtitleLabel"
                        Text="Viewing saved bundle • Changes disabled"
                        FontSize="10"
-                       TextColor="#888"/>
+                       TextColor="#c4cee5"/>
             </VerticalStackLayout>
             
             <!-- Bundle Info -->
@@ -51,7 +51,7 @@
                                Text="abc123..."
                                FontSize="9"
                                FontFamily="Consolas"
-                               TextColor="#888"/>
+                               TextColor="#c4cee5"/>
                     </HorizontalStackLayout>
                 </Border>
                 

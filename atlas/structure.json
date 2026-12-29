@@ -29,7 +29,7 @@
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "15602bfe0803d844438344ec551c30e27b1aac7c2a305053ffb9c92c74f9aa9e",
+          "hash": "b77c6cb7b2049e52588a585b81a81e478e39459015d178b8adf661d98667f15d",
           "path": ".github/workflows/build.yml"
         },
         {
@@ -45,7 +45,7 @@
           "path": ".github/workflows/publish.yml"
         },
         {
-          "hash": "4141a92648bd0173b2ddfe15ebc0d62aec734c4f6aea45cac541b215b7247119",
+          "hash": "a6d4112b738901ad48b9cb70e720b42f0e34c12ecf4649f00a6855e524c0e76e",
           "path": ".github/workflows/release.yml"
         },
         {
@@ -180,7 +180,7 @@
           "path": "docs/QUICK_REFERENCE.md"
         },
         {
-          "hash": "1f3b4730ffe1def1aae592bed5cb522e591a47199b7c2ffbc128fcc0640250e3",
+          "hash": "0031f4c9da80a6f83682e8e405607f64e368f7c9495e1f804f4cdf3529221999",
           "path": "docs/RELEASE_PROCESS.md"
         },
         {
@@ -208,7 +208,7 @@
           "path": "docs/THESIS.md"
         },
         {
-          "hash": "48dbbfc5c7d0a3f68482e9234e276c0db12320c141dc767c1e8c4f549d330e31",
+          "hash": "a301bf54922d10e586fac707d04f275c234524f875d92858f12b158f088bb960",
           "path": "docs/VERIFY_RELEASE.md"
         },
         {
@@ -327,7 +327,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "7ce094221ec2f5b53e1c0c1952e6492ce94f06bfdea23c9ffd34156a20f45012",
+          "hash": "dbf6765546ffb3625164065d41ca4b2607d05a4210ef02486944761112aeec91",
           "path": "packaging/AppxManifest.xml"
         },
         {
@@ -386,7 +386,7 @@
           "path": ".gitignore"
         },
         {
-          "hash": "4f6ae39d683f4253dda7d94f74a43edc365b43bc6139bee307bf5050a43288d9",
+          "hash": "aa9c5c3103882585bfaeb6beba545974c6893c6a0640ee28a441aeb8fbb34be0",
           "path": "CHANGELOG.md"
         },
         {
@@ -422,7 +422,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "5c66057bc30dd847394b2ec436f1ad9fd4324e370d7b7867a758405ed7868aa8",
+          "hash": "a6dd59e6f97d9c4d528c1b28103d5dcf401c109b6007c7d1628fe1024e42eb01",
           "path": "README.md"
         },
         {
@@ -527,7 +527,7 @@
           "path": "rust/Cargo.toml"
         },
         {
-          "hash": "72347f504897968d6f37cf44b8514634999edfc2866425b59cae55fffc58f6fb",
+          "hash": "af4e10e2b493b16b08c38407fce5ace19d91567001dae8519cbbdd4f93519577",
           "path": "rust/app.manifest"
         },
         {
@@ -590,7 +590,7 @@
                   "inner": [
                     {
                       "branch": "path.is_dir()",
-                      "line": 227,
+                      "line": 231,
                       "name": "detect_steady_start",
                       "target": {
                         "file": "rust/src/milestones.rs"
@@ -599,7 +599,7 @@
                     },
                     {
                       "branch": "path.is_dir()",
-                      "line": 163,
+                      "line": 167,
                       "name": "from_trace",
                       "target": {
                         "file": "rust/src/knobs.rs"
@@ -607,7 +607,7 @@
                       "via": "open_folder"
                     },
                     {
-                      "line": 706,
+                      "line": 716,
                       "name": "detect_warmup_end",
                       "target": {
                         "file": "rust/src/milestones.rs"
@@ -615,7 +615,7 @@
                       "via": "finish"
                     },
                     {
-                      "line": 709,
+                      "line": 719,
                       "name": "run_shape",
                       "target": {
                         "file": "rust/src/shape.rs"
@@ -624,7 +624,7 @@
                     },
                     {
                       "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                      "line": 410,
+                      "line": 420,
                       "name": "looks_like_runtrace",
                       "target": {
                         "file": "rust/src/runtrace.rs"
@@ -633,7 +633,7 @@
                     },
                     {
                       "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                      "line": 716,
+                      "line": 726,
                       "name": "parse",
                       "target": {
                         "file": "rust/src/runtrace.rs"
@@ -642,7 +642,7 @@
                     },
                     {
                       "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                      "line": 717,
+                      "line": 727,
                       "name": "validate",
                       "target": {
                         "file": "rust/src/runtrace.rs"
@@ -651,7 +651,7 @@
                     },
                     {
                       "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                      "line": 718,
+                      "line": 728,
                       "name": "series",
                       "target": {
                         "file": "rust/src/runtrace.rs"
@@ -660,7 +660,7 @@
                     },
                     {
                       "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                      "line": 768,
+                      "line": 778,
                       "name": "milestone",
                       "target": {
                         "file": "rust/src/runtrace.rs"
@@ -669,7 +669,7 @@
                     },
                     {
                       "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                      "line": 783,
+                      "line": 793,
                       "name": "guardrails",
                       "target": {
                         "file": "rust/src/runtrace.rs"
@@ -678,7 +678,7 @@
                     },
                     {
                       "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                      "line": 789,
+                      "line": 799,
                       "name": "from_trace",
                       "target": {
                         "file": "rust/src/knobs.rs"
@@ -687,7 +687,7 @@
                     },
                     {
                       "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                      "line": 411,
+                      "line": 421,
                       "name": "looks_like_geometry",
                       "target": {
                         "file": "rust/src/geometry.rs"
@@ -797,52 +797,67 @@
               "line": 215
             },
             {
-              "in": "verify",
+              "in": "verify_entries",
               "kind": "match-err",
-              "line": 337
+              "line": 340
             },
             {
-              "in": "verify",
+              "in": "verify_entries",
               "kind": "match-err",
-              "line": 347
+              "line": 350
             },
             {
               "in": "open_bytes",
               "kind": "err",
-              "line": 415
+              "line": 418
             },
             {
               "in": "pack",
               "kind": "err",
-              "line": 618
+              "line": 622
             },
             {
               "in": "pack",
               "kind": "err",
-              "line": 621
+              "line": 625
+            },
+            {
+              "in": "unpack",
+              "kind": "err",
+              "line": 644
+            },
+            {
+              "in": "unpack_limited",
+              "kind": "err",
+              "line": 653
+            },
+            {
+              "in": "unpack_limited",
+              "kind": "err",
+              "line": 671
             },
             {
               "in": "findings_only",
               "kind": "err",
-              "line": 811
+              "line": 833
             },
             {
               "in": "to_json",
               "kind": "err",
-              "line": 918
+              "line": 940
             },
             {
               "in": "canon_json",
               "kind": "err",
-              "line": 927
+              "line": 949
             },
             {
               "in": "normalize",
               "kind": "err",
-              "line": 1053
+              "line": 1075
             }
           ],
-          "hash": "5fbcbac27cb1d87f72badaca8bc147d9e74be0a38cdf16876c9bc476cec02b06",
+          "hash": "967cf8760da401bdc8166882735ea998071a238db38d11ade69a385207662075",
           "importOrder": [
             "rust/src/readings.rs",
             "rust/src/review.rs",
@@ -859,7 +874,8 @@
             "rust/src/review.rs",
             "rust/src/views.rs"
           ],
-          "path": "rust/src/bundle.rs"
+          "path": "rust/src/bundle.rs",
+          "testsInside": true
         },
         {
           "exports": [
@@ -1024,57 +1040,62 @@
               "line": 115
             },
             {
+              "in": "open_path",
+              "kind": "err",
+              "line": 136
+            },
+            {
               "in": "open_log",
               "kind": "err",
-              "line": 379
+              "line": 389
             },
             {
               "in": "open_json",
               "kind": "err",
-              "line": 416
+              "line": 426
             },
             {
               "in": "open_json",
               "kind": "err",
-              "line": 419
+              "line": 429
             },
             {
               "in": "open_trace",
               "kind": "err",
-              "line": 443
+              "line": 453
             },
             {
               "in": "open_benchmark",
               "kind": "err",
-              "line": 537
+              "line": 547
             },
             {
               "in": "open_csv",
               "kind": "err",
-              "line": 571
+              "line": 581
             },
             {
               "in": "open_csv",
               "kind": "err",
-              "line": 574
+              "line": 584
             },
             {
               "in": "open_csv",
               "kind": "err",
-              "line": 595
+              "line": 605
             },
             {
               "in": "open_training",
               "kind": "err",
-              "line": 630
+              "line": 640
             },
             {
               "in": "open_runtrace",
               "kind": "err",
-              "line": 757
+              "line": 767
             }
           ],
-          "hash": "8d45d73d9ba70c970e190ce022e375716aa839d38a93aef90d9c6d0c562eaa09",
+          "hash": "e9c291c7ed58fae177a2147fb6fe7a29920c7d6c94e993c192a87baeb5143367",
           "importsFiles": [
             "rust/src/geometry.rs",
             "rust/src/knobs.rs",
@@ -1088,7 +1109,7 @@
               "calls": [
                 {
                   "branch": "path.is_dir()",
-                  "line": 227,
+                  "line": 231,
                   "name": "detect_steady_start",
                   "target": {
                     "file": "rust/src/milestones.rs"
@@ -1097,7 +1118,7 @@
                 },
                 {
                   "branch": "path.is_dir()",
-                  "line": 163,
+                  "line": 167,
                   "name": "from_trace",
                   "target": {
                     "file": "rust/src/knobs.rs"
@@ -1105,7 +1126,7 @@
                   "via": "open_folder"
                 },
                 {
-                  "line": 706,
+                  "line": 716,
                   "name": "detect_warmup_end",
                   "target": {
                     "file": "rust/src/milestones.rs"
@@ -1113,7 +1134,7 @@
                   "via": "finish"
                 },
                 {
-                  "line": 709,
+                  "line": 719,
                   "name": "run_shape",
                   "target": {
                     "file": "rust/src/shape.rs"
@@ -1122,7 +1143,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 410,
+                  "line": 420,
                   "name": "looks_like_runtrace",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1131,7 +1152,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 716,
+                  "line": 726,
                   "name": "parse",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1140,7 +1161,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 717,
+                  "line": 727,
                   "name": "validate",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1149,7 +1170,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 718,
+                  "line": 728,
                   "name": "series",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1158,7 +1179,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 768,
+                  "line": 778,
                   "name": "milestone",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1167,7 +1188,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 783,
+                  "line": 793,
                   "name": "guardrails",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1176,7 +1197,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 789,
+                  "line": 799,
                   "name": "from_trace",
                   "target": {
                     "file": "rust/src/knobs.rs"
@@ -1185,7 +1206,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 411,
+                  "line": 421,
                   "name": "looks_like_geometry",
                   "target": {
                     "file": "rust/src/geometry.rs"
@@ -1194,7 +1215,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 412,
+                  "line": 422,
                   "name": "read",
                   "target": {
                     "file": "rust/src/geometry.rs"
@@ -1211,7 +1232,7 @@
               "calls": [
                 {
                   "branch": "path.is_dir()",
-                  "line": 227,
+                  "line": 231,
                   "name": "detect_steady_start",
                   "target": {
                     "file": "rust/src/milestones.rs"
@@ -1220,7 +1241,7 @@
                 },
                 {
                   "branch": "path.is_dir()",
-                  "line": 163,
+                  "line": 167,
                   "name": "from_trace",
                   "target": {
                     "file": "rust/src/knobs.rs"
@@ -1228,7 +1249,7 @@
                   "via": "open_folder"
                 },
                 {
-                  "line": 706,
+                  "line": 716,
                   "name": "detect_warmup_end",
                   "target": {
                     "file": "rust/src/milestones.rs"
@@ -1236,7 +1257,7 @@
                   "via": "finish"
                 },
                 {
-                  "line": 709,
+                  "line": 719,
                   "name": "run_shape",
                   "target": {
                     "file": "rust/src/shape.rs"
@@ -1245,7 +1266,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 410,
+                  "line": 420,
                   "name": "looks_like_runtrace",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1254,7 +1275,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 716,
+                  "line": 726,
                   "name": "parse",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1263,7 +1284,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 717,
+                  "line": 727,
                   "name": "validate",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1272,7 +1293,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 718,
+                  "line": 728,
                   "name": "series",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1281,7 +1302,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 768,
+                  "line": 778,
                   "name": "milestone",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1290,7 +1311,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 783,
+                  "line": 793,
                   "name": "guardrails",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1299,7 +1320,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 789,
+                  "line": 799,
                   "name": "from_trace",
                   "target": {
                     "file": "rust/src/knobs.rs"
@@ -1308,7 +1329,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 411,
+                  "line": 421,
                   "name": "looks_like_geometry",
                   "target": {
                     "file": "rust/src/geometry.rs"
@@ -1317,7 +1338,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 412,
+                  "line": 422,
                   "name": "read",
                   "target": {
                     "file": "rust/src/geometry.rs"
@@ -1333,7 +1354,7 @@
             {
               "calls": [
                 {
-                  "line": 706,
+                  "line": 716,
                   "name": "detect_warmup_end",
                   "target": {
                     "file": "rust/src/milestones.rs"
@@ -1341,7 +1362,7 @@
                   "via": "finish"
                 },
                 {
-                  "line": 709,
+                  "line": 719,
                   "name": "run_shape",
                   "target": {
                     "file": "rust/src/shape.rs"
@@ -1350,7 +1371,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 410,
+                  "line": 420,
                   "name": "looks_like_runtrace",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1359,7 +1380,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 716,
+                  "line": 726,
                   "name": "parse",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1368,7 +1389,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 717,
+                  "line": 727,
                   "name": "validate",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1377,7 +1398,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 718,
+                  "line": 728,
                   "name": "series",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1386,7 +1407,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 768,
+                  "line": 778,
                   "name": "milestone",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1395,7 +1416,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 783,
+                  "line": 793,
                   "name": "guardrails",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1404,7 +1425,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 789,
+                  "line": 799,
                   "name": "from_trace",
                   "target": {
                     "file": "rust/src/knobs.rs"
@@ -1413,7 +1434,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 411,
+                  "line": 421,
                   "name": "looks_like_geometry",
                   "target": {
                     "file": "rust/src/geometry.rs"
@@ -1422,7 +1443,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 412,
+                  "line": 422,
                   "name": "read",
                   "target": {
                     "file": "rust/src/geometry.rs"
@@ -1430,7 +1451,7 @@
                   "via": "open_json"
                 },
                 {
-                  "line": 227,
+                  "line": 231,
                   "name": "detect_steady_start",
                   "target": {
                     "file": "rust/src/milestones.rs"
@@ -1438,7 +1459,7 @@
                   "via": "open_folder_sources"
                 },
                 {
-                  "line": 163,
+                  "line": 167,
                   "name": "from_trace",
                   "target": {
                     "file": "rust/src/knobs.rs"
@@ -1453,7 +1474,7 @@
             {
               "calls": [
                 {
-                  "line": 163,
+                  "line": 167,
                   "name": "from_trace",
                   "target": {
                     "file": "rust/src/knobs.rs"
@@ -1461,7 +1482,7 @@
                   "via": "open_folder"
                 },
                 {
-                  "line": 706,
+                  "line": 716,
                   "name": "detect_warmup_end",
                   "target": {
                     "file": "rust/src/milestones.rs"
@@ -1469,7 +1490,7 @@
                   "via": "finish"
                 },
                 {
-                  "line": 709,
+                  "line": 719,
                   "name": "run_shape",
                   "target": {
                     "file": "rust/src/shape.rs"
@@ -1478,7 +1499,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 410,
+                  "line": 420,
                   "name": "looks_like_runtrace",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1487,7 +1508,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 716,
+                  "line": 726,
                   "name": "parse",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1496,7 +1517,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 717,
+                  "line": 727,
                   "name": "validate",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1505,7 +1526,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 718,
+                  "line": 728,
                   "name": "series",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1514,7 +1535,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 768,
+                  "line": 778,
                   "name": "milestone",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1523,7 +1544,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 783,
+                  "line": 793,
                   "name": "guardrails",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1532,7 +1553,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 789,
+                  "line": 799,
                   "name": "from_trace",
                   "target": {
                     "file": "rust/src/knobs.rs"
@@ -1541,7 +1562,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 411,
+                  "line": 421,
                   "name": "looks_like_geometry",
                   "target": {
                     "file": "rust/src/geometry.rs"
@@ -1550,7 +1571,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 412,
+                  "line": 422,
                   "name": "read",
                   "target": {
                     "file": "rust/src/geometry.rs"
@@ -1558,7 +1579,7 @@
                   "via": "open_json"
                 },
                 {
-                  "line": 227,
+                  "line": 231,
                   "name": "detect_steady_start",
                   "target": {
                     "file": "rust/src/milestones.rs"
@@ -1573,7 +1594,7 @@
             {
               "calls": [
                 {
-                  "line": 706,
+                  "line": 716,
                   "name": "detect_warmup_end",
                   "target": {
                     "file": "rust/src/milestones.rs"
@@ -1581,7 +1602,7 @@
                   "via": "finish"
                 },
                 {
-                  "line": 709,
+                  "line": 719,
                   "name": "run_shape",
                   "target": {
                     "file": "rust/src/shape.rs"
@@ -1590,7 +1611,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 410,
+                  "line": 420,
                   "name": "looks_like_runtrace",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1599,7 +1620,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 716,
+                  "line": 726,
                   "name": "parse",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1608,7 +1629,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 717,
+                  "line": 727,
                   "name": "validate",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1617,7 +1638,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 718,
+                  "line": 728,
                   "name": "series",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1626,7 +1647,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 768,
+                  "line": 778,
                   "name": "milestone",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1635,7 +1656,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 783,
+                  "line": 793,
                   "name": "guardrails",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1644,7 +1665,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 789,
+                  "line": 799,
                   "name": "from_trace",
                   "target": {
                     "file": "rust/src/knobs.rs"
@@ -1653,7 +1674,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 411,
+                  "line": 421,
                   "name": "looks_like_geometry",
                   "target": {
                     "file": "rust/src/geometry.rs"
@@ -1662,7 +1683,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 412,
+                  "line": 422,
                   "name": "read",
                   "target": {
                     "file": "rust/src/geometry.rs"
@@ -1670,7 +1691,7 @@
                   "via": "open_json"
                 },
                 {
-                  "line": 227,
+                  "line": 231,
                   "name": "detect_steady_start",
                   "target": {
                     "file": "rust/src/milestones.rs"
@@ -1678,7 +1699,7 @@
                   "via": "open_folder_sources"
                 },
                 {
-                  "line": 163,
+                  "line": 167,
                   "name": "from_trace",
                   "target": {
                     "file": "rust/src/knobs.rs"
@@ -1694,7 +1715,7 @@
             {
               "calls": [
                 {
-                  "line": 706,
+                  "line": 716,
                   "name": "detect_warmup_end",
                   "target": {
                     "file": "rust/src/milestones.rs"
@@ -1702,7 +1723,7 @@
                   "via": "finish"
                 },
                 {
-                  "line": 709,
+                  "line": 719,
                   "name": "run_shape",
                   "target": {
                     "file": "rust/src/shape.rs"
@@ -1719,7 +1740,7 @@
               "calls": [
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 706,
+                  "line": 716,
                   "name": "detect_warmup_end",
                   "target": {
                     "file": "rust/src/milestones.rs"
@@ -1728,7 +1749,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 709,
+                  "line": 719,
                   "name": "run_shape",
                   "target": {
                     "file": "rust/src/shape.rs"
@@ -1737,7 +1758,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 410,
+                  "line": 420,
                   "name": "looks_like_runtrace",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1746,7 +1767,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 716,
+                  "line": 726,
                   "name": "parse",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1755,7 +1776,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 717,
+                  "line": 727,
                   "name": "validate",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1764,7 +1785,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 718,
+                  "line": 728,
                   "name": "series",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1773,7 +1794,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 768,
+                  "line": 778,
                   "name": "milestone",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1782,7 +1803,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 783,
+                  "line": 793,
                   "name": "guardrails",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1791,7 +1812,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 789,
+                  "line": 799,
                   "name": "from_trace",
                   "target": {
                     "file": "rust/src/knobs.rs"
@@ -1800,7 +1821,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 411,
+                  "line": 421,
                   "name": "looks_like_geometry",
                   "target": {
                     "file": "rust/src/geometry.rs"
@@ -1809,7 +1830,7 @@
                 },
                 {
                   "branch": "trimmed.starts_with('{') || trimmed.starts_with('[')",
-                  "line": 412,
+                  "line": 422,
                   "name": "read",
                   "target": {
                     "file": "rust/src/geometry.rs"
@@ -1825,7 +1846,7 @@
             {
               "calls": [
                 {
-                  "line": 706,
+                  "line": 716,
                   "name": "detect_warmup_end",
                   "target": {
                     "file": "rust/src/milestones.rs"
@@ -1833,7 +1854,7 @@
                   "via": "finish"
                 },
                 {
-                  "line": 709,
+                  "line": 719,
                   "name": "run_shape",
                   "target": {
                     "file": "rust/src/shape.rs"
@@ -1841,14 +1862,14 @@
                   "via": "finish"
                 },
                 {
-                  "line": 410,
+                  "line": 420,
                   "name": "looks_like_runtrace",
                   "target": {
                     "file": "rust/src/runtrace.rs"
                   }
                 },
                 {
-                  "line": 716,
+                  "line": 726,
                   "name": "parse",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1856,7 +1877,7 @@
                   "via": "open_runtrace"
                 },
                 {
-                  "line": 717,
+                  "line": 727,
                   "name": "validate",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1864,7 +1885,7 @@
                   "via": "open_runtrace"
                 },
                 {
-                  "line": 718,
+                  "line": 728,
                   "name": "series",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1872,7 +1893,7 @@
                   "via": "open_runtrace"
                 },
                 {
-                  "line": 768,
+                  "line": 778,
                   "name": "milestone",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1880,7 +1901,7 @@
                   "via": "open_runtrace"
                 },
                 {
-                  "line": 783,
+                  "line": 793,
                   "name": "guardrails",
                   "target": {
                     "file": "rust/src/runtrace.rs"
@@ -1888,7 +1909,7 @@
                   "via": "open_runtrace"
                 },
                 {
-                  "line": 789,
+                  "line": 799,
                   "name": "from_trace",
                   "target": {
                     "file": "rust/src/knobs.rs"
@@ -1896,14 +1917,14 @@
                   "via": "open_runtrace"
                 },
                 {
-                  "line": 411,
+                  "line": 421,
                   "name": "looks_like_geometry",
                   "target": {
                     "file": "rust/src/geometry.rs"
                   }
                 },
                 {
-                  "line": 412,
+                  "line": 422,
                   "name": "read",
                   "target": {
                     "file": "rust/src/geometry.rs"
@@ -1918,7 +1939,7 @@
             {
               "calls": [
                 {
-                  "line": 706,
+                  "line": 716,
                   "name": "detect_warmup_end",
                   "target": {
                     "file": "rust/src/milestones.rs"
@@ -1926,7 +1947,7 @@
                   "via": "finish"
                 },
                 {
-                  "line": 709,
+                  "line": 719,
                   "name": "run_shape",
                   "target": {
                     "file": "rust/src/shape.rs"
@@ -1942,7 +1963,7 @@
             {
               "calls": [
                 {
-                  "line": 706,
+                  "line": 716,
                   "name": "detect_warmup_end",
                   "target": {
                     "file": "rust/src/milestones.rs"
@@ -1950,7 +1971,7 @@
                   "via": "finish"
                 },
                 {
-                  "line": 709,
+                  "line": 719,
                   "name": "run_shape",
                   "target": {
                     "file": "rust/src/shape.rs"
@@ -1966,7 +1987,7 @@
             {
               "calls": [
                 {
-                  "line": 706,
+                  "line": 716,
                   "name": "detect_warmup_end",
                   "target": {
                     "file": "rust/src/milestones.rs"
@@ -1974,7 +1995,7 @@
                   "via": "finish"
                 },
                 {
-                  "line": 709,
+                  "line": 719,
                   "name": "run_shape",
                   "target": {
                     "file": "rust/src/shape.rs"
@@ -1990,7 +2011,7 @@
             {
               "calls": [
                 {
-                  "line": 706,
+                  "line": 716,
                   "name": "detect_warmup_end",
                   "target": {
                     "file": "rust/src/milestones.rs"
@@ -1998,7 +2019,7 @@
                   "via": "finish"
                 },
                 {
-                  "line": 709,
+                  "line": 719,
                   "name": "run_shape",
                   "target": {
                     "file": "rust/src/shape.rs"
@@ -2014,14 +2035,14 @@
             {
               "calls": [
                 {
-                  "line": 706,
+                  "line": 716,
                   "name": "detect_warmup_end",
                   "target": {
                     "file": "rust/src/milestones.rs"
                   }
                 },
                 {
-                  "line": 709,
+                  "line": 719,
                   "name": "run_shape",
                   "target": {
                     "file": "rust/src/shape.rs"
@@ -2036,49 +2057,49 @@
             {
               "calls": [
                 {
-                  "line": 716,
+                  "line": 726,
                   "name": "parse",
                   "target": {
                     "file": "rust/src/runtrace.rs"
                   }
                 },
                 {
-                  "line": 717,
+                  "line": 727,
                   "name": "validate",
                   "target": {
                     "file": "rust/src/runtrace.rs"
                   }
                 },
                 {
-                  "line": 718,
+                  "line": 728,
                   "name": "series",
                   "target": {
                     "file": "rust/src/runtrace.rs"
                   }
                 },
                 {
-                  "line": 768,
+                  "line": 778,
                   "name": "milestone",
                   "target": {
                     "file": "rust/src/runtrace.rs"
                   }
                 },
                 {
-                  "line": 783,
+                  "line": 793,
                   "name": "guardrails",
                   "target": {
                     "file": "rust/src/runtrace.rs"
                   }
                 },
                 {
-                  "line": 789,
+                  "line": 799,
                   "name": "from_trace",
                   "target": {
                     "file": "rust/src/knobs.rs"
                   }
                 },
                 {
-                  "line": 706,
+                  "line": 716,
                   "name": "detect_warmup_end",
                   "target": {
                     "file": "rust/src/milestones.rs"
@@ -2086,7 +2107,7 @@
                   "via": "finish"
                 },
                 {
-                  "line": 709,
+                  "line": 719,
                   "name": "run_shape",
                   "target": {
                     "file": "rust/src/shape.rs"
@@ -2318,97 +2339,97 @@
           ],
           "failurePaths": [
             {
+              "in": "finish_task",
+              "kind": "match-err",
+              "line": 298
+            },
+            {
               "in": "page",
               "kind": "match-err",
-              "line": 340
+              "line": 388
             },
             {
               "in": "capture",
               "kind": "match-err",
-              "line": 474
+              "line": 559
             },
             {
-              "in": "load_paths",
+              "in": "apply_load",
               "kind": "match-err",
-              "line": 538
+              "line": 627
             },
             {
-              "in": "open_bundle",
+              "in": "apply_bundle",
               "kind": "match-err",
-              "line": 562
-            },
-            {
-              "in": "save_bundle",
-              "kind": "match-err",
-              "line": 576
+              "line": 658
             },
             {
               "in": "save_bundle",
               "kind": "match-err",
-              "line": 594
+              "line": 672
             },
             {
               "in": "save_bundle",
               "kind": "match-err",
-              "line": 598
+              "line": 693
             },
             {
               "in": "save_bundle",
               "kind": "match-err",
-              "line": 600
+              "line": 698
             },
             {
               "in": "export_svg",
               "kind": "match-err",
-              "line": 787
+              "line": 893
             },
             {
               "in": "receive_screenshot",
               "kind": "match-err",
-              "line": 811
+              "line": 917
             },
             {
               "in": "settings_changed",
               "kind": "match-err",
-              "line": 850
+              "line": 956
             },
             {
               "in": "draw_settings",
               "kind": "match-err",
-              "line": 897
+              "line": 1003
             },
             {
               "in": "remember",
               "kind": "match-err",
-              "line": 1298
+              "line": 1406
             },
             {
               "in": "open_saved_path",
               "kind": "match-err",
-              "line": 1426
+              "line": 1545
             },
             {
               "in": "remember_opened_file",
               "kind": "match-err",
-              "line": 1440
+              "line": 1559
             },
             {
               "in": "reopen",
               "kind": "match-err",
-              "line": 1457
+              "line": 1576
             },
             {
               "in": "reopen",
               "kind": "match-err",
-              "line": 1472
+              "line": 1591
             },
             {
               "in": "reopen",
               "kind": "match-err",
-              "line": 1472
+              "line": 1591
             }
           ],
-          "hash": "104218b616c1ff69d322e15c46b50a62b7cea442b1d9763d3bcfec09c83a478e",
+          "hash": "051a733ed50fe99f36d2140024378caf50f231107cb2ce26e351ead80db49b9b",
           "importOrder": [
             "rust/src/bundle.rs",
             "rust/src/history.rs",
@@ -2448,7 +2469,7 @@
             {
               "calls": [
                 {
-                  "line": 1085,
+                  "line": 1193,
                   "name": "nines",
                   "target": {
                     "file": "rust/src/views.rs"
@@ -2463,29 +2484,14 @@
             {
               "calls": [
                 {
-                  "line": 1106,
-                  "name": "spectrum",
-                  "target": {
-                    "file": "rust/src/views.rs"
-                  }
-                }
-              ],
-              "exported": false,
-              "invokedAtTopLevel": false,
-              "isDefaultExport": false,
-              "name": "draw_spectrum"
-            },
-            {
-              "calls": [
-                {
-                  "line": 1138,
+                  "line": 1246,
                   "name": "heat_range",
                   "target": {
                     "file": "rust/src/views.rs"
                   }
                 },
                 {
-                  "line": 1155,
+                  "line": 1263,
                   "name": "heat_cells",
                   "target": {
                     "file": "rust/src/views.rs"
@@ -2500,7 +2506,7 @@
             {
               "calls": [
                 {
-                  "line": 1539,
+                  "line": 1658,
                   "name": "stored_pair",
                   "target": {
                     "file": "rust/src/bundle.rs"
@@ -2537,7 +2543,7 @@
           "testsInside": true
         },
         {
-          "hash": "1da800e0694c5be0a6c7405c585a14c60d14aa53db0b35b5aec9ba220c2a1461",
+          "hash": "9352abe7f15d30e1abca48ec4019ffd79e6e7556182b8d82003f21a1360a519f",
           "importsFiles": [
             "rust/src/history.rs",
             "rust/src/trends.rs",
@@ -2562,7 +2568,7 @@
               "line": 149
             }
           ],
-          "hash": "709b5a185b6d352c43e99998ac5ab74ca4922f7c94bdb166331d6fb4a9ab559e",
+          "hash": "36b662c3d0291558497b47d76d79a09cbe3ce3a4a55690234cc93f2416948468",
           "importOrder": [
             "rust/src/ui.rs",
             "rust/src/open.rs"
@@ -2578,10 +2584,10 @@
             {
               "in": "the_workbench_page_asks_for_runs_then_weighs_a_picked_folder",
               "kind": "match-err",
-              "line": 770
+              "line": 822
             }
           ],
-          "hash": "e6edb4a907bb8471145abde91a2ea3fecee3b8b036faaf121321789c34be6347",
+          "hash": "859bf6054f545a371a2e146f6cff64ca71741ca63cc422e8852516666d98bc2d",
           "importOrder": [
             "rust/src/bundle.rs",
             "rust/src/history.rs",
@@ -3175,7 +3181,7 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 12,
+          "reads": 11,
           "where": [
             "caller"
           ],
@@ -3189,13 +3195,13 @@
           "writes": 2
         }
       ],
-      "outsideReads": 12,
+      "outsideReads": 11,
       "outsideWrites": 7,
       "role": "code",
       "testRunners": [
         "cargo test"
       ],
-      "testedBy": 22,
+      "testedBy": 23,
       "unresolvedSites": 0
     },
     {
@@ -3207,7 +3213,90 @@
       "externals": 0,
       "files": [
         {
-          "hash": "2de6a6d9362c10883f686babac8bc3773a6e156da562931ac8affcf0fa9b4576",
+          "hash": "ad49e4674452bc0d29d4c241cf9aa952ffe06745e4a67547cb7fc46c8877bb9e",
+          "path": "samples/README.md"
+        },
+        {
+          "hash": "156c2a5dc7c6e814b605a051bba9152dd85352313285b848336caa96cc8834da",
+          "path": "samples/geometry/composite-teacher.drift.geometry.json"
+        },
+        {
+          "hash": "5b17c7488d621de4bc24bf13a2cd1febccd1df3283f7da058f4d4e776223102a",
+          "path": "samples/geometry/composite-teacher.geometry.json"
+        },
+        {
+          "hash": "61e8e637750638f1c15d4262006c07a238958620961189c8b9baf70be4b97038",
+          "path": "samples/geometry/local-teacher.drift.geometry.json"
+        },
+        {
+          "hash": "03501c053c5b8be18e7f0c8cf49928918505bb4da87aec3bc1ef4194a13e35b1",
+          "path": "samples/geometry/local-teacher.geometry.json"
+        },
+        {
+          "hash": "830e760983930919c022f506d72359f4d6ef0dbaea9ee44d2155e7ba4708dd71",
+          "path": "samples/inference/baseline.runtrace.json"
+        },
+        {
+          "hash": "e727a48cfc4907e62265f5d7a85dcf1315e4cefb7dbfe947df28335902765855",
+          "path": "samples/inference/optimized.runtrace.json"
+        },
+        {
+          "hash": "977d056c409cef79cdd9077732b2b3ab1c7ff026a8b19d8e6eee39d8458d6ed6",
+          "path": "samples/workbench/batch1_seed1_runtrace.json"
+        },
+        {
+          "hash": "e8adaa5c946b945de265dc30450bbb086f1a5b86e8c7541b253aa55c251fb6a8",
+          "path": "samples/workbench/batch1_seed2_runtrace.json"
+        },
+        {
+          "hash": "b9b502a5ab2011e440435a9c6b4ada9888518012664ec5832ef3415acabeaf1a",
+          "path": "samples/workbench/batch1_seed3_runtrace.json"
+        },
+        {
+          "hash": "c269eb93d404706d7705a772ca68cebb10a961596cffcf1cb34cf7327af0c2e4",
+          "path": "samples/workbench/batch4_seed1_runtrace.json"
+        },
+        {
+          "hash": "c51e18a8a2a75b9811e583bd8921d635d7a0756f622b492e88f4e31f77a81ed2",
+          "path": "samples/workbench/batch4_seed2_runtrace.json"
+        },
+        {
+          "hash": "33ef21e6d3d91712db7d30e93fff995d2fc03b26a5efe78a340a00cb3b7c598f",
+          "path": "samples/workbench/batch4_seed3_runtrace.json"
+        },
+        {
+          "hash": "499a88b9901605c6359678cfe47583736154b7892b2f0369501e741c42147f0e",
+          "path": "samples/workbench/batch8_seed1_runtrace.json"
+        },
+        {
+          "hash": "d69f8457d353ea9a364f40dba0c747f306a53ea3d3ccdc5ba4fca37ed930744e",
+          "path": "samples/workbench/batch8_seed2_runtrace.json"
+        },
+        {
+          "hash": "ba8477a4258ef75b6102a83ef09e549c917a58d5bc4cabf32d779dd95017516d",
+          "path": "samples/workbench/batch8_seed3_runtrace.json"
+        }
+      ],
+      "globs": [
+        "samples/**"
+      ],
+      "importConfidence": "full",
+      "name": "samples",
+      "origin": "authored",
+      "role": "data",
+      "testedBy": 0,
+      "unresolvedSites": 0
+    },
+    {
+      "dynamicReads": 0,
+      "dynamicSpawns": 0,
+      "dynamicSpawnsInTests": 0,
+      "dynamicWrites": 0,
+      "entryPoints": [],
+      "externals": 0,
+      "files": [
+        {
+          "hash": "c432d0089096eda733f09c59164023ba38939d05b1428b25361cc6d6bc5a3939",
           "importNames": [
             {
               "form": "import",
@@ -3263,11 +3352,54 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "3124ecf7aa647ac934e20e47ef606f183c64ee22295ccb516a0416c9a648dcbc",
+          "hash": "f1df2c12746b9dd3f2bed35c4ec2c1a038ae3d34bf7e99bae4b64abead716e8f",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "preview"
+                }
+              ],
+              "purl": "pkg:npm/astro",
+              "specifier": "astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "chromium"
+                }
+              ],
+              "purl": "pkg:npm/playwright",
+              "specifier": "playwright",
+              "typeOnly": false
+            }
+          ],
+          "importsFiles": [
+            "site/astro.config.mjs"
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/astro"
+            },
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/playwright"
+            }
+          ],
+          "path": "site/check-a11y.mjs"
+        },
+        {
+          "hash": "a4bae59f382d1091a72010ed4fc63d31a539129f6866168472d14df4e0d64f93",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "0b160438385bead1ea3bcf51bd088c6fd3974229021a376667dab925ee301398",
+          "hash": "9b52245b461c0d246532efa78f48ecd6e6470d6d5eed9d341245c608cd3a1451",
           "path": "site/package.json"
         },
         {
@@ -3348,7 +3480,7 @@
           "path": "site/src/content/docs/handbook/workbench.md"
         },
         {
-          "hash": "391533713539035d3c92282579d43de0f137067867fdb502d7eaea3c74601d2a",
+          "hash": "86518a1ef798bb702b730ea6174d3c97c5c3e9e7eb7872ca7170c1f7e276f97d",
           "importNames": [
             {
               "form": "import",
@@ -3478,11 +3610,11 @@
           "path": "site/src/site-config.ts"
         },
         {
-          "hash": "29ee8df91833e694bdba973126b34a6177de4cf01dab6d9ef7d3126e8e2b67fb",
+          "hash": "a262a869e750d8574e59cf38a86372704d25562366b43b60a6633495516b6bef",
           "path": "site/src/styles/global.css"
         },
         {
-          "hash": "0d11beabe574a2269bdaa467f06d03254f61512b287b43d6205d8d46d28f9270",
+          "hash": "a7f3490ff029ebb2ebf8eaf1a801c4a81b5fcb0feb0310bd873763bb827fbf29",
           "path": "site/src/styles/starlight-custom.css"
         },
         {
@@ -3517,7 +3649,7 @@
           "path": "src/ScalarScope/App.xaml.cs"
         },
         {
-          "hash": "01cb68d2da5eb8ec7db2e2fa9f51d07369eea1ebb0d5f014e8fbc497860adb46",
+          "hash": "0370cb368109e3429a0912f5399eea291fb046726e81048a2a45fb1dbec18adc",
           "path": "src/ScalarScope/AppShell.xaml"
         },
         {
@@ -3585,11 +3717,11 @@
           "path": "src/ScalarScope/Platforms/Windows/App.xaml"
         },
         {
-          "hash": "e0de3797e1533bfa89c252049309548c374e0c5e417fd2f6ba72d793914944ff",
+          "hash": "0f030f96807c845c4841fd3fae4305e2ab152934f58382dfed09121e4a3f0e15",
           "path": "src/ScalarScope/Platforms/Windows/App.xaml.cs"
         },
         {
-          "hash": "d77e761197771e0d5046eaf75cf351706e675e13740a5dbc9d4411ab02e8fc35",
+          "hash": "0f3e1fa134d17b6796e07b39ee342537ead1cb827ab63ad7b5266ebb47e1c067",
           "path": "src/ScalarScope/Platforms/Windows/Package.appxmanifest"
         },
         {
@@ -3677,7 +3809,7 @@
           "path": "src/ScalarScope/Resources/Styles/Colors.xaml"
         },
         {
-          "hash": "1b55b8e836fd69bcc420e9dc24d474a4504d617f1f6c33eb8aaf0c5873353757",
+          "hash": "67e5af627081174e4e9a73a3ac01bc7cbbc4a6fcee2df77d66f801799ed9ad97",
           "path": "src/ScalarScope/Resources/Styles/DesignSystem.xaml"
         },
         {
@@ -3685,11 +3817,11 @@
           "path": "src/ScalarScope/Resources/Styles/Styles.xaml"
         },
         {
-          "hash": "0b6c44dfeec735afdc7aaa4d3c829caa9b9c66b934988a192d3cf26d70239fd0",
+          "hash": "e50cb18d571055dedff6469279602f7d7aa9fc18a5d47d5d29b2cdd28c35b9c0",
           "path": "src/ScalarScope/ScalarScope.csproj"
         },
         {
-          "hash": "fcb2a3ae11939b180bcee7f5b3b8063aea385751c8091963089ff4b0b6d9b229",
+          "hash": "5cc24d8f425e6455455c6034d393bf948ba9d895fae12e2ff5f1d796aebb0290",
           "path": "src/ScalarScope/Services/AccessibilityService.cs"
         },
         {
@@ -3705,15 +3837,19 @@
           "path": "src/ScalarScope/Services/AnalysisService.cs"
         },
         {
+          "hash": "14763f42f5e969fd6109b5d679083f02c698fd8126e09a773d34e0e58a2c71b1",
+          "path": "src/ScalarScope/Services/ArchiveLimits.cs"
+        },
+        {
           "hash": "0f23a0977fcc318d094bdc71243814d9485f16a9b18a75b18626a5390153b198",
           "path": "src/ScalarScope/Services/AutoSaveService.cs"
         },
         {
-          "hash": "7341585a5f94b3837e8eee2dd0b3e711b63520d4de4bee6deb44763bd6a5e788",
+          "hash": "8c799800816d18cc77719d2e5c1f715874b9a0c13f28f4b9f108936091f1805e",
           "path": "src/ScalarScope/Services/BundleImportService.cs"
         },
         {
-          "hash": "f8a2f39153ad342873f0223a1e38c3d1279b13721f49b28dee351f453608e475",
+          "hash": "e42a67da13a7168acf188c27162d3e789f51e0a6cf9b905d9393b26f87cacc55",
           "path": "src/ScalarScope/Services/BundleIntegrityService.cs"
         },
         {
@@ -3721,7 +3857,7 @@
           "path": "src/ScalarScope/Services/BundlePaths.cs"
         },
         {
-          "hash": "43c1f0d313fcf3713dd2262b495d673fe35cdda57c34d5c796cbbcf4113ce909",
+          "hash": "bd40c9e1db07d969ea76b486dede440261e33542856f14f3d6d0f19e41ff965a",
           "path": "src/ScalarScope/Services/BundleSchemaValidator.cs"
         },
         {
@@ -3729,7 +3865,7 @@
           "path": "src/ScalarScope/Services/Bundles/BundleBuilder.cs"
         },
         {
-          "hash": "fad91095b684ef67446b7ac95d1a458841678029b8387801f729d0675378d38f",
+          "hash": "205dccca4391108a2a9d022a1c2b2b07cad4f97f40a8b7dbb873df7e47524857",
           "path": "src/ScalarScope/Services/Bundles/BundleExporter.cs"
         },
         {
@@ -3737,7 +3873,7 @@
           "path": "src/ScalarScope/Services/Bundles/BundleHashAlgorithm.cs"
         },
         {
-          "hash": "7d21463b46ca13e5f0f740d50f115a0a438b0fde7c45933c98a177dc2689317d",
+          "hash": "a8415bc22b7a813b7c9e3d153fabbf41359405f6e44c126bd444bdbcaf761fd5",
           "path": "src/ScalarScope/Services/Bundles/BundleImporter.cs"
         },
         {
@@ -3777,7 +3913,7 @@
           "path": "src/ScalarScope/Services/ComparativeAnalysisService.cs"
         },
         {
-          "hash": "74df514fbe1b3f12c180b7184f216505c0724b74783b99393a870a2e5512e7d2",
+          "hash": "b95acb6881c9b5de69a58b296e570b51ce1f0154af1861540801f13e2443e6ae",
           "path": "src/ScalarScope/Services/ComparisonBundleService.cs"
         },
         {
@@ -3825,7 +3961,7 @@
           "path": "src/ScalarScope/Services/Connectors/RuntimeRunTraceModels.cs"
         },
         {
-          "hash": "f935ff7c77d7bfc46d51d1087b9a8f0943e9fd0d038505c22e46b670c228328c",
+          "hash": "3e6e22d4009d544d13006c2e7687e7ca792d20e66da57a4e197cb22aaf4c8cc3",
           "path": "src/ScalarScope/Services/Connectors/TensorFlowRTOfflineConnector.cs"
         },
         {
@@ -3877,7 +4013,7 @@
           "path": "src/ScalarScope/Services/DemoService.cs"
         },
         {
-          "hash": "6a1ca82dcc3dbe313911946d07f44b41cb9fe2110f00aa25292fc77c805f589b",
+          "hash": "99362c1e1a041d8407e3a39586eba413916f5682a4cbcc19e3dc0740b6d54704",
           "path": "src/ScalarScope/Services/DemoStateService.cs"
         },
         {
@@ -3933,7 +4069,7 @@
           "path": "src/ScalarScope/Services/ExportPreferences.cs"
         },
         {
-          "hash": "99a58475b8bf4f021d0f701429423d85e2b12379900a6b193f158eb7aea64aa1",
+          "hash": "126b624ce47c04d383414d8a049dd7938f1017623ce259f04de906c7970ca551",
           "path": "src/ScalarScope/Services/ExportService.cs"
         },
         {
@@ -3985,7 +4121,7 @@
           "path": "src/ScalarScope/Services/InvariantGuard.cs"
         },
         {
-          "hash": "b9d3503edb247fcaf36ae56d27b787c09fa3ea9c4f27d7970f41a832821e042f",
+          "hash": "d247fc7588a2627a512553880f15c52d81e20322d8f46120a64e85a09f8ee0fe",
           "path": "src/ScalarScope/Services/KeyboardService.cs"
         },
         {
@@ -4033,7 +4169,7 @@
           "path": "src/ScalarScope/Services/RetryPolicyService.cs"
         },
         {
-          "hash": "39aa80caae684d5d891cd59c9c830a6d929193ab9c49c1510a461345de3ef109",
+          "hash": "a634e5772ad60ccf4ee3185aebf041c6df10112e9ad4dd779990b01129882214",
           "path": "src/ScalarScope/Services/ShareService.cs"
         },
         {
@@ -4053,7 +4189,7 @@
           "path": "src/ScalarScope/Services/TransitionService.cs"
         },
         {
-          "hash": "c20698787dceed504e935a60f1d4124e7b22a4ed0e249c2944b75bc85db2ff70",
+          "hash": "8b1bd32a4ccc77e89608cc7b2ef78c6827b357d4b2f3e861b873c969f7397b1e",
           "path": "src/ScalarScope/Services/UserPreferencesService.cs"
         },
         {
@@ -4073,7 +4209,7 @@
           "path": "src/ScalarScope/ViewModels/ProductLinks.cs"
         },
         {
-          "hash": "be2139a75a67c85aaf20df4b403e30ffaadf8d92d6ebd4f1edf261a08e9aacfa",
+          "hash": "10a0fb6f42cfb444d3f79fcf4018fb7f5aeff0f244513242d90590ff603cd79e",
           "path": "src/ScalarScope/ViewModels/SettingsViewModel.cs"
         },
         {
@@ -4093,7 +4229,7 @@
           "path": "src/ScalarScope/Views/AccessibleShell.cs"
         },
         {
-          "hash": "9190eb1047d2d3423d7d765ac0fea1eb62e41356d29a630010e3c6fd6e81a974",
+          "hash": "d1c50463e982809b4482614f2eca797312b0952c8af2ac69558d077fcbd65118",
           "path": "src/ScalarScope/Views/ComparisonPage.xaml"
         },
         {
@@ -4101,23 +4237,23 @@
           "path": "src/ScalarScope/Views/ComparisonPage.xaml.cs"
         },
         {
-          "hash": "17c3fb95464d6c35d84d940ad2f4398e602b742ca5630e0082196fbcd15efa25",
+          "hash": "492b494fef08aa91432aaa160342b022b080e7419e39301be6adf016384f1875",
           "path": "src/ScalarScope/Views/Controls/AccessibleCanvasHook.cs"
         },
         {
-          "hash": "1c3c22dc6445cdddf0d3fd59eb21a7a65bae7f42a162d1deaba32fd47d3a68f3",
+          "hash": "6c7d7d14f784fe3fcefac229241a3879b05c13a0939f923293dc854ed5090f83",
           "path": "src/ScalarScope/Views/Controls/AdvancedSection.xaml"
         },
         {
-          "hash": "0630d82136a1a9950b275c808c4552f1f7dea52598d2c36410da04ba6a60806d",
+          "hash": "e3429b67d6a58ede15f07c1df34ba0fd3228a44ee0933662759a7d4f6d71e680",
           "path": "src/ScalarScope/Views/Controls/AdvancedSection.xaml.cs"
         },
         {
-          "hash": "fa287afb4eadf8fce9f082ca643f402005545eb264c414beb7c42b257e51e564",
+          "hash": "d878d3bb657112f539a3c8826bc61d3a8891c34f24ad7d8bc78d5a3e152db239",
           "path": "src/ScalarScope/Views/Controls/AlignmentControl.xaml"
         },
         {
-          "hash": "ebf96a215acc00660e68dad500b20afb46638f8f7747d48942ab7f042a04dd7f",
+          "hash": "b4a480888ae8e93004fb36a2f1c88338957767c02db36650d22f134357c40892",
           "path": "src/ScalarScope/Views/Controls/AlignmentControl.xaml.cs"
         },
         {
@@ -4129,7 +4265,7 @@
           "path": "src/ScalarScope/Views/Controls/AnnotationOverlay.cs"
         },
         {
-          "hash": "3b9c859751c035a2106a10c21ff37c63e97479147aae98409df76a4744810ffc",
+          "hash": "c123348599b72d0428b967d6db06cdc9c75f37cf09f736c86a9d25cce2d536d9",
           "path": "src/ScalarScope/Views/Controls/AnnotationPanel.xaml"
         },
         {
@@ -4137,7 +4273,7 @@
           "path": "src/ScalarScope/Views/Controls/AnnotationPanel.xaml.cs"
         },
         {
-          "hash": "5abb6c5f5edd1dcb56876d0ad40a49686c0b2c2da2d125dc230591731ab054b7",
+          "hash": "57fead99316460a3a9d9f89770e5ee8ded343a17066126ee6cd8d2ba50a3d64a",
           "path": "src/ScalarScope/Views/Controls/BundleExportPanel.xaml"
         },
         {
@@ -4145,7 +4281,7 @@
           "path": "src/ScalarScope/Views/Controls/BundleExportPanel.xaml.cs"
         },
         {
-          "hash": "d8a58b70339b8048be9dd2d5b5483fc46b64a935c9ba6a952ca0be2506ff96e5",
+          "hash": "4c05e0c9b7fd36fee5bf40ce059bc9908ab0f705396d176f02c82d0ad2aa2f77",
           "path": "src/ScalarScope/Views/Controls/BundleIntegrityPanel.xaml"
         },
         {
@@ -4161,7 +4297,7 @@
           "path": "src/ScalarScope/Views/Controls/ComparisonTrajectoryCanvas.cs"
         },
         {
-          "hash": "06801cdec6278f9ecc6fff2fb51750b61f8bf8f7d37cdb787060fc239456f688",
+          "hash": "ce28f5f04bb288e9b80b8d1435564a6289e3dc60c6a9acdabe7d84214fff2eb7",
           "path": "src/ScalarScope/Views/Controls/ContextualTooltip.xaml"
         },
         {
@@ -4177,7 +4313,7 @@
           "path": "src/ScalarScope/Views/Controls/DeltaHints.xaml.cs"
         },
         {
-          "hash": "462d4f3f005c838957792444f5807e3a5cfda51bd1182c945f1a8cb10ab582d0",
+          "hash": "9c701e1bbf0f5a88478f996f7e662629e962689ffa6f66d234b0155c949fd63d",
           "path": "src/ScalarScope/Views/Controls/DeltaWhyPanel.xaml"
         },
         {
@@ -4185,11 +4321,11 @@
           "path": "src/ScalarScope/Views/Controls/DeltaWhyPanel.xaml.cs"
         },
         {
-          "hash": "ef6b8d48b2781b7cebfbf1236437cbedd3eca8d5fdb1f5346156dfb4d5518d8e",
+          "hash": "f2802fc495e3e54f8e7cf70b614678a64474b0b082bf1db433f8b7eae5dd533c",
           "path": "src/ScalarScope/Views/Controls/DeltaZone.xaml"
         },
         {
-          "hash": "3dc8d99738b2b468b2032c6a58b5122393e2bd17362a48b74b2df3586085a309",
+          "hash": "ee40d637e0ca8aa8c897274a6db4f615290caeb595a2f7abb0eaf91ced46df3c",
           "path": "src/ScalarScope/Views/Controls/DeltaZone.xaml.cs"
         },
         {
@@ -4201,7 +4337,7 @@
           "path": "src/ScalarScope/Views/Controls/EigenSpectrumView.cs"
         },
         {
-          "hash": "8a83cfc7c4643a86583b0a375e21db804acd503a1f74b77c2cdcb5acf1fb3ddf",
+          "hash": "5e8ed87717c8b9d9ec6b96666b132009ef79316ace7f0405337093ace0ddaeb4",
           "path": "src/ScalarScope/Views/Controls/ErrorBanner.xaml"
         },
         {
@@ -4209,7 +4345,7 @@
           "path": "src/ScalarScope/Views/Controls/ErrorBanner.xaml.cs"
         },
         {
-          "hash": "118300035f061e41edbe19b9117af5bd94f1c7a5755e987b8956edf197e0932b",
+          "hash": "1931300002fad1c8d59a6651f94dfece88dfbab4d942f0e6615748b2e2c7e7d2",
           "path": "src/ScalarScope/Views/Controls/ErrorDetailPanel.xaml"
         },
         {
@@ -4217,7 +4353,7 @@
           "path": "src/ScalarScope/Views/Controls/ErrorDetailPanel.xaml.cs"
         },
         {
-          "hash": "203a208b6b3d758e046d0472e0bfd05904f602adeec9d177681781e6e7a3f992",
+          "hash": "a5054dbfb1c1140ec7824b7331dbee8813c1ac84b4533c6914a66a84a4c0943d",
           "path": "src/ScalarScope/Views/Controls/ExportPanel.xaml"
         },
         {
@@ -4233,15 +4369,15 @@
           "path": "src/ScalarScope/Views/Controls/InlineHint.cs"
         },
         {
-          "hash": "7132de241bac890685fd3e0c5837960f7120b3a27733e7ea9eef2080e7b66808",
+          "hash": "cd94046f3098d8239c502231829b92f146b9f58b65e32fa2bfc5a6cbe8a8d4e0",
           "path": "src/ScalarScope/Views/Controls/InsightsTray.xaml"
         },
         {
-          "hash": "9db5add89292f59281d940018673ba585addd282991a595cdae0547981ac05d9",
+          "hash": "6d2a9df90444ee60ab02f445e5041037ee10506295c92e6ddd800854d4653dc2",
           "path": "src/ScalarScope/Views/Controls/InsightsTray.xaml.cs"
         },
         {
-          "hash": "670cd98137f311a8cc3b386e4c5f23ced6328a7f002352ebfe4e837971c5aab4",
+          "hash": "0f2d2d0f682f3f32dbaef797854a8ba560268c9ae50f8871344d586d72f68cdb",
           "path": "src/ScalarScope/Views/Controls/IntentToggle.xaml"
         },
         {
@@ -4257,7 +4393,7 @@
           "path": "src/ScalarScope/Views/Controls/OverlayComparisonCanvas.cs"
         },
         {
-          "hash": "48a340084a563cfd27df357dfdd780e6fef23def571eefb24507e461c9c1606b",
+          "hash": "3bd41231efeae0ef9009ec7ba609f1dcdc615a7e7de2bd435b4ab8f083819cb1",
           "path": "src/ScalarScope/Views/Controls/PlaybackControl.xaml"
         },
         {
@@ -4269,15 +4405,15 @@
           "path": "src/ScalarScope/Views/Controls/ProbingInspectorPanel.cs"
         },
         {
-          "hash": "04918a251fd6ecbc68a96c8af85c489b2d1c290d02467ffa1d7b5142306b9f59",
+          "hash": "a85afba349ecaadd847105b7b9eaf024d0238a9dc2b97d835fd1087b79c9a8d4",
           "path": "src/ScalarScope/Views/Controls/RecoveryDialog.xaml"
         },
         {
-          "hash": "953b5451c7368d79af8aa991619ac0f05a2771decf8c1b6fca0371b546a2d7ec",
+          "hash": "2b3cd7b2111900755ba78563d553689f93125be6c654afc03f62ac21e8de1827",
           "path": "src/ScalarScope/Views/Controls/RecoveryDialog.xaml.cs"
         },
         {
-          "hash": "bdac8901003a4dbd9c169a66c8c89f8c868e9f4295f4796bc6f088c17a1d2f80",
+          "hash": "f43bc7f2c629254ddc3b81ec119c29f6de47b17c0f79d308b849d18353330478",
           "path": "src/ScalarScope/Views/Controls/ReviewModeBanner.xaml"
         },
         {
@@ -4293,7 +4429,7 @@
           "path": "src/ScalarScope/Views/Controls/ToastNotification.xaml"
         },
         {
-          "hash": "b4c8897ddb5719d32b7449a628c6606667ec0299a6f1814a7d1d95b5252da331",
+          "hash": "112b004837fcc72dd3589e81fa8b24963ae9b88d447dee3a7655548b3e31ca7b",
           "path": "src/ScalarScope/Views/Controls/ToastNotification.xaml.cs"
         },
         {
@@ -4309,7 +4445,7 @@
           "path": "src/ScalarScope/Views/Controls/TrajectoryMinimap.cs"
         },
         {
-          "hash": "0864d309ddb24d2024c08877083cd06ac341ca4c45a6470a8eb3be7076e3d5f9",
+          "hash": "ac7b3e861daca45ca23fd1a3f20e3b5649a8f9500f38120c6179f26a3f2a7ffa",
           "path": "src/ScalarScope/Views/FailuresPage.xaml"
         },
         {
@@ -4317,7 +4453,7 @@
           "path": "src/ScalarScope/Views/FailuresPage.xaml.cs"
         },
         {
-          "hash": "b74056fee4f6ab7b2e084b2836fb6152bfb61339a91e4e2156480b08780023b7",
+          "hash": "93887f7d434468b080c29aca92cd1ec2c4ca89b475346cd9662c08dbd9347ca2",
           "path": "src/ScalarScope/Views/GeometryPage.xaml"
         },
         {
@@ -4325,7 +4461,7 @@
           "path": "src/ScalarScope/Views/GeometryPage.xaml.cs"
         },
         {
-          "hash": "e1bd178698ae9234fbc30f19f96437290efe8124aeaf94da562a351a7c8a81bc",
+          "hash": "ef9f9c1c29e5c6a6612947251abe7d8ee87e95e304597a6f00e49944622b8897",
           "path": "src/ScalarScope/Views/HelpPage.xaml"
         },
         {
@@ -4333,7 +4469,7 @@
           "path": "src/ScalarScope/Views/HelpPage.xaml.cs"
         },
         {
-          "hash": "f3cc13a8c572bd074b974118eea834386ccd5bdab2b834f946b30d6aafa4584b",
+          "hash": "639a6809affb50bb19a49891fabf28e802541ac07bace99e039a5187d06382ef",
           "path": "src/ScalarScope/Views/OverviewPage.xaml"
         },
         {
@@ -4341,7 +4477,7 @@
           "path": "src/ScalarScope/Views/OverviewPage.xaml.cs"
         },
         {
-          "hash": "eebd9f975e31cf03756c4a09e704f97e22430f6a4f7d5c089579dfbf29280d4f",
+          "hash": "06dce4d50082299c07fb5e5e83fc816be5f0a0ef1af9afa9fb8b5be27edc4ae7",
           "path": "src/ScalarScope/Views/RecoveryPage.xaml"
         },
         {
@@ -4349,7 +4485,7 @@
           "path": "src/ScalarScope/Views/RecoveryPage.xaml.cs"
         },
         {
-          "hash": "9c779f1932c8debf4797c916484d27e09f72a6fad8bde2365e86e81e04259514",
+          "hash": "b9333c369f33eba108e0218f734e1d582069b4a6fa9aba0410064ff4edb39f59",
           "path": "src/ScalarScope/Views/ScalarsPage.xaml"
         },
         {
@@ -4357,7 +4493,7 @@
           "path": "src/ScalarScope/Views/ScalarsPage.xaml.cs"
         },
         {
-          "hash": "dfe57b8b916caae210f2502a23991cb8519e9b125125d8f3ef98c3e56694216c",
+          "hash": "754d5238a4a886a9abda1b8c080d61ebc393121df6d9d2e1c4c31919f4eb957b",
           "path": "src/ScalarScope/Views/SettingsPage.xaml"
         },
         {
@@ -4369,7 +4505,7 @@
           "path": "src/ScalarScope/Views/ShellDestinations.cs"
         },
         {
-          "hash": "0af5ce7382358228572cbef0a69930d789fe602a74e1d57444eb451bda7c4936",
+          "hash": "e91253f3a670264be573f114d1e2a76f2ccb4300b09d469063783b15aed9c774",
           "path": "src/ScalarScope/Views/TrajectoryPage.xaml"
         },
         {
@@ -4377,7 +4513,7 @@
           "path": "src/ScalarScope/Views/TrajectoryPage.xaml.cs"
         },
         {
-          "hash": "af4f705b8e50472753535b5ccf59ff3693be92556aa1948bc6072210e32e0d36",
+          "hash": "59afcfd152f7222309b71835b4e8ab07e5657ae7e0e05b777ad11437f943bc23",
           "path": "src/ScalarScope/Views/WelcomePage.xaml"
         },
         {
@@ -4417,7 +4553,7 @@
           "path": "src/VortexKit/Theme/VortexColors.cs"
         },
         {
-          "hash": "fc16edeb777c6ff77c3ecb8f3546a1cecd4aaf0b3d36166737162593f18f4ba8",
+          "hash": "59429c9546dcbf6638e93e339afc8318469584bd3fc30e03382bbfd5a8370b75",
           "path": "src/VortexKit/VortexKit.csproj"
         }
       ],
@@ -4504,7 +4640,7 @@
           "path": "tests/ScalarScope.FixtureTests/ComparisonLogTests.cs"
         },
         {
-          "hash": "03485164ac840f1a3dd7dba3133786cb7237c6a7f394a166b811b8b41b80c3be",
+          "hash": "c4ccaa909677e2067e536b0e17657d46d80a8b569ac7e22da9954d185104005b",
           "path": "tests/ScalarScope.FixtureTests/FeatureSliceTests.cs"
         },
         {
@@ -4516,12 +4652,16 @@
           "path": "tests/ScalarScope.FixtureTests/FixtureSmokeTests.cs"
         },
         {
-          "hash": "d1a9939dd1996a875dff034961ba2a8d8b5f4504f5bb8e4f90a514cc120b2a42",
+          "hash": "c67ecf7c473bf34769d96bdaffeb341f2c72f51b14b45b69cf53d75f9f3b16c8",
           "path": "tests/ScalarScope.FixtureTests/HealthFixTests.cs"
         },
         {
           "hash": "66034c77dfbf49ce1eb6e5373522d0ffc52c465abcca44540fcdc3c30152a4f1",
           "path": "tests/ScalarScope.FixtureTests/HighSliceTests.cs"
+        },
+        {
+          "hash": "8bdd41a35a5058df02121d227a13e1e35c09a548309fc8f6e0fe9d8240371701",
+          "path": "tests/ScalarScope.FixtureTests/ImportLimitsTests.cs"
         },
         {
           "hash": "c9f1e268ac6e6a04e11646f944c759d75317bfaea113a461888746c39247931a",
@@ -4540,7 +4680,7 @@
           "path": "tests/ScalarScope.FixtureTests/StageCShellTests.cs"
         },
         {
-          "hash": "84039227983063d0369d9d88f859bc38441fdf52e5ed3eb21aa62001fba21a67",
+          "hash": "2196931a21515104d8ada195f2ed841f1994aaa28a2fbbacd9e5056f314f289c",
           "path": "tests/ScalarScope.FixtureTests/StageCWordingTests.cs"
         },
         {
@@ -4556,7 +4696,7 @@
           "path": "tests/ScalarScope.FixtureTests/TraceReviewTests.cs"
         },
         {
-          "hash": "f5021a31cef0a40a83fb8ed6b994d56f0416edbaaec1d366d86dca1450fa4481",
+          "hash": "65b80f5b6c6b013881d8974858e5b340c3eafbf8ce762a551bc68069f26c1c76",
           "path": "tests/ScalarScope.FixtureTests/VersionConsistencyTests.cs"
         },
         {
@@ -5027,6 +5167,13 @@
         {
           "job": "test",
           "matched": true,
+          "path": "rust/src/bundle.rs",
+          "runKind": "executes",
+          "via": "cargo test"
+        },
+        {
+          "job": "test",
+          "matched": true,
           "path": "rust/src/geometry.rs",
           "runKind": "executes",
           "via": "cargo test"
@@ -5179,7 +5326,7 @@
           "via": "cargo test"
         }
       ],
-      "runsCount": 23,
+      "runsCount": 24,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -5196,7 +5343,7 @@
         {
           "coverage": true,
           "dir": "rust",
-          "files": 23,
+          "files": 24,
           "job": "test",
           "runner": "cargo test",
           "step": "Test"
@@ -5950,8 +6097,8 @@
   "edges": [],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "0bccea38b00717ec9a2cbea9973d2566b556ff52",
-    "tracked": 491
+    "commit": "397e199ee6a1a6108c6572d471e7d55e211b727b",
+    "tracked": 494
   },
   "landings": [
     {
@@ -6250,8 +6397,8 @@
       "manifest": "site/package.json",
       "name": "@mcptoolshop/site-theme",
       "purl": "pkg:npm/%40mcptoolshop/site-theme",
-      "range": "^2.2.0",
-      "version": "2.2.0",
+      "range": "^2.4.1",
+      "version": "2.4.1",
       "versionFrom": "site/package-lock.json"
     },
     {
@@ -6283,77 +6430,22 @@
       "range": "^4.2.0",
       "version": "4.3.3",
       "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "playwright",
+      "purl": "pkg:npm/playwright",
+      "range": "^1.66.1",
+      "version": "1.66.1",
+      "versionFrom": "site/package-lock.json"
     }
   ],
   "packageFacts": 1,
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 104,
-  "unassigned": [
-    {
-      "hash": "ad49e4674452bc0d29d4c241cf9aa952ffe06745e4a67547cb7fc46c8877bb9e",
-      "path": "samples/README.md"
-    },
-    {
-      "hash": "156c2a5dc7c6e814b605a051bba9152dd85352313285b848336caa96cc8834da",
-      "path": "samples/geometry/composite-teacher.drift.geometry.json"
-    },
-    {
-      "hash": "5b17c7488d621de4bc24bf13a2cd1febccd1df3283f7da058f4d4e776223102a",
-      "path": "samples/geometry/composite-teacher.geometry.json"
-    },
-    {
-      "hash": "61e8e637750638f1c15d4262006c07a238958620961189c8b9baf70be4b97038",
-      "path": "samples/geometry/local-teacher.drift.geometry.json"
-    },
-    {
-      "hash": "03501c053c5b8be18e7f0c8cf49928918505bb4da87aec3bc1ef4194a13e35b1",
-      "path": "samples/geometry/local-teacher.geometry.json"
-    },
-    {
-      "hash": "830e760983930919c022f506d72359f4d6ef0dbaea9ee44d2155e7ba4708dd71",
-      "path": "samples/inference/baseline.runtrace.json"
-    },
-    {
-      "hash": "e727a48cfc4907e62265f5d7a85dcf1315e4cefb7dbfe947df28335902765855",
-      "path": "samples/inference/optimized.runtrace.json"
-    },
-    {
-      "hash": "977d056c409cef79cdd9077732b2b3ab1c7ff026a8b19d8e6eee39d8458d6ed6",
-      "path": "samples/workbench/batch1_seed1_runtrace.json"
-    },
-    {
-      "hash": "e8adaa5c946b945de265dc30450bbb086f1a5b86e8c7541b253aa55c251fb6a8",
-      "path": "samples/workbench/batch1_seed2_runtrace.json"
-    },
-    {
-      "hash": "b9b502a5ab2011e440435a9c6b4ada9888518012664ec5832ef3415acabeaf1a",
-      "path": "samples/workbench/batch1_seed3_runtrace.json"
-    },
-    {
-      "hash": "c269eb93d404706d7705a772ca68cebb10a961596cffcf1cb34cf7327af0c2e4",
-      "path": "samples/workbench/batch4_seed1_runtrace.json"
-    },
-    {
-      "hash": "c51e18a8a2a75b9811e583bd8921d635d7a0756f622b492e88f4e31f77a81ed2",
-      "path": "samples/workbench/batch4_seed2_runtrace.json"
-    },
-    {
-      "hash": "33ef21e6d3d91712db7d30e93fff995d2fc03b26a5efe78a340a00cb3b7c598f",
-      "path": "samples/workbench/batch4_seed3_runtrace.json"
-    },
-    {
-      "hash": "499a88b9901605c6359678cfe47583736154b7892b2f0369501e741c42147f0e",
-      "path": "samples/workbench/batch8_seed1_runtrace.json"
-    },
-    {
-      "hash": "d69f8457d353ea9a364f40dba0c747f306a53ea3d3ccdc5ba4fca37ed930744e",
-      "path": "samples/workbench/batch8_seed2_runtrace.json"
-    },
-    {
-      "hash": "ba8477a4258ef75b6102a83ef09e549c917a58d5bc4cabf32d779dd95017516d",
-      "path": "samples/workbench/batch8_seed3_runtrace.json"
-    }
-  ]
+  "testFiles": 106,
+  "unassigned": []
 }

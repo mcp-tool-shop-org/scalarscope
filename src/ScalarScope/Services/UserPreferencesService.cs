@@ -201,6 +201,15 @@ public static class UserPreferencesService
         Save(prefs);
     }
 
+    public static bool GetPlaybackShortcuts() => Load().PlaybackShortcuts;
+
+    public static void SetPlaybackShortcuts(bool enabled)
+    {
+        var prefs = Load();
+        prefs.PlaybackShortcuts = enabled;
+        Save(prefs);
+    }
+
     public static bool GetReduceAnimations()
     {
         var prefs = Load();
@@ -540,6 +549,7 @@ public class UserPreferences
     public AppTheme Theme { get; set; } = AppTheme.Unspecified;
     public bool HighContrastMode { get; set; }
     public bool ReduceAnimations { get; set; }
+    public bool PlaybackShortcuts { get; set; } = true;
 
     // Playback settings
     public float DefaultPlaybackSpeed { get; set; } = 1f;

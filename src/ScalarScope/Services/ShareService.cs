@@ -250,7 +250,8 @@ public class ShareService
         using var inputStream = new MemoryStream(compressed);
         using var gzipStream = new GZipStream(inputStream, CompressionMode.Decompress);
         using var outputStream = new MemoryStream();
-        gzipStream.CopyTo(outputStream);
+        using var bounded = new ArchiveLimits.LimitedStream(gzipStream, ArchiveLimits.MaxEntry);
+        bounded.CopyTo(outputStream);
         return Encoding.UTF8.GetString(outputStream.ToArray());
     }
 

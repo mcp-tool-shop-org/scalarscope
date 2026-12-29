@@ -7,7 +7,7 @@
     <VerticalStackLayout Spacing="2">
         <!-- Intent Question (Primary) -->
         <HorizontalStackLayout Spacing="6">
-            <Switch x:Name="toggleSwitch"
+            <Switch SemanticProperties.Description="{Binding IntentLabel, Source={x:Reference root}}" x:Name="toggleSwitch"
                     IsToggled="{Binding IsToggled, Source={x:Reference root}, Mode=TwoWay}"
                     OnColor="{Binding AccentColor, Source={x:Reference root}}"
                     VerticalOptions="Center"/>
@@ -20,13 +20,13 @@
         
         <!-- What Changes Explanation -->
         <Label Text="{Binding Explanation, Source={x:Reference root}}"
-               TextColor="#777"
+               TextColor="#c4cee5"
                FontSize="10"
                Margin="42,0,0,0"/>
         
         <!-- Technical Term (De-emphasized) -->
         <Label Text="{Binding TechnicalTerm, Source={x:Reference root}}"
-               TextColor="#444"
+               TextColor="#c4cee5"
                FontSize="9"
                FontAttributes="Italic"
                Margin="42,0,0,0"

@@ -10,7 +10,7 @@
         <VerticalStackLayout Padding="24" Spacing="24">
 
             <!-- Header -->
-            <Label Text="Interpretation Guide"
+            <Label SemanticProperties.HeadingLevel="Level1" Text="Interpretation Guide"
                    FontSize="28"
                    FontAttributes="Bold"
                    TextColor="{AppThemeBinding Light=#333333, Dark=#FFFFFF}" />
@@ -20,7 +20,7 @@
                    Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#2a2a4e}"
                    StrokeShape="RoundRectangle 8"
                    Padding="12">
-                <SearchBar x:Name="searchBar"
+                <SearchBar SemanticProperties.Description="Search the interpretation guide" x:Name="searchBar"
                           Placeholder="Search deltas, metrics, visualizations..."
                           PlaceholderColor="{AppThemeBinding Light=#999999, Dark=#666666}"
                           TextColor="{AppThemeBinding Light=#333333, Dark=#FFFFFF}"
@@ -65,7 +65,7 @@
                                     Clicked="OnSeeInContextClicked"
                                     CommandParameter="failure"
                                     BackgroundColor="#ff6b6b"
-                                    TextColor="White"
+                                    TextColor="#090d18"
                                     CornerRadius="6"
                                     HeightRequest="32"
                                     Padding="12,0"
@@ -181,7 +181,7 @@
                                     Clicked="OnSeeInContextClicked"
                                     CommandParameter="oscillation"
                                     BackgroundColor="#c56cf0"
-                                    TextColor="White"
+                                    TextColor="#090d18"
                                     CornerRadius="6"
                                     HeightRequest="32"
                                     Padding="12,0"
@@ -381,7 +381,7 @@
                         <Button Text="🔍 Run Diagnostics"
                                 Clicked="OnRunDiagnosticsClicked"
                                 BackgroundColor="#4ecdc4"
-                                TextColor="White"
+                                TextColor="#090d18"
                                 Margin="0,0,12,12"
                                 Padding="16,10"
                                 CornerRadius="8" />

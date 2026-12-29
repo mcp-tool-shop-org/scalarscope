@@ -839,10 +839,9 @@ public sealed partial class TensorFlowRTOfflineConnector : IRunConnector
             Stream stream;
             if (path.EndsWith(".gz", StringComparison.OrdinalIgnoreCase))
             {
-                var compressed = await File.ReadAllBytesAsync(path, ct);
-                stream = new System.IO.Compression.GZipStream(
-                    new MemoryStream(compressed), 
-                    System.IO.Compression.CompressionMode.Decompress);
+                stream = new ArchiveLimits.LimitedStream(
+                    new System.IO.Compression.GZipStream(File.OpenRead(path), System.IO.Compression.CompressionMode.Decompress),
+                    ArchiveLimits.MaxEntry);
             }
             else
             {

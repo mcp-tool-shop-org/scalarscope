@@ -92,7 +92,7 @@ public static class BundleIntegrityService
         
         try
         {
-            using var archive = System.IO.Compression.ZipFile.OpenRead(bundlePath);
+            using var archive = ArchiveLimits.Open(bundlePath);
             
             // Read integrity.json
             var integrityEntry = archive.GetEntry("integrity.json");
@@ -104,7 +104,7 @@ public static class BundleIntegrityService
             }
             
             BundleIntegrityInfo? integrityInfo;
-            using (var stream = integrityEntry.Open())
+            using (var stream = ArchiveLimits.Read(integrityEntry))
             using (var reader = new StreamReader(stream))
             {
                 var json = await reader.ReadToEndAsync();
@@ -181,7 +181,7 @@ public static class BundleIntegrityService
                     continue;
                 }
 
-                await using var stream = entry.Open();
+                await using var stream = ArchiveLimits.Read(entry);
                 using var memStream = new MemoryStream();
                 await stream.CopyToAsync(memStream);
                 var actualHash = ComputeHash(memStream.ToArray());
@@ -263,7 +263,7 @@ public static class BundleIntegrityService
         
         try
         {
-            using var archive = System.IO.Compression.ZipFile.OpenRead(bundlePath);
+            using var archive = ArchiveLimits.Open(bundlePath);
             return archive.GetEntry("manifest.json") is not null;
         }
         catch

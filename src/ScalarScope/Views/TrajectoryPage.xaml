@@ -90,28 +90,28 @@
             <!-- Motion Speed Toggle -->
             <VerticalStackLayout Spacing="1">
                 <HorizontalStackLayout Spacing="5">
-                    <Label Text="Motion" TextColor="#4ecdc4" VerticalOptions="Center" FontAttributes="Bold" FontSize="12"/>
-                    <Switch x:Name="velocitySwitch" IsToggled="True" OnColor="#4ecdc4"/>
+                    <Label SemanticProperties.HeadingLevel="Level1" Text="Motion" TextColor="#4ecdc4" VerticalOptions="Center" FontAttributes="Bold" FontSize="12"/>
+                    <Switch SemanticProperties.Description="Velocity" x:Name="velocitySwitch" IsToggled="True" OnColor="#4ecdc4"/>
                 </HorizontalStackLayout>
-                <Label Text="How fast is learning progressing?" TextColor="#777" FontSize="10"/>
+                <Label Text="How fast is learning progressing?" TextColor="#c4cee5" FontSize="10"/>
             </VerticalStackLayout>
 
             <!-- Direction Changes Toggle -->
             <VerticalStackLayout Spacing="1">
                 <HorizontalStackLayout Spacing="5">
                     <Label Text="Turns" TextColor="#ff9f43" VerticalOptions="Center" FontAttributes="Bold" FontSize="12"/>
-                    <Switch x:Name="curvatureSwitch" IsToggled="True" OnColor="#ff9f43"/>
+                    <Switch SemanticProperties.Description="Curvature" x:Name="curvatureSwitch" IsToggled="True" OnColor="#ff9f43"/>
                 </HorizontalStackLayout>
-                <Label Text="Where does the model change its mind?" TextColor="#777" FontSize="10"/>
+                <Label Text="Where does the model change its mind?" TextColor="#c4cee5" FontSize="10"/>
             </VerticalStackLayout>
 
             <!-- Evaluator Directions Toggle -->
             <VerticalStackLayout Spacing="1">
                 <HorizontalStackLayout Spacing="5">
                     <Label Text="Evaluators" TextColor="#a29bfe" VerticalOptions="Center" FontAttributes="Bold" FontSize="12"/>
-                    <Switch x:Name="professorsSwitch" IsToggled="True" OnColor="#a29bfe"/>
+                    <Switch SemanticProperties.Description="Professors" x:Name="professorsSwitch" IsToggled="True" OnColor="#a29bfe"/>
                 </HorizontalStackLayout>
-                <Label Text="Which directions pull the model?" TextColor="#777" FontSize="10"/>
+                <Label Text="Which directions pull the model?" TextColor="#c4cee5" FontSize="10"/>
             </VerticalStackLayout>
 
             <BoxView WidthRequest="1" Color="#2a2a4e" Margin="3,0"/>
@@ -122,18 +122,18 @@
             <VerticalStackLayout Spacing="1">
                 <HorizontalStackLayout Spacing="5">
                     <Label Text="Labels" TextColor="#ffd93d" VerticalOptions="Center" FontAttributes="Bold" FontSize="12"/>
-                    <Switch x:Name="annotationsSwitch" IsToggled="False" OnColor="#ffd93d"/>
+                    <Switch SemanticProperties.Description="Annotations" x:Name="annotationsSwitch" IsToggled="False" OnColor="#ffd93d"/>
                 </HorizontalStackLayout>
-                <Label Text="Add text explanations on canvas" TextColor="#666" FontSize="10"/>
+                <Label Text="Add text explanations on canvas" TextColor="#c4cee5" FontSize="10"/>
             </VerticalStackLayout>
 
             <!-- Point Inspector Toggle -->
             <VerticalStackLayout Spacing="1">
                 <HorizontalStackLayout Spacing="5">
                     <Label Text="Inspect" TextColor="#c56cf0" VerticalOptions="Center" FontAttributes="Bold" FontSize="12"/>
-                    <Switch x:Name="probingSwitch" IsToggled="False" OnColor="#c56cf0"/>
+                    <Switch SemanticProperties.Description="Probing" x:Name="probingSwitch" IsToggled="False" OnColor="#c56cf0"/>
                 </HorizontalStackLayout>
-                <Label Text="Click any point for details" TextColor="#666" FontSize="10"/>
+                <Label Text="Click any point for details" TextColor="#c4cee5" FontSize="10"/>
             </VerticalStackLayout>
 
             <!-- Probing sub-toggles (visible when probing is on) -->
@@ -141,7 +141,7 @@
                 <HorizontalStackLayout Spacing="8">
                     <HorizontalStackLayout Spacing="2">
                         <Label Text="Gradients" TextColor="#4ecdc4" FontSize="10"/>
-                        <Switch x:Name="gradientSwitch" IsToggled="True" OnColor="#4ecdc4" Scale="0.7"/>
+                        <Switch SemanticProperties.Description="Gradient" x:Name="gradientSwitch" IsToggled="True" OnColor="#4ecdc4" MinimumHeightRequest="28"/>
                     </HorizontalStackLayout>
                 </HorizontalStackLayout>
             </VerticalStackLayout>
@@ -154,9 +154,9 @@
             <VerticalStackLayout Spacing="1">
                 <HorizontalStackLayout Spacing="5">
                     <Label Text="Metrics" TextColor="#00d9ff" VerticalOptions="Center" FontAttributes="Bold" FontSize="12"/>
-                    <Switch x:Name="analysisSwitch" IsToggled="False" OnColor="#00d9ff"/>
+                    <Switch SemanticProperties.Description="Analysis" x:Name="analysisSwitch" IsToggled="False" OnColor="#00d9ff"/>
                 </HorizontalStackLayout>
-                <Label Text="Show quantitative analysis charts" TextColor="#666" FontSize="10"/>
+                <Label Text="Show quantitative analysis charts" TextColor="#c4cee5" FontSize="10"/>
             </VerticalStackLayout>
 
             <!-- Analysis sub-toggles (visible when analysis is on) -->
@@ -165,19 +165,19 @@
                     <VerticalStackLayout Spacing="0">
                         <HorizontalStackLayout Spacing="2">
                             <Label Text="Structure" TextColor="#00d9ff" FontSize="9"/>
-                            <Switch x:Name="eigenvaluesSwitch" IsToggled="True" OnColor="#00d9ff" Scale="0.65"/>
+                            <Switch SemanticProperties.Description="Eigenvalues" x:Name="eigenvaluesSwitch" IsToggled="True" OnColor="#00d9ff" MinimumHeightRequest="28"/>
                         </HorizontalStackLayout>
                     </VerticalStackLayout>
                     <VerticalStackLayout Spacing="0">
                         <HorizontalStackLayout Spacing="2">
                             <Label Text="Stability" TextColor="#ff6b6b" FontSize="9"/>
-                            <Switch x:Name="lyapunovSwitch" IsToggled="True" OnColor="#ff6b6b" Scale="0.65"/>
+                            <Switch SemanticProperties.Description="Lyapunov" x:Name="lyapunovSwitch" IsToggled="True" OnColor="#ff6b6b" MinimumHeightRequest="28"/>
                         </HorizontalStackLayout>
                     </VerticalStackLayout>
                     <VerticalStackLayout Spacing="0">
                         <HorizontalStackLayout Spacing="2">
                             <Label Text="Transitions" TextColor="#ff9500" FontSize="9"/>
-                            <Switch x:Name="bifurcationsSwitch" IsToggled="True" OnColor="#ff9500" Scale="0.65"/>
+                            <Switch SemanticProperties.Description="Bifurcations" x:Name="bifurcationsSwitch" IsToggled="True" OnColor="#ff9500" MinimumHeightRequest="28"/>
                         </HorizontalStackLayout>
                     </VerticalStackLayout>
                 </HorizontalStackLayout>
@@ -198,7 +198,7 @@
                             Padding="8,0"
                             CornerRadius="4"/>
                 </HorizontalStackLayout>
-                <Label Text="Scroll to zoom, drag to pan" TextColor="#555" FontSize="9"/>
+                <Label Text="Scroll to zoom, drag to pan" TextColor="#c4cee5" FontSize="9"/>
             </VerticalStackLayout>
         </HorizontalStackLayout>
 

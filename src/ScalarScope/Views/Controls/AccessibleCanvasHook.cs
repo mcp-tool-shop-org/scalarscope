@@ -49,11 +49,25 @@ public static class AccessibleCanvasHook
         }
         else
         {
-            SemanticProperties.SetDescription(
-                view,
-                service.ScreenReaderMode
-                    ? $"Canvas. Text scale {scale:P0}. Pointer scale {pointer:0.0}. Palette {service.CurrentPalette.Name}."
-                    : null);
+            var description = view.GetType().Name switch
+            {
+                "AnnotationOverlay" => "Training phase and failure markers",
+                "AnalysisOverlayPanel" => "Trajectory analysis and deviation",
+                "ComparisonAnalyticsPanel" => "Statistics for the two selected runs",
+                "ComparisonTrajectoryCanvas" => "Training paths A and B side by side",
+                "EigenSpectrumView" => "Evaluator alignment by eigenvalue",
+                "FailuresTimeline" => "Failures by training step and severity",
+                "LoadingOverlay" => "Loading run data",
+                "OverlayComparisonCanvas" => "Training paths A and B on a shared scale",
+                "ProbingInspectorPanel" => "Values at the selected training step",
+                "ScalarRingStack" => "Performance signals for the current run",
+                "TraceReviewCanvas" => "Latency samples and distribution",
+                "TrajectoryMinimap" => "Current viewport within the full trajectory",
+                "TrajectoryCanvas" => "Training trajectory at the current playback step",
+                _ => "Run visualization"
+            };
+            if (SemanticProperties.GetDescription(view) != description)
+                SemanticProperties.SetDescription(view, description);
         }
         _ = info;
     }

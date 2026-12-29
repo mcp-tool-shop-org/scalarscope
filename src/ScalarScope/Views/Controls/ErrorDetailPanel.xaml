@@ -33,7 +33,7 @@
                                VerticalOptions="Center" />
                     </Frame>
                     
-                    <Label Grid.Column="1" 
+                    <Label SemanticProperties.HeadingLevel="Level2" Grid.Column="1"
                            x:Name="TitleLabel"
                            Text="Error" 
                            FontSize="18"
@@ -42,7 +42,7 @@
                            VerticalOptions="Center"
                            Margin="12,0" />
                     
-                    <Button Grid.Column="2"
+                    <Button SemanticProperties.Description="Close panel" Grid.Column="2"
                             Text="✕"
                             BackgroundColor="Transparent"
                             TextColor="#888888"
@@ -58,7 +58,7 @@
                 <VerticalStackLayout Spacing="4">
                     <Label Text="What happened" 
                            FontSize="12" 
-                           TextColor="#888888"
+                           TextColor="#c4cee5"
                            FontAttributes="Bold" />
                     <Label x:Name="SummaryLabel"
                            Text="" 
@@ -71,7 +71,7 @@
                 <VerticalStackLayout Spacing="4">
                     <Label Text="Why" 
                            FontSize="12" 
-                           TextColor="#888888"
+                           TextColor="#c4cee5"
                            FontAttributes="Bold" />
                     <Label x:Name="RootCauseLabel"
                            Text="" 
@@ -84,7 +84,7 @@
                 <VerticalStackLayout Spacing="4">
                     <Label Text="What you can do" 
                            FontSize="12" 
-                           TextColor="#888888"
+                           TextColor="#c4cee5"
                            FontAttributes="Bold" />
                     <VerticalStackLayout x:Name="StepsContainer" Spacing="8">
                         <!-- Steps added dynamically -->
@@ -97,7 +97,7 @@
                                     IsVisible="False">
                     <Label Text="Technical details" 
                            FontSize="12" 
-                           TextColor="#888888"
+                           TextColor="#c4cee5"
                            FontAttributes="Bold" />
                     <Frame BackgroundColor="#0A0A0A" 
                            BorderColor="#2A2A2A"
@@ -116,12 +116,12 @@
                 <HorizontalStackLayout Spacing="8">
                     <Label Text="Error code:" 
                            FontSize="11" 
-                           TextColor="#666666" />
+                           TextColor="#c4cee5" />
                     <Label x:Name="ErrorCodeLabel"
                            Text="" 
                            FontSize="11"
                            FontFamily="Consolas"
-                           TextColor="#666666" />
+                           TextColor="#c4cee5" />
                 </HorizontalStackLayout>
                 
                 <!-- Actions -->

@@ -168,6 +168,7 @@ impl ScalarScopeApp {
             if ui.button("Open a review bundle").clicked() {
                 self.page = Page::Compare;
                 self.open_bundle();
+                ui.ctx().request_repaint();
             }
         });
         ui.add_space(10.0);

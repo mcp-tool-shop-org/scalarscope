@@ -20,19 +20,19 @@
 
             <Label Text="{Binding StorageNotice}"
                    IsVisible="{Binding HasStorageNotice}"
-                   TextColor="#f0a020"
+                   TextColor="{AppThemeBinding Light=#183953, Dark=#f0a020}"
                    FontSize="14" />
 
             <!-- Appearance Section -->
             <Border BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1a1a2e}"
-                    Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#2a2a4e}"
+                    Stroke="{AppThemeBinding Light=#687281, Dark=#8597b7}"
                     StrokeShape="RoundRectangle 12"
                     Padding="20">
                 <VerticalStackLayout Spacing="16">
                     <Label Text="Appearance"
                            FontSize="18"
                            FontAttributes="Bold"
-                           TextColor="#00d9ff"
+                           TextColor="{AppThemeBinding Light=#183953, Dark=#00d9ff}"
                            SemanticProperties.HeadingLevel="Level2" />
 
                     <!-- Theme -->
@@ -44,7 +44,7 @@
                                    SemanticProperties.Description="Select application color theme" />
                             <Label Text="Choose light, dark, or match system settings"
                                    FontSize="12"
-                                   TextColor="{AppThemeBinding Light=#666666, Dark=#888888}" />
+                                   TextColor="{AppThemeBinding Light=#666666, Dark=#c4cee5}" />
                         </VerticalStackLayout>
                         <Picker Grid.Column="1"
                                 ItemsSource="{Binding ThemeOptions}"
@@ -63,7 +63,7 @@
                                    TextColor="{AppThemeBinding Light=#333333, Dark=#FFFFFF}" />
                             <Label Text="Increase color contrast for better visibility"
                                    FontSize="12"
-                                   TextColor="{AppThemeBinding Light=#666666, Dark=#888888}" />
+                                   TextColor="{AppThemeBinding Light=#666666, Dark=#c4cee5}" />
                         </VerticalStackLayout>
                         <Switch Grid.Column="1"
                                 IsToggled="{Binding HighContrastMode}"
@@ -73,6 +73,12 @@
 
                     <BoxView HeightRequest="1" Color="{AppThemeBinding Light=#EEEEEE, Dark=#2a2a4e}" />
 
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Keyboard shortcuts" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" IsToggled="{Binding PlaybackShortcuts}"
+                                SemanticProperties.Description="Keyboard shortcuts" />
+                    </Grid>
+
                     <!-- Reduce Animations -->
                     <Grid ColumnDefinitions="*,Auto">
                         <VerticalStackLayout>
@@ -81,7 +87,7 @@
                                    TextColor="{AppThemeBinding Light=#333333, Dark=#FFFFFF}" />
                             <Label Text="Minimize motion for accessibility"
                                    FontSize="12"
-                                   TextColor="{AppThemeBinding Light=#666666, Dark=#888888}" />
+                                   TextColor="{AppThemeBinding Light=#666666, Dark=#c4cee5}" />
                         </VerticalStackLayout>
                         <Switch Grid.Column="1"
                                 IsToggled="{Binding ReduceAnimations}"
@@ -99,7 +105,7 @@
                                    TextColor="{AppThemeBinding Light=#333333, Dark=#FFFFFF}" />
                             <Label Text="Control amount of on-screen annotations"
                                    FontSize="12"
-                                   TextColor="{AppThemeBinding Light=#666666, Dark=#888888}" />
+                                   TextColor="{AppThemeBinding Light=#666666, Dark=#c4cee5}" />
                         </VerticalStackLayout>
                         <Picker Grid.Column="1"
                                 ItemsSource="{Binding AnnotationOptions}"
@@ -112,14 +118,14 @@
 
             <!-- Accessibility Section (Phase 4.3) -->
             <Border BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1a1a2e}"
-                    Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#2a2a4e}"
+                    Stroke="{AppThemeBinding Light=#687281, Dark=#8597b7}"
                     StrokeShape="RoundRectangle 12"
                     Padding="20">
                 <VerticalStackLayout Spacing="16">
                     <Label Text="Accessibility"
                            FontSize="18"
                            FontAttributes="Bold"
-                           TextColor="#c56cf0"
+                           TextColor="{AppThemeBinding Light=#183953, Dark=#c56cf0}"
                            SemanticProperties.HeadingLevel="Level2" />
 
                     <!-- Color Vision Mode -->
@@ -131,7 +137,7 @@
                                    SemanticProperties.Description="Select color palette for colorblind users" />
                             <Label Text="Optimized palettes for different types of color vision"
                                    FontSize="12"
-                                   TextColor="{AppThemeBinding Light=#666666, Dark=#888888}" />
+                                   TextColor="{AppThemeBinding Light=#666666, Dark=#c4cee5}" />
                         </VerticalStackLayout>
                         <Picker Grid.Column="1"
                                 ItemsSource="{Binding ColorVisionOptions}"
@@ -150,7 +156,7 @@
                                    TextColor="{AppThemeBinding Light=#333333, Dark=#FFFFFF}" />
                             <Label Text="Generate detailed audio descriptions of visualizations"
                                    FontSize="12"
-                                   TextColor="{AppThemeBinding Light=#666666, Dark=#888888}" />
+                                   TextColor="{AppThemeBinding Light=#666666, Dark=#c4cee5}" />
                         </VerticalStackLayout>
                         <Switch Grid.Column="1"
                                 IsToggled="{Binding ScreenReaderMode}"
@@ -168,7 +174,7 @@
                                    TextColor="{AppThemeBinding Light=#333333, Dark=#FFFFFF}" />
                             <Label Text="Increase size of selection indicators and cursors"
                                    FontSize="12"
-                                   TextColor="{AppThemeBinding Light=#666666, Dark=#888888}" />
+                                   TextColor="{AppThemeBinding Light=#666666, Dark=#c4cee5}" />
                         </VerticalStackLayout>
                         <Switch Grid.Column="1"
                                 IsToggled="{Binding LargePointer}"
@@ -186,7 +192,7 @@
                                    TextColor="{AppThemeBinding Light=#333333, Dark=#FFFFFF}" />
                             <Label Grid.Column="1"
                                    Text="{Binding TextScaleDisplay}"
-                                   TextColor="{AppThemeBinding Light=#666666, Dark=#888888}"
+                                   TextColor="{AppThemeBinding Light=#666666, Dark=#c4cee5}"
                                    WidthRequest="50"
                                    HorizontalTextAlignment="End" />
                         </Grid>
@@ -195,7 +201,7 @@
                                 Value="{Binding TextScale}"
                                 ThumbColor="#c56cf0"
                                 MinimumTrackColor="#c56cf0"
-                                MaximumTrackColor="{AppThemeBinding Light=#DDDDDD, Dark=#2a2a4e}"
+                                MaximumTrackColor="{AppThemeBinding Light=#687281, Dark=#8597b7}"
                                 SemanticProperties.Description="Text scale slider" />
                     </VerticalStackLayout>
                 </VerticalStackLayout>
@@ -203,14 +209,14 @@
 
             <!-- Playback Section -->
             <Border BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1a1a2e}"
-                    Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#2a2a4e}"
+                    Stroke="{AppThemeBinding Light=#687281, Dark=#8597b7}"
                     StrokeShape="RoundRectangle 12"
                     Padding="20">
                 <VerticalStackLayout Spacing="16">
                     <Label Text="Playback"
                            FontSize="18"
                            FontAttributes="Bold"
-                           TextColor="#4ecdc4"
+                           TextColor="{AppThemeBinding Light=#183953, Dark=#4ecdc4}"
                            SemanticProperties.HeadingLevel="Level2" />
 
                     <!-- Default Speed -->
@@ -221,7 +227,7 @@
                                    TextColor="{AppThemeBinding Light=#333333, Dark=#FFFFFF}" />
                             <Label Text="Speed when a new run is loaded"
                                    FontSize="12"
-                                   TextColor="{AppThemeBinding Light=#666666, Dark=#888888}" />
+                                   TextColor="{AppThemeBinding Light=#666666, Dark=#c4cee5}" />
                         </VerticalStackLayout>
                         <Picker Grid.Column="1"
                                 ItemsSource="{Binding SpeedOptions}"
@@ -240,7 +246,7 @@
                                    TextColor="{AppThemeBinding Light=#333333, Dark=#FFFFFF}" />
                             <Label Text="Start playback automatically when loading a run"
                                    FontSize="12"
-                                   TextColor="{AppThemeBinding Light=#666666, Dark=#888888}" />
+                                   TextColor="{AppThemeBinding Light=#666666, Dark=#c4cee5}" />
                         </VerticalStackLayout>
                         <Switch Grid.Column="1"
                                 IsToggled="{Binding AutoPlayOnLoad}"
@@ -252,14 +258,14 @@
 
             <!-- Session Section -->
             <Border BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1a1a2e}"
-                    Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#2a2a4e}"
+                    Stroke="{AppThemeBinding Light=#687281, Dark=#8597b7}"
                     StrokeShape="RoundRectangle 12"
                     Padding="20">
                 <VerticalStackLayout Spacing="16">
                     <Label Text="Session"
                            FontSize="18"
                            FontAttributes="Bold"
-                           TextColor="#a29bfe"
+                           TextColor="{AppThemeBinding Light=#183953, Dark=#a29bfe}"
                            SemanticProperties.HeadingLevel="Level2" />
 
                     <!-- Auto-load Last Session -->
@@ -270,7 +276,7 @@
                                    TextColor="{AppThemeBinding Light=#333333, Dark=#FFFFFF}" />
                             <Label Text="Restore previous run on startup"
                                    FontSize="12"
-                                   TextColor="{AppThemeBinding Light=#666666, Dark=#888888}" />
+                                   TextColor="{AppThemeBinding Light=#666666, Dark=#c4cee5}" />
                         </VerticalStackLayout>
                         <Switch Grid.Column="1"
                                 IsToggled="{Binding AutoLoadLastSession}"
@@ -288,7 +294,7 @@
                                    TextColor="{AppThemeBinding Light=#333333, Dark=#FFFFFF}" />
                             <Label Text="How many stored paths to keep. Home, Compare, Guide, and Settings do not show that list."
                                    FontSize="12"
-                                   TextColor="{AppThemeBinding Light=#666666, Dark=#888888}" />
+                                   TextColor="{AppThemeBinding Light=#666666, Dark=#c4cee5}" />
                         </VerticalStackLayout>
                         <Picker Grid.Column="1"
                                 ItemsSource="{Binding RecentFilesOptions}"
@@ -307,12 +313,12 @@
                                    TextColor="{AppThemeBinding Light=#333333, Dark=#FFFFFF}" />
                             <Label Text="Clears the stored list. It does not clear the comparison log on Home."
                                    FontSize="12"
-                                   TextColor="{AppThemeBinding Light=#666666, Dark=#888888}" />
+                                   TextColor="{AppThemeBinding Light=#666666, Dark=#c4cee5}" />
                         </VerticalStackLayout>
                         <Button Grid.Column="1"
                                 Text="Clear"
                                 Command="{Binding ClearRecentFilesCommand}"
-                                BackgroundColor="{AppThemeBinding Light=#DDDDDD, Dark=#2a2a4e}"
+                                BackgroundColor="{AppThemeBinding Light=#687281, Dark=#8597b7}"
                                 TextColor="{AppThemeBinding Light=#333333, Dark=#FFFFFF}"
                                 Padding="16,8"
                                 CornerRadius="6"
@@ -323,14 +329,14 @@
 
             <!-- Export Section -->
             <Border BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1a1a2e}"
-                    Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#2a2a4e}"
+                    Stroke="{AppThemeBinding Light=#687281, Dark=#8597b7}"
                     StrokeShape="RoundRectangle 12"
                     Padding="20">
                 <VerticalStackLayout Spacing="16">
                     <Label Text="Export"
                            FontSize="18"
                            FontAttributes="Bold"
-                           TextColor="#ff9f43"
+                           TextColor="{AppThemeBinding Light=#183953, Dark=#ff9f43}"
                            SemanticProperties.HeadingLevel="Level2" />
 
                     <!-- Default Export Path -->
@@ -349,7 +355,7 @@
                                     Text="Browse..."
                                     Command="{Binding BrowseExportPathCommand}"
                                     BackgroundColor="#ff9f43"
-                                    TextColor="White"
+                                    TextColor="#090d18"
                                     Padding="16,8"
                                     CornerRadius="6"
                                     SemanticProperties.Description="Browse for export folder" />
@@ -372,7 +378,7 @@
                                    SemanticProperties.Description="Export width in pixels" />
                             <Label Text="×"
                                    VerticalOptions="Center"
-                                   TextColor="{AppThemeBinding Light=#666666, Dark=#888888}" />
+                                   TextColor="{AppThemeBinding Light=#666666, Dark=#c4cee5}" />
                             <Entry Text="{Binding DefaultExportHeight}"
                                    Keyboard="Numeric"
                                    WidthRequest="80"
@@ -381,7 +387,7 @@
                                    SemanticProperties.Description="Export height in pixels" />
                             <Label Text="pixels"
                                    VerticalOptions="Center"
-                                   TextColor="{AppThemeBinding Light=#666666, Dark=#888888}" />
+                                   TextColor="{AppThemeBinding Light=#666666, Dark=#c4cee5}" />
                         </HorizontalStackLayout>
                     </VerticalStackLayout>
                 </VerticalStackLayout>
@@ -389,14 +395,14 @@
 
             <!-- Advanced Section -->
             <Border BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1a1a2e}"
-                    Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#2a2a4e}"
+                    Stroke="{AppThemeBinding Light=#687281, Dark=#8597b7}"
                     StrokeShape="RoundRectangle 12"
                     Padding="20">
                 <VerticalStackLayout Spacing="16">
                     <Label Text="Advanced"
                            FontSize="18"
                            FontAttributes="Bold"
-                           TextColor="#ff6b6b"
+                           TextColor="{AppThemeBinding Light=#183953, Dark=#ff6b6b}"
                            SemanticProperties.HeadingLevel="Level2" />
 
                     <!-- Reset Demo -->
@@ -407,12 +413,12 @@
                                    TextColor="{AppThemeBinding Light=#333333, Dark=#FFFFFF}" />
                             <Label Text="Clears the first-run flag. The demo does not start."
                                    FontSize="12"
-                                   TextColor="{AppThemeBinding Light=#666666, Dark=#888888}" />
+                                   TextColor="{AppThemeBinding Light=#666666, Dark=#c4cee5}" />
                         </VerticalStackLayout>
                         <Button Grid.Column="1"
                                 Text="Reset"
                                 Command="{Binding ResetDemoStateCommand}"
-                                BackgroundColor="{AppThemeBinding Light=#DDDDDD, Dark=#2a2a4e}"
+                                BackgroundColor="{AppThemeBinding Light=#687281, Dark=#8597b7}"
                                 TextColor="{AppThemeBinding Light=#333333, Dark=#FFFFFF}"
                                 Padding="16,8"
                                 CornerRadius="6"
@@ -426,16 +432,16 @@
                         <VerticalStackLayout>
                             <Label Text="Reset All Settings"
                                    FontAttributes="Bold"
-                                   TextColor="#ff6b6b" />
+                                   TextColor="{AppThemeBinding Light=#183953, Dark=#ff6b6b}" />
                             <Label Text="Restore all settings to defaults"
                                    FontSize="12"
-                                   TextColor="{AppThemeBinding Light=#666666, Dark=#888888}" />
+                                   TextColor="{AppThemeBinding Light=#666666, Dark=#c4cee5}" />
                         </VerticalStackLayout>
                         <Button Grid.Column="1"
                                 Text="Reset All"
                                 Command="{Binding ResetAllSettingsCommand}"
                                 BackgroundColor="#ff6b6b"
-                                TextColor="White"
+                                TextColor="#090d18"
                                 Padding="16,8"
                                 CornerRadius="6"
                                 SemanticProperties.Description="Reset all settings to defaults" />
@@ -445,14 +451,14 @@
 
             <!-- About Section -->
             <Border BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1a1a2e}"
-                    Stroke="{AppThemeBinding Light=#DDDDDD, Dark=#2a2a4e}"
+                    Stroke="{AppThemeBinding Light=#687281, Dark=#8597b7}"
                     StrokeShape="RoundRectangle 12"
                     Padding="20">
                 <VerticalStackLayout Spacing="16">
                     <Label Text="About ScalarScope"
                            FontSize="18"
                            FontAttributes="Bold"
-                           TextColor="#00d9ff"
+                           TextColor="{AppThemeBinding Light=#183953, Dark=#00d9ff}"
                            SemanticProperties.HeadingLevel="Level2" />
 
                     <!-- Version Info -->
@@ -460,7 +466,7 @@
                         <Label Grid.Row="0" Grid.Column="0" 
                                Text="Version" 
                                FontSize="13"
-                               TextColor="{AppThemeBinding Light=#666666, Dark=#888888}"/>
+                               TextColor="{AppThemeBinding Light=#666666, Dark=#c4cee5}"/>
                         <Label Grid.Row="0" Grid.Column="1" 
                                Text="{x:Static svc:VersionInfo.Version}" 
                                FontSize="13"
@@ -470,7 +476,7 @@
                         <Label Grid.Row="1" Grid.Column="0" 
                                Text="DeltaSpec" 
                                FontSize="13"
-                               TextColor="{AppThemeBinding Light=#666666, Dark=#888888}"/>
+                               TextColor="{AppThemeBinding Light=#666666, Dark=#c4cee5}"/>
                         <Label Grid.Row="1" Grid.Column="1" 
                                Text="1.0.0" 
                                FontSize="13"
@@ -480,7 +486,7 @@
                         <Label Grid.Row="2" Grid.Column="0" 
                                Text="Platform" 
                                FontSize="13"
-                               TextColor="{AppThemeBinding Light=#666666, Dark=#888888}"/>
+                               TextColor="{AppThemeBinding Light=#666666, Dark=#c4cee5}"/>
                         <Label Grid.Row="2" Grid.Column="1" 
                                Text="Windows 10+" 
                                FontSize="13"
@@ -489,12 +495,12 @@
                         <Label Grid.Row="3" Grid.Column="0" 
                                Text="Store ID" 
                                FontSize="13"
-                               TextColor="{AppThemeBinding Light=#666666, Dark=#888888}"/>
+                               TextColor="{AppThemeBinding Light=#666666, Dark=#c4cee5}"/>
                         <Label Grid.Row="3" Grid.Column="1" 
                                Text="9P3HT1PHBKQK" 
                                FontSize="13"
                                FontFamily="Consolas"
-                               TextColor="{AppThemeBinding Light=#666666, Dark=#888888}"/>
+                               TextColor="{AppThemeBinding Light=#666666, Dark=#c4cee5}"/>
                     </Grid>
 
                     <BoxView HeightRequest="1" Color="{AppThemeBinding Light=#EEEEEE, Dark=#2a2a4e}" />
@@ -507,7 +513,7 @@
                                TextColor="{AppThemeBinding Light=#333333, Dark=#FFFFFF}"/>
                         <Label Text="A bundle export writes a SHA-256 of the archived bytes. A matching hash is a content check, not a signature. Rewriting the bytes and the hash together still matches."
                                FontSize="12"
-                               TextColor="{AppThemeBinding Light=#666666, Dark=#888888}"
+                               TextColor="{AppThemeBinding Light=#666666, Dark=#c4cee5}"
                                LineBreakMode="WordWrap"/>
                     </VerticalStackLayout>
 
@@ -516,15 +522,15 @@
                     <!-- Privacy/Telemetry Statement -->
                     <VerticalStackLayout Spacing="8">
                         <HorizontalStackLayout Spacing="8">
-                            <Label Text="●" FontSize="8" TextColor="#00ff88" VerticalOptions="Center"/>
+                            <Label Text="●" FontSize="8" TextColor="{AppThemeBinding Light=#183953, Dark=#00ff88}" VerticalOptions="Center"/>
                             <Label Text="Privacy"
                                    FontAttributes="Bold"
                                    FontSize="13"
-                                   TextColor="#00ff88"/>
+                                   TextColor="{AppThemeBinding Light=#183953, Dark=#00ff88}"/>
                         </HorizontalStackLayout>
                         <Label Text="ScalarScope collects no telemetry, sends no analytics, and stores all your data locally. Your inference runs and comparisons never leave your machine unless you explicitly export them."
                                FontSize="12"
-                               TextColor="{AppThemeBinding Light=#666666, Dark=#888888}"
+                               TextColor="{AppThemeBinding Light=#666666, Dark=#c4cee5}"
                                LineBreakMode="WordWrap"/>
                     </VerticalStackLayout>
 
@@ -532,30 +538,9 @@
 
                     <!-- Links -->
                     <HorizontalStackLayout Spacing="20">
-                        <Label Text="Documentation"
-                               FontSize="12"
-                               TextColor="#00d9ff"
-                               TextDecorations="Underline">
-                            <Label.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding OpenDocumentationCommand}"/>
-                            </Label.GestureRecognizers>
-                        </Label>
-                        <Label Text="GitHub"
-                               FontSize="12"
-                               TextColor="#00d9ff"
-                               TextDecorations="Underline">
-                            <Label.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding OpenGitHubCommand}"/>
-                            </Label.GestureRecognizers>
-                        </Label>
-                        <Label Text="Report Issue"
-                               FontSize="12"
-                               TextColor="#00d9ff"
-                               TextDecorations="Underline">
-                            <Label.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding OpenIssueCommand}"/>
-                            </Label.GestureRecognizers>
-                        </Label>
+                        <Button Text="Documentation" Command="{Binding OpenDocumentationCommand}" TextColor="#00d9ff" BackgroundColor="#1a1a2e" Padding="8,4" MinimumHeightRequest="32" />
+                        <Button Text="GitHub" Command="{Binding OpenGitHubCommand}" TextColor="#00d9ff" BackgroundColor="#1a1a2e" Padding="8,4" MinimumHeightRequest="32" />
+                        <Button Text="Report Issue" Command="{Binding OpenIssueCommand}" TextColor="#00d9ff" BackgroundColor="#1a1a2e" Padding="8,4" MinimumHeightRequest="32" />
                     </HorizontalStackLayout>
                 </VerticalStackLayout>
             </Border>

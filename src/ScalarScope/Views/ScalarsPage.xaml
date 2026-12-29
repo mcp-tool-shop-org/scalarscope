@@ -8,13 +8,14 @@
              Title="Performance Signals"
              BackgroundColor="#0f0f1a">
 
-    <Grid RowDefinitions="*,Auto">
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Label Text="{Binding Title, Source={RelativeSource AncestorType={x:Type ContentPage}}}" SemanticProperties.HeadingLevel="Level1" TextColor="White" Margin="12,6" FontSize="18"/>
         <!-- Scalar Ring Stack -->
-        <controls:ScalarRingStack Grid.Row="0"
+        <controls:ScalarRingStack Grid.Row="1"
                                   Session="{Binding .}"/>
 
         <!-- Playback Control -->
-        <controls:PlaybackControl Grid.Row="1"
+        <controls:PlaybackControl Grid.Row="2"
                                   BindingContext="{Binding Player}"/>
     </Grid>
 </ContentPage>

@@ -378,7 +378,7 @@ public class ExportService
         // Check if FFmpeg is available
         var ffmpegPath = FindFFmpeg();
         if (ffmpegPath == null)
-            return ExportResult.Failure("FFmpeg not found. Install FFmpeg and ensure it's in your PATH to export video.");
+            return ExportResult.Failure("FFmpeg not found. Install ffmpeg.exe under Program Files/ffmpeg/bin to export video.");
 
         var (validOptions, warning) = ValidateExportOptions(options);
 
@@ -437,7 +437,6 @@ public class ExportService
 
             // Build FFmpeg command
             var inputPattern = Path.Combine(tempDir, "frame_%05d.png");
-            var ffmpegArgs = $"-y -framerate {fps} -i \"{inputPattern}\" -c:v {codec} -pix_fmt yuv420p -crf 23 -preset medium \"{outputPath}\"";
 
             progress?.Report(new ExportProgress
             {
@@ -448,25 +447,17 @@ public class ExportService
             });
 
             // Run FFmpeg
-            var startInfo = new System.Diagnostics.ProcessStartInfo
-            {
-                FileName = ffmpegPath,
-                Arguments = ffmpegArgs,
-                UseShellExecute = false,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                CreateNoWindow = true
-            };
-
+            var startInfo = VideoCommand(ffmpegPath, inputPattern, outputPath, fps, codec);
             using var process = System.Diagnostics.Process.Start(startInfo);
             if (process == null)
                 return ExportResult.Failure("Failed to start FFmpeg process");
 
+            var errors = process.StandardError.ReadToEndAsync(cancellationToken);
             await process.WaitForExitAsync(cancellationToken);
+            var error = await errors;
 
             if (process.ExitCode != 0)
             {
-                var error = await process.StandardError.ReadToEndAsync(cancellationToken);
                 return ExportResult.Failure($"FFmpeg encoding failed: {error}");
             }
 
@@ -648,44 +639,29 @@ public class ExportService
     /// </summary>
     private static string? FindFFmpeg()
     {
-        // Check common locations
-        var candidates = new[]
+        foreach (var folder in new[] { Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86 })
         {
-            "ffmpeg",
-            "ffmpeg.exe",
-            @"C:\ffmpeg\bin\ffmpeg.exe",
-            @"C:\Program Files\ffmpeg\bin\ffmpeg.exe",
-            @"C:\Program Files (x86)\ffmpeg\bin\ffmpeg.exe"
-        };
-
-        foreach (var candidate in candidates)
-        {
-            try
-            {
-                var startInfo = new System.Diagnostics.ProcessStartInfo
-                {
-                    FileName = candidate,
-                    Arguments = "-version",
-                    UseShellExecute = false,
-                    RedirectStandardOutput = true,
-                    CreateNoWindow = true
-                };
-
-                using var process = System.Diagnostics.Process.Start(startInfo);
-                if (process != null)
-                {
-                    process.WaitForExit(1000);
-                    if (process.ExitCode == 0)
-                        return candidate;
-                }
-            }
-            catch
-            {
-                // Not found, try next
-            }
+            var root = Environment.GetFolderPath(folder);
+            if (!Path.IsPathFullyQualified(root)) continue;
+            var candidate = Path.Combine(root, "ffmpeg", "bin", "ffmpeg.exe");
+            if (File.Exists(candidate)) return candidate;
         }
-
         return null;
+    }
+
+    internal static System.Diagnostics.ProcessStartInfo VideoCommand(string executable, string input, string output, int fps, string codec)
+    {
+        var start = new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = executable,
+            UseShellExecute = false,
+            RedirectStandardError = true,
+            CreateNoWindow = true
+        };
+        foreach (var arg in new[] { "-nostdin", "-y", "-framerate", fps.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            "-i", Path.GetFullPath(input), "-c:v", codec, "-pix_fmt", "yuv420p", "-crf", "23", "-preset", "medium", Path.GetFullPath(output) })
+            start.ArgumentList.Add(arg);
+        return start;
     }
 
     #endregion

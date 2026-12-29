@@ -21,7 +21,7 @@
             <VerticalStackLayout Spacing="20" Padding="20">
 
                 <!-- Header -->
-                <Label Text="ScalarScope"
+                <Label SemanticProperties.HeadingLevel="Level1" Text="ScalarScope"
                        FontSize="24"
                        FontAttributes="Bold"
                        TextColor="White"
@@ -31,7 +31,7 @@
             <Button Text="Load Training Dynamics (.json)"
                     Command="{Binding LoadRunCommand}"
                     BackgroundColor="#00d9ff"
-                    TextColor="White"
+                    TextColor="#090d18"
                     FontAttributes="Bold"
                     WidthRequest="240"
                     HeightRequest="50"
@@ -41,7 +41,7 @@
             <!-- Recent Files Panel (hidden during first-run) -->
             <Border x:Name="recentFilesFrame"
                    BackgroundColor="#16213e"
-                   Stroke="#2a2a4e"
+                   Stroke="#8597b7"
                    StrokeShape="RoundRectangle 10"
                    Padding="15"
                    MaximumWidthRequest="500"
@@ -52,7 +52,7 @@
                         <Label Text="Recent Files"
                                FontSize="14"
                                FontAttributes="Bold"
-                               TextColor="#888"
+                               TextColor="#c4cee5"
                                VerticalOptions="Center"/>
                         <Button Grid.Column="1"
                                 Text="Clear"
@@ -102,7 +102,7 @@
                     <!-- Demo CTA -->
                     <Label Text="Start with a 2-minute guided tour"
                            FontSize="12"
-                           TextColor="#888"
+                           TextColor="#c4cee5"
                            HorizontalOptions="Center"/>
 
                     <!-- Primary Button: Start Demo -->
@@ -120,7 +120,7 @@
 
                     <Label Text="(Recommended for first-time users)"
                            FontSize="11"
-                           TextColor="#666"
+                           TextColor="#c4cee5"
                            HorizontalOptions="Center"/>
 
                     <!-- Divider -->
@@ -142,7 +142,7 @@
                                 x:Name="skipDemoButton"
                                 Clicked="OnSkipDemoClicked"
                                 BackgroundColor="Transparent"
-                                BorderColor="#444"
+                                BorderColor="#8597b7"
                                 BorderWidth="1"
                                 TextColor="#888"
                                 FontSize="13"
@@ -181,7 +181,7 @@
                     <Button Text="Try Again"
                             Command="{Binding LoadRunCommand}"
                             BackgroundColor="#ff6b6b"
-                            TextColor="White"
+                            TextColor="#090d18"
                             WidthRequest="120"
                             HeightRequest="36"
                             HorizontalOptions="Start"
@@ -191,7 +191,7 @@
 
             <!-- Run Summary Card -->
             <Border BackgroundColor="#1a1a2e"
-                   Stroke="#2a2a4e"
+                   Stroke="#8597b7"
                    StrokeShape="RoundRectangle 10"
                    Padding="20"
                    IsVisible="{Binding HasRun}">
@@ -202,16 +202,16 @@
                            TextColor="#00d9ff"/>
 
                     <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="15" RowSpacing="8">
-                        <Label Grid.Row="0" Grid.Column="0" Text="Run:" TextColor="#888"/>
+                        <Label Grid.Row="0" Grid.Column="0" Text="Run:" TextColor="#c4cee5"/>
                         <Label Grid.Row="0" Grid.Column="1" Text="{Binding RunName}" TextColor="White"/>
 
-                        <Label Grid.Row="1" Grid.Column="0" Text="Condition:" TextColor="#888"/>
+                        <Label Grid.Row="1" Grid.Column="0" Text="Condition:" TextColor="#c4cee5"/>
                         <Label Grid.Row="1" Grid.Column="1" Text="{Binding Condition}" TextColor="White"/>
 
-                        <Label Grid.Row="2" Grid.Column="0" Text="Conscience Tier:" TextColor="#888"/>
+                        <Label Grid.Row="2" Grid.Column="0" Text="Conscience Tier:" TextColor="#c4cee5"/>
                         <Label Grid.Row="2" Grid.Column="1" Text="{Binding ConscienceTier}" TextColor="#00ff88"/>
 
-                        <Label Grid.Row="3" Grid.Column="0" Text="Failures:" TextColor="#888"/>
+                        <Label Grid.Row="3" Grid.Column="0" Text="Failures:" TextColor="#c4cee5"/>
                         <Label Grid.Row="3" Grid.Column="1" Text="{Binding FailureCount}" TextColor="#ff6b6b"/>
                     </Grid>
                 </VerticalStackLayout>
@@ -253,7 +253,7 @@
 
             <!-- Interpretation Card -->
             <Border BackgroundColor="#1a1a2e"
-                   Stroke="#2a2a4e"
+                   Stroke="#8597b7"
                    StrokeShape="RoundRectangle 10"
                    Padding="20"
                    IsVisible="{Binding HasRun}">
@@ -264,7 +264,7 @@
                            TextColor="#ffd93d"/>
 
                     <Label Text="Explore the tabs:"
-                           TextColor="#888"/>
+                           TextColor="#c4cee5"/>
 
                     <VerticalStackLayout Spacing="5" Padding="10,0">
                         <Label Text="• Trajectory — State evolution through training" TextColor="White"/>
@@ -278,14 +278,14 @@
                            FontAttributes="Bold"
                            Margin="0,10,0,0"/>
 
-                    <Label TextColor="#888"
+                    <Label TextColor="#c4cee5"
                            Text="One dominant eigenvalue = shared structure. Multiple stable eigenvalues = orthogonal evaluators."/>
                 </VerticalStackLayout>
             </Border>
 
             <!-- Export Card -->
             <Border BackgroundColor="#1a1a2e"
-                   Stroke="#2a2a4e"
+                   Stroke="#8597b7"
                    StrokeShape="RoundRectangle 10"
                    Padding="20"
                    IsVisible="{Binding HasRun}">
@@ -296,7 +296,7 @@
                            TextColor="#4ecdc4"/>
 
                     <Label Text="Save frames as images or sequences."
-                           TextColor="#888"/>
+                           TextColor="#c4cee5"/>
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                         <Button Grid.Column="0"
@@ -304,7 +304,7 @@
                                 x:Name="quickExportButton"
                                 Clicked="OnQuickExportClicked"
                                 BackgroundColor="#4ecdc4"
-                                TextColor="White"/>
+                                TextColor="#090d18"/>
                         <Button Grid.Column="1"
                                 Text="Export Settings..."
                                 x:Name="exportSettingsButton"
@@ -315,14 +315,14 @@
 
                     <Label x:Name="exportStatusLabel"
                            Text=""
-                           TextColor="#888"
+                           TextColor="#c4cee5"
                            FontSize="11"/>
                 </VerticalStackLayout>
             </Border>
 
             <!-- Keyboard Shortcuts Card -->
             <Border BackgroundColor="#1a1a2e"
-                   Stroke="#2a2a4e"
+                   Stroke="#8597b7"
                    StrokeShape="RoundRectangle 10"
                    Padding="20"
                    IsVisible="{Binding HasRun}">
@@ -396,14 +396,14 @@
                                        FontAttributes="Bold"
                                        TextColor="#ff6b6b"/>
                                 <Label Text="Orthogonal professors with incompatible criteria. Observe sustained multi-dimensional variance."
-                                       TextColor="#888"
+                                       TextColor="#c4cee5"
                                        FontSize="11"
                                        LineBreakMode="WordWrap"/>
                                 <Button Text="Load Example"
                                         x:Name="loadOrthogonalButton"
                                         Clicked="OnLoadOrthogonalClicked"
                                         BackgroundColor="#ff6b6b"
-                                        TextColor="White"
+                                        TextColor="#090d18"
                                         HeightRequest="35"
                                         FontSize="12"/>
                             </VerticalStackLayout>
@@ -420,14 +420,14 @@
                                        FontAttributes="Bold"
                                        TextColor="#4ecdc4"/>
                                 <Label Text="Correlated professors with shared evaluative structure. Watch eigenvalues collapse to dominance."
-                                       TextColor="#888"
+                                       TextColor="#c4cee5"
                                        FontSize="11"
                                        LineBreakMode="WordWrap"/>
                                 <Button Text="Load Example"
                                         x:Name="loadCorrelatedButton"
                                         Clicked="OnLoadCorrelatedClicked"
                                         BackgroundColor="#4ecdc4"
-                                        TextColor="White"
+                                        TextColor="#090d18"
                                         HeightRequest="35"
                                         FontSize="12"/>
                             </VerticalStackLayout>
@@ -440,7 +440,7 @@
                     <!-- Or Load Your Own -->
                     <Label Text="Or load your own geometry export"
                            FontSize="12"
-                           TextColor="#666"
+                           TextColor="#c4cee5"
                            HorizontalOptions="Center"/>
 
                 </VerticalStackLayout>

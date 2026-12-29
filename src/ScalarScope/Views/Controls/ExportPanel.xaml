@@ -6,11 +6,11 @@
              x:DataType="vm:ExportViewModel">
 
     <Border BackgroundColor="#1a1a2e"
-            Stroke="#2a2a4e"
+            Stroke="#8597b7"
             StrokeShape="RoundRectangle 10"
             Padding="20">
         <VerticalStackLayout Spacing="15">
-            <Label Text="EXPORT"
+            <Label SemanticProperties.HeadingLevel="Level2" Text="EXPORT"
                    FontSize="16"
                    FontAttributes="Bold"
                    TextColor="#00d9ff"/>
@@ -21,13 +21,13 @@
                         Text="Screenshot"
                         Command="{Binding ExportCurrentFrameCommand}"
                         BackgroundColor="#4ecdc4"
-                        TextColor="White"
+                        TextColor="#090d18"
                         FontSize="12"/>
                 <Button Grid.Column="1"
                         Text="Frame Sequence"
                         Command="{Binding ExportFrameSequenceCommand}"
                         BackgroundColor="#a29bfe"
-                        TextColor="White"
+                        TextColor="#090d18"
                         FontSize="12"/>
             </Grid>
 
@@ -35,18 +35,18 @@
             <BoxView HeightRequest="1" Color="#2a2a4e" Margin="0,5"/>
 
             <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
-                <Label Grid.Row="0" Grid.Column="0" Text="Resolution:" TextColor="#888" VerticalOptions="Center"/>
+                <Label Grid.Row="0" Grid.Column="0" Text="Resolution:" TextColor="#c4cee5" VerticalOptions="Center"/>
                 <HorizontalStackLayout Grid.Row="0" Grid.Column="1" Spacing="5">
-                    <Entry Text="{Binding Width}" Keyboard="Numeric" WidthRequest="60" TextColor="White" BackgroundColor="#16213e"/>
-                    <Label Text="x" TextColor="#888" VerticalOptions="Center"/>
-                    <Entry Text="{Binding Height}" Keyboard="Numeric" WidthRequest="60" TextColor="White" BackgroundColor="#16213e"/>
+                    <Entry SemanticProperties.Description="Export width" Text="{Binding Width}" Keyboard="Numeric" WidthRequest="60" TextColor="White" BackgroundColor="#16213e"/>
+                    <Label Text="x" TextColor="#c4cee5" VerticalOptions="Center"/>
+                    <Entry SemanticProperties.Description="Export height" Text="{Binding Height}" Keyboard="Numeric" WidthRequest="60" TextColor="White" BackgroundColor="#16213e"/>
                 </HorizontalStackLayout>
 
-                <Label Grid.Row="1" Grid.Column="0" Text="FPS:" TextColor="#888" VerticalOptions="Center"/>
-                <Entry Grid.Row="1" Grid.Column="1" Text="{Binding Fps}" Keyboard="Numeric" WidthRequest="60" TextColor="White" BackgroundColor="#16213e"/>
+                <Label Grid.Row="1" Grid.Column="0" Text="FPS:" TextColor="#c4cee5" VerticalOptions="Center"/>
+                <Entry SemanticProperties.Description="Frames per second" Grid.Row="1" Grid.Column="1" Text="{Binding Fps}" Keyboard="Numeric" WidthRequest="60" TextColor="White" BackgroundColor="#16213e"/>
 
-                <Label Grid.Row="2" Grid.Column="0" Text="Duration (s):" TextColor="#888" VerticalOptions="Center"/>
-                <Entry Grid.Row="2" Grid.Column="1" Text="{Binding Duration}" Keyboard="Numeric" WidthRequest="60" TextColor="White" BackgroundColor="#16213e"/>
+                <Label Grid.Row="2" Grid.Column="0" Text="Duration (s):" TextColor="#c4cee5" VerticalOptions="Center"/>
+                <Entry SemanticProperties.Description="Duration in seconds" Grid.Row="2" Grid.Column="1" Text="{Binding Duration}" Keyboard="Numeric" WidthRequest="60" TextColor="White" BackgroundColor="#16213e"/>
             </Grid>
 
             <!-- Toggles -->
@@ -54,24 +54,24 @@
 
             <Grid ColumnDefinitions="*,Auto">
                 <Label Text="Show Professors" TextColor="White" VerticalOptions="Center"/>
-                <Switch Grid.Column="1" IsToggled="{Binding ShowProfessors}" OnColor="#a29bfe"/>
+                <Switch SemanticProperties.Description="Show professors" Grid.Column="1" IsToggled="{Binding ShowProfessors}" OnColor="#a29bfe"/>
             </Grid>
 
             <Grid ColumnDefinitions="*,Auto">
                 <Label Text="Show Metrics" TextColor="White" VerticalOptions="Center"/>
-                <Switch Grid.Column="1" IsToggled="{Binding ShowMetrics}" OnColor="#4ecdc4"/>
+                <Switch SemanticProperties.Description="Show metrics" Grid.Column="1" IsToggled="{Binding ShowMetrics}" OnColor="#4ecdc4"/>
             </Grid>
 
             <Grid ColumnDefinitions="*,Auto">
                 <Label Text="Show Eigenvalues" TextColor="White" VerticalOptions="Center"/>
-                <Switch Grid.Column="1" IsToggled="{Binding ShowEigenvalues}" OnColor="#ff9f43"/>
+                <Switch SemanticProperties.Description="Show eigenvalues" Grid.Column="1" IsToggled="{Binding ShowEigenvalues}" OnColor="#ff9f43"/>
             </Grid>
 
             <!-- Status -->
             <BoxView HeightRequest="1" Color="#2a2a4e" Margin="0,5"/>
 
             <Label Text="{Binding ExportStatus}"
-                   TextColor="#888"
+                   TextColor="#c4cee5"
                    FontSize="11"
                    LineBreakMode="TailTruncation"/>
 

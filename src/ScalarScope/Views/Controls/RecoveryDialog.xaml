@@ -34,17 +34,17 @@
                 </Frame>
                 
                 <VerticalStackLayout Grid.Column="1" Spacing="2" Margin="12,0" VerticalOptions="Center">
-                    <Label Text="Recover Previous Session" 
+                    <Label SemanticProperties.HeadingLevel="Level2" Text="Recover Previous Session"
                            FontSize="18"
                            FontAttributes="Bold"
                            TextColor="White" />
                     <Label x:Name="SubtitleLabel"
                            Text="Found 1 session that can be restored" 
                            FontSize="12"
-                           TextColor="#888888" />
+                           TextColor="#c4cee5" />
                 </VerticalStackLayout>
                 
-                <Button Grid.Column="2"
+                <Button SemanticProperties.Description="Close panel" Grid.Column="2"
                         Text="✕"
                         BackgroundColor="Transparent"
                         TextColor="#888888"
@@ -67,7 +67,7 @@
             <Label x:Name="NoSessionsLabel"
                    Text="No sessions available for recovery."
                    FontSize="14"
-                   TextColor="#666666"
+                   TextColor="#c4cee5"
                    HorizontalOptions="Center"
                    IsVisible="False" />
             

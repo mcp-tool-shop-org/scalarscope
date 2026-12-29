@@ -5,6 +5,7 @@
     "assets/",
     "docs/",
     "root",
+    "samples/",
     "site/"
   ],
   "breaks": [
@@ -35,26 +36,41 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
-      "assigned": 0,
-      "changed": 2,
+      "added": 3,
+      "assigned": 16,
+      "changed": 77,
       "moved": 0,
-      "parts": 2,
-      "removed": 1,
+      "parts": 9,
+      "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "door",
+        "sentence": "Coverage now also runs rust/src/bundle.rs.",
+        "subjects": [
+          ".github/workflows/coverage.yml",
+          "rust/src/bundle.rs"
+        ]
+      },
+      {
+        "kind": "part",
+        "sentence": "samples is a new part, drawn from `samples/**`.",
+        "subjects": [
+          "samples"
+        ]
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-07; 1 file removed and 2 changed content.",
+        "sentence": "3 files added, 16 given a part and 77 changed content, across 9 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "d8c22d74dda9f6a1cb825f264e9826b91e127ba5",
-      "generatedAt": "2026-12-07T17:55:11.104Z"
+      "commit": "0bccea38b00717ec9a2cbea9973d2566b556ff52",
+      "generatedAt": "2026-12-07T18:17:26.364Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [
     {
@@ -75,7 +91,7 @@
     {
       "a": "rust/src/ui.rs",
       "b": "rust/src/ui_tests.rs",
-      "either": 31,
+      "either": 32,
       "partLabels": [
         "rust",
         "rust"
@@ -90,7 +106,7 @@
     {
       "a": "rust/src/review.rs",
       "b": "rust/src/ui.rs",
-      "either": 30,
+      "either": 31,
       "partLabels": [
         "rust",
         "rust"
@@ -123,9 +139,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 8 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "0bccea38b00717ec9a2cbea9973d2566b556ff52",
+  "commit": "397e199ee6a1a6108c6572d471e7d55e211b727b",
   "defaultBranch": "main",
-  "derived": "10 parts, mostly C# (181 files), Rust (44), CSS (2), PowerShell (2), TypeScript (2), Astro (1), JavaScript (1), Python (1) and shell (1). Work enters through 11 doors; the busiest is Build and Test, which reaches 4 parts. It deploys a site to GitHub Pages. People run scalarscope. bundle_verify_open, geometry_and_runtrace and open_text are commands built from rust/fuzz (nothing ships them).",
+  "derived": "11 parts, mostly C# (183 files), Rust (44), CSS (2), JavaScript (2), PowerShell (2), TypeScript (2), Astro (1), Python (1) and shell (1). Work enters through 11 doors; the busiest is Build and Test, which reaches 4 parts. It deploys a site to GitHub Pages. People run scalarscope. bundle_verify_open, geometry_and_runtrace and open_text are commands built from rust/fuzz (nothing ships them).",
   "doors": [
     {
       "builds": [
@@ -240,6 +256,7 @@
       ],
       "runs": [
         "rust/build.rs",
+        "rust/src/bundle.rs",
         "rust/src/geometry.rs",
         "rust/src/geometry_deltas.rs",
         "rust/src/shape.rs",
@@ -263,8 +280,8 @@
         "rust/tests/trends_tests.rs",
         "rust/tests/workbench_tests.rs"
       ],
-      "runsCount": 23,
-      "runsMore": 20,
+      "runsCount": 24,
+      "runsMore": 21,
       "sends": [
         "uploads coverage to Codecov"
       ],
@@ -503,12 +520,11 @@
   "edges": [],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-07T18:17:26.364Z",
+  "generatedAt": "2026-12-29T21:48:06.021Z",
   "limits": [
     "5 writes and 4 reads use paths built at run time and are not named here.",
-    "5 writes and 12 reads go to a path their caller passes, not to this repository.",
+    "5 writes and 11 reads go to a path their caller passes, not to this repository.",
     "2 writes go to a temporary directory, not to this repository.",
-    "16 files belong to no part: samples/README.md, samples/geometry/composite-teacher.drift.geometry.json, samples/geometry/composite-teacher.geometry.json and 13 more.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
   "mainDoor": ".github/workflows/build.yml",
@@ -520,11 +536,12 @@
     "packaging": "packaging",
     "root": "the repository root",
     "rust": "rust",
+    "samples": "samples",
     "site": "the site",
     "src": "src",
     "tests": "tests"
   },
-  "parts": 10,
+  "parts": 11,
   "readers": [],
   "repo": "mcp-tool-shop-org/scalarscope",
   "sequences": [],
@@ -552,9 +569,9 @@
   ],
   "summary": "A review of two machine-learning runs. The app is the Rust program in rust/, packed as an MSIX for the Microsoft Store; src/ holds the earlier .NET MAUI app the Store copy still runs.",
   "summaryFrom": "person",
-  "testFiles": 104,
+  "testFiles": 106,
   "testedBy": {
-    "rust": 22
+    "rust": 23
   },
   "testedCodeParts": 1,
   "unnamedWrites": 5,

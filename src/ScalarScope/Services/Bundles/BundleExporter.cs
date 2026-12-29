@@ -173,11 +173,11 @@ public sealed class BundleExporter
         {
             try
             {
-                using var archive = ZipFile.OpenRead(file);
+                using var archive = ArchiveLimits.Open(file);
                 var entry = archive.GetEntry("manifest.json");
                 if (entry == null) continue;
                 
-                using var stream = entry.Open();
+                using var stream = ArchiveLimits.Read(entry);
                 var manifest = JsonSerializer.Deserialize<ComparisonBundleManifest>(
                     stream, BundleHashAlgorithm.GetCanonicalOptions());
                 

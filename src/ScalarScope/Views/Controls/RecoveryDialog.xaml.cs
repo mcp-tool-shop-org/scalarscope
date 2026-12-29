@@ -176,7 +176,10 @@ public partial class RecoveryDialog : ContentView
         Grid.SetColumn(timestamp, 1);
         grid.Children.Add(timestamp);
         
-        card.Content = grid;
+        var action = new Button { Text = "Select", MinimumHeightRequest = 32, Padding = new Thickness(8, 4) };
+        SemanticProperties.SetDescription(action, $"Select {session.SessionName}");
+        action.Clicked += (s, e) => SelectSession(session, card);
+        card.Content = new VerticalStackLayout { Children = { grid, action } };
         return card;
     }
     

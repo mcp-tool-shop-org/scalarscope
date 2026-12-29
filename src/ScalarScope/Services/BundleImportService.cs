@@ -115,7 +115,7 @@ public sealed class BundleImportService
     /// </summary>
     private async Task<LoadedBundle?> LoadBundleAsync(string bundlePath)
     {
-        using var archive = ZipFile.OpenRead(bundlePath);
+        using var archive = ArchiveLimits.Open(bundlePath);
         
         // Load manifest
         var manifest = await ReadJsonAsync<BundleManifest>(archive, "manifest.json");
@@ -207,7 +207,7 @@ public sealed class BundleImportService
         var entry = archive.GetEntry(entryPath);
         if (entry is null) return default;
         
-        using var stream = entry.Open();
+        using var stream = ArchiveLimits.Read(entry);
         using var reader = new StreamReader(stream);
         var json = await reader.ReadToEndAsync();
         
@@ -219,7 +219,7 @@ public sealed class BundleImportService
         var entry = archive.GetEntry(entryPath);
         if (entry is null) return null;
         
-        using var stream = entry.Open();
+        using var stream = ArchiveLimits.Read(entry);
         using var reader = new StreamReader(stream);
         return await reader.ReadToEndAsync();
     }

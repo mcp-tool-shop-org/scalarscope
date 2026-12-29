@@ -171,7 +171,8 @@ public class HealthFixTests
         zone.Should().Contain("Grid.SetColumn(copyButton, CopyButtonColumn)");
         zone.Should().Contain("Grid.SetColumn(anchorLabel, AnchorColumn)");
         zone.Should().NotContain("Grid.SetColumn(copyButton, 4)");
-        zone.Should().Contain("anchorLabel.GestureRecognizers.Add(anchorTap)");
+        zone.Should().Contain("var anchorLabel = new Button");
+        zone.Should().Contain("anchorLabel.Clicked += (s, e) => DeltaClicked?.Invoke(delta)");
         zone.Should().Contain("row.Stroke");
         zone.Should().Contain("#4ecdc4");
         zone.Should().NotContain("Implementation would update visual states");

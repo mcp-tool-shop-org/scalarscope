@@ -5,15 +5,15 @@
              x:Name="panel">
 
     <Border StrokeThickness="1"
-            Stroke="#2a2a4e"
+            Stroke="#8597b7"
             BackgroundColor="#16213e"
             StrokeShape="RoundRectangle 8"
             Padding="12">
 
         <VerticalStackLayout Spacing="10">
-            <Label Text="ANNOTATIONS"
+            <Label SemanticProperties.HeadingLevel="Level2" Text="ANNOTATIONS"
                    FontSize="10"
-                   TextColor="#666"
+                   TextColor="#c4cee5"
                    FontAttributes="Bold"/>
 
             <!-- Phase Labels -->
@@ -30,10 +30,10 @@
                        FontSize="12"
                        VerticalOptions="Center"
                        Margin="8,0,0,0"/>
-                <Switch Grid.Column="2"
+                <Switch SemanticProperties.Description="Phase Labels" Grid.Column="2"
                         IsToggled="{Binding ShowPhases, Source={x:Reference panel}}"
                         OnColor="#a29bfe"
-                        Scale="0.8"/>
+                        MinimumHeightRequest="28"/>
             </Grid>
 
             <!-- Curvature Warnings -->
@@ -50,10 +50,10 @@
                        FontSize="12"
                        VerticalOptions="Center"
                        Margin="8,0,0,0"/>
-                <Switch Grid.Column="2"
+                <Switch SemanticProperties.Description="Curvature Warnings" Grid.Column="2"
                         IsToggled="{Binding ShowCurvatureWarnings, Source={x:Reference panel}}"
                         OnColor="#ff9f43"
-                        Scale="0.8"/>
+                        MinimumHeightRequest="28"/>
             </Grid>
 
             <!-- Eigen Insights -->
@@ -70,10 +70,10 @@
                        FontSize="12"
                        VerticalOptions="Center"
                        Margin="8,0,0,0"/>
-                <Switch Grid.Column="2"
+                <Switch SemanticProperties.Description="Eigen Insights" Grid.Column="2"
                         IsToggled="{Binding ShowEigenInsights, Source={x:Reference panel}}"
                         OnColor="#4ecdc4"
-                        Scale="0.8"/>
+                        MinimumHeightRequest="28"/>
             </Grid>
 
             <!-- Failure Markers -->
@@ -90,10 +90,10 @@
                        FontSize="12"
                        VerticalOptions="Center"
                        Margin="8,0,0,0"/>
-                <Switch Grid.Column="2"
+                <Switch SemanticProperties.Description="Failure Markers" Grid.Column="2"
                         IsToggled="{Binding ShowFailureMarkers, Source={x:Reference panel}}"
                         OnColor="#ff6b6b"
-                        Scale="0.8"/>
+                        MinimumHeightRequest="28"/>
             </Grid>
 
             <!-- Divider -->
@@ -104,7 +104,7 @@
             <!-- Interpretation Guide -->
             <Label Text="INTERPRETATION"
                    FontSize="10"
-                   TextColor="#666"
+                   TextColor="#c4cee5"
                    FontAttributes="Bold"/>
 
             <VerticalStackLayout Spacing="6">

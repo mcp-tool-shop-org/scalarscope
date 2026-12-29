@@ -24,7 +24,7 @@
                    TextColor="#00d9ff"/>
             
             <!-- Dismiss Button -->
-            <Button Grid.Row="0" Grid.Column="1"
+            <Button SemanticProperties.Description="Dismiss message" Grid.Row="0" Grid.Column="1"
                     Text="✕"
                     Clicked="OnDismissClicked"
                     BackgroundColor="Transparent"
@@ -45,12 +45,12 @@
             <Label Grid.Row="2" Grid.ColumnSpan="2"
                    x:Name="hintLabel"
                    FontSize="11"
-                   TextColor="#888"
+                   TextColor="#c4cee5"
                    FontAttributes="Italic"
                    LineBreakMode="WordWrap"/>
             
             <!-- Got it button -->
-            <Button Grid.Row="3" Grid.ColumnSpan="2"
+            <Button SemanticProperties.Description="Dismiss message" Grid.Row="3" Grid.ColumnSpan="2"
                     Text="Got it"
                     Clicked="OnDismissClicked"
                     BackgroundColor="#00d9ff"

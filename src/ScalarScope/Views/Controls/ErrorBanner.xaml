@@ -34,7 +34,7 @@
             
             <!-- Error message -->
             <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                <Label x:Name="TitleLabel"
+                <Label SemanticProperties.HeadingLevel="Level2" x:Name="TitleLabel"
                        Text="Error" 
                        FontAttributes="Bold"
                        FontSize="14"
@@ -60,7 +60,7 @@
                         Padding="12,0"
                         FontSize="12"
                         Clicked="OnDetailsClicked" />
-                <Button x:Name="DismissButton"
+                <Button SemanticProperties.Description="Dismiss message" x:Name="DismissButton"
                         Text="✕"
                         BackgroundColor="Transparent"
                         TextColor="White"
