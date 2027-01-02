@@ -26,8 +26,7 @@ pub enum Page {
 
 /// The issue tracker "Report an issue" opens.
 pub const ISSUES_URL: &str = "https://github.com/mcp-tool-shop-org/scalarscope/issues";
-pub const PRIVACY_URL: &str =
-    "https://github.com/mcp-tool-shop-org/scalarscope/blob/main/PRIVACY.md";
+pub const PRIVACY_URL: &str = "https://github.com/mcp-tool-shop-org/scalarscope/blob/main/PRIVACY.md";
 pub const SOURCE_URL: &str = "https://github.com/mcp-tool-shop-org/scalarscope";
 
 /// The inference views. Each answers one reading question; none animates.
@@ -99,9 +98,7 @@ fn pick_runs(dialog: rfd::FileDialog) -> Option<Vec<std::path::PathBuf>> {
     if let Some(queued) = take_pick() {
         return queued.map(|path| vec![path]);
     }
-    dialog
-        .add_filter("Run", &["json", "csv", "log", "gz"])
-        .pick_files()
+    dialog.add_filter("Run", &["json", "csv", "log", "gz"]).pick_files()
 }
 
 fn pick_run_folder(dialog: rfd::FileDialog) -> Option<std::path::PathBuf> {
@@ -115,9 +112,7 @@ fn pick_bundle(dialog: rfd::FileDialog) -> Option<std::path::PathBuf> {
     if let Some(queued) = take_pick() {
         return queued;
     }
-    dialog
-        .add_filter("ScalarScope bundle", &["scbundle"])
-        .pick_file()
+    dialog.add_filter("ScalarScope bundle", &["scbundle"]).pick_file()
 }
 
 /// Where to write an exported picture, `kind` being `svg` or `png`.
@@ -125,15 +120,8 @@ fn pick_export_path(dialog: rfd::FileDialog, kind: &str, name: &str) -> Option<s
     if let Some(queued) = take_save() {
         return queued;
     }
-    let filter = if kind == "svg" {
-        "SVG image"
-    } else {
-        "PNG image"
-    };
-    dialog
-        .add_filter(filter, &[kind])
-        .set_file_name(format!("{name}.{kind}"))
-        .save_file()
+    let filter = if kind == "svg" { "SVG image" } else { "PNG image" };
+    dialog.add_filter(filter, &[kind]).set_file_name(format!("{name}.{kind}")).save_file()
 }
 
 /// One line under the tiles per distinct caveat, naming the tiles it applies to, such as
@@ -147,10 +135,7 @@ fn caveat_lines(explanations: &[crate::review::Explanation]) -> Vec<String> {
             None => lines.push((caveat.clone(), vec![&tile.symbol])),
         }
     }
-    lines
-        .into_iter()
-        .map(|(text, symbols)| format!("{}: {text}", symbols.join(", ")))
-        .collect()
+    lines.into_iter().map(|(text, symbols)| format!("{}: {text}", symbols.join(", "))).collect()
 }
 
 /// A window screenshot as PNG bytes.
@@ -161,17 +146,9 @@ pub fn encode_png(image: &egui::ColorImage) -> Result<Vec<u8>, String> {
         let mut encoder = png::Encoder::new(&mut bytes, width as u32, height as u32);
         encoder.set_color(png::ColorType::Rgba);
         encoder.set_depth(png::BitDepth::Eight);
-        let mut writer = encoder
-            .write_header()
-            .map_err(|error| format!("Could not write the PNG. {error}"))?;
-        let pixels: Vec<u8> = image
-            .pixels
-            .iter()
-            .flat_map(|pixel| pixel.to_array())
-            .collect();
-        writer
-            .write_image_data(&pixels)
-            .map_err(|error| format!("Could not write the PNG. {error}"))?;
+        let mut writer = encoder.write_header().map_err(|error| format!("Could not write the PNG. {error}"))?;
+        let pixels: Vec<u8> = image.pixels.iter().flat_map(|pixel| pixel.to_array()).collect();
+        writer.write_image_data(&pixels).map_err(|error| format!("Could not write the PNG. {error}"))?;
     }
     Ok(bytes)
 }
@@ -186,6 +163,8 @@ fn pick_save_path(dialog: rfd::FileDialog) -> Option<std::path::PathBuf> {
         .save_file()
 }
 
+
+
 #[derive(Default)]
 struct PlotCache {
     owner: std::sync::Weak<Pair>,
@@ -197,10 +176,7 @@ impl PlotCache {
     fn select(&mut self, pair: &std::sync::Arc<Pair>) {
         let owner = std::sync::Arc::downgrade(pair);
         if !self.owner.ptr_eq(&owner) {
-            *self = Self {
-                owner,
-                ..Self::default()
-            };
+            *self = Self { owner, ..Self::default() };
         }
     }
 }
@@ -260,19 +236,10 @@ pub struct ScalarScopeApp {
 impl Default for ScalarScopeApp {
     fn default() -> Self {
         let history_dir = history::package_local_state();
-        let mut recent = history_dir
-            .as_ref()
-            .map(|dir| history::read(dir))
-            .unwrap_or_default();
+        let mut recent = history_dir.as_ref().map(|dir| history::read(dir)).unwrap_or_default();
         recent.truncate(history::HOME_COUNT);
-        let saved = history_dir
-            .as_ref()
-            .map(|dir| prefs::read(dir))
-            .unwrap_or_default();
-        let mut views = history_dir
-            .as_ref()
-            .map(|dir| prefs::saved_views(dir))
-            .unwrap_or_default();
+        let saved = history_dir.as_ref().map(|dir| prefs::read(dir)).unwrap_or_default();
+        let mut views = history_dir.as_ref().map(|dir| prefs::saved_views(dir)).unwrap_or_default();
         views.truncate(12);
         Self {
             left: None,
@@ -299,10 +266,7 @@ impl Default for ScalarScopeApp {
             recent,
             files: saved.recent,
             views,
-            paint: Paint::themed(
-                prefs::series_palette(saved.color_vision, saved.high_contrast),
-                false,
-            ),
+            paint: Paint::themed(prefs::series_palette(saved.color_vision, saved.high_contrast), false),
             text_scale: saved.text_scale,
             sitting_key: String::new(),
             bench: Default::default(),
@@ -322,9 +286,7 @@ impl eframe::App for ScalarScopeApp {
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         // The page is taller than the window once throughput and memory are drawn.
-        egui::ScrollArea::vertical()
-            .auto_shrink([false, false])
-            .show(ui, |ui| self.page(ui));
+        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| self.page(ui));
     }
 }
 
@@ -343,8 +305,7 @@ impl ScalarScopeApp {
             if !task.is_finished() {
                 ui.spinner();
                 ui.label("Processing review…");
-                ui.ctx()
-                    .request_repaint_after(std::time::Duration::from_millis(40));
+                ui.ctx().request_repaint_after(std::time::Duration::from_millis(40));
                 return;
             }
             self.finish_task();
@@ -375,30 +336,16 @@ impl ScalarScopeApp {
         }
         let reviewing = self.opened.is_some();
         ui.horizontal(|ui| {
-            if ui
-                .add_enabled(!reviewing, egui::Button::new("Open path A"))
-                .clicked()
-            {
+            if ui.add_enabled(!reviewing, egui::Button::new("Open path A")).clicked() {
                 self.load(true, false);
             }
-            if ui
-                .add_enabled(!reviewing, egui::Button::new("Folder A"))
-                .on_hover_text("Open a run folder for side A")
-                .clicked()
-            {
+            if ui.add_enabled(!reviewing, egui::Button::new("Folder A")).on_hover_text("Open a run folder for side A").clicked() {
                 self.load(true, true);
             }
-            if ui
-                .add_enabled(!reviewing, egui::Button::new("Open path B"))
-                .clicked()
-            {
+            if ui.add_enabled(!reviewing, egui::Button::new("Open path B")).clicked() {
                 self.load(false, false);
             }
-            if ui
-                .add_enabled(!reviewing, egui::Button::new("Folder B"))
-                .on_hover_text("Open a run folder for side B")
-                .clicked()
-            {
+            if ui.add_enabled(!reviewing, egui::Button::new("Folder B")).on_hover_text("Open a run folder for side B").clicked() {
                 self.load(false, true);
             }
             if ui.button("Open bundle").clicked() {
@@ -413,16 +360,9 @@ impl ScalarScopeApp {
             ui.ctx().request_repaint();
             return;
         }
-        let (left_name, right_name) = match self
-            .opened
-            .as_ref()
-            .and_then(|opened| stored_names(&opened.review))
-        {
+        let (left_name, right_name) = match self.opened.as_ref().and_then(|opened| stored_names(&opened.review)) {
             Some(names) => names,
-            None => (
-                side_name(&self.left, "Path A"),
-                side_name(&self.right, "Path B"),
-            ),
+            None => (side_name(&self.left, "Path A"), side_name(&self.right, "Path B")),
         };
         ui.horizontal(|ui| {
             ui.label(RichText::new(format!("{left_name} (solid)")).color(paint.left));
@@ -430,10 +370,7 @@ impl ScalarScopeApp {
             ui.label(RichText::new(format!("{right_name} (dashed)")).color(paint.right));
         });
         if let Some(label) = paint.label {
-            ui.label(
-                RichText::new(format!("Series colors follow the saved {label} palette."))
-                    .color(paint.note),
-            );
+            ui.label(RichText::new(format!("Series colors follow the saved {label} palette.")).color(paint.note));
         }
         if reviewing {
             egui::Frame::group(ui.style()).show(ui, |ui| {
@@ -447,11 +384,7 @@ impl ScalarScopeApp {
         }
 
         let opened = self.opened.take();
-        let current = if opened.is_none() {
-            self.current_pair()
-        } else {
-            None
-        };
+        let current = if opened.is_none() { self.current_pair() } else { None };
         if let Some(Err(error)) = &current {
             self.note = error.clone();
         }
@@ -462,16 +395,8 @@ impl ScalarScopeApp {
 
         let built = current.and_then(Result::ok);
         if let Some(pair) = &built {
-            let left_path = self
-                .left
-                .as_ref()
-                .map(|item| item.path.clone())
-                .unwrap_or_default();
-            let right_path = self
-                .right
-                .as_ref()
-                .map(|item| item.path.clone())
-                .unwrap_or_default();
+            let left_path = self.left.as_ref().map(|item| item.path.clone()).unwrap_or_default();
+            let right_path = self.right.as_ref().map(|item| item.path.clone()).unwrap_or_default();
             self.remember(&left_path, &right_path, pair);
         }
 
@@ -485,17 +410,9 @@ impl ScalarScopeApp {
             }
             ui.horizontal(|ui| {
                 let hash = opened.bundle_hash.get(..16).unwrap_or(&opened.bundle_hash);
-                let kind = if opened.verified {
-                    "Stored review"
-                } else {
-                    "Stated hash"
-                };
+                let kind = if opened.verified { "Stored review" } else { "Stated hash" };
                 ui.label(RichText::new(format!("{kind} · {hash}")).color(paint.note));
-                if ui
-                    .button("Copy hash")
-                    .on_hover_text("Copy the full SHA-256 content check")
-                    .clicked()
-                {
+                if ui.button("Copy hash").on_hover_text("Copy the full SHA-256 content check").clicked() {
                     ui.ctx().copy_text(opened.bundle_hash.clone());
                 }
             });
@@ -503,15 +420,8 @@ impl ScalarScopeApp {
             ui.add_space(6.0);
             // Only verified content hashes identify immutable stored drawings.
             let drawing = if opened.verified && !opened.bundle_hash.is_empty() {
-                if self
-                    .stored
-                    .as_ref()
-                    .is_none_or(|(hash, _)| *hash != opened.bundle_hash)
-                {
-                    self.stored = Some((
-                        opened.bundle_hash.clone(),
-                        bundle::stored_pair(&opened.review).map(std::sync::Arc::new),
-                    ));
+                if self.stored.as_ref().is_none_or(|(hash, _)| *hash != opened.bundle_hash) {
+                    self.stored = Some((opened.bundle_hash.clone(), bundle::stored_pair(&opened.review).map(std::sync::Arc::new)));
                 }
                 self.stored.as_ref().and_then(|(_, pair)| pair.clone())
             } else {
@@ -527,13 +437,7 @@ impl ScalarScopeApp {
                 Some(Pair::Geometry(review)) => self.draw_geometry(ui, review),
                 None => {
                     if !opened.review.left_text.is_empty() || !opened.review.right_text.is_empty() {
-                        ui.label(
-                            RichText::new(format!(
-                                "{} vs {}",
-                                opened.review.left_text, opened.review.right_text
-                            ))
-                            .color(paint.note),
-                        );
+                        ui.label(RichText::new(format!("{} vs {}", opened.review.left_text, opened.review.right_text)).color(paint.note));
                     }
                     if !opened.review.verdict.is_empty() {
                         ui.label(RichText::new(&opened.review.verdict).color(self.paint.text));
@@ -569,11 +473,7 @@ impl ScalarScopeApp {
 impl ScalarScopeApp {
     /// Where every file dialog starts (`prefs::start_folder`).
     fn start_folder(&self) -> Option<std::path::PathBuf> {
-        prefs::start_folder(
-            self.last_folder.as_deref(),
-            history::documents_folder(),
-            history::home_folder(),
-        )
+        prefs::start_folder(self.last_folder.as_deref(), history::documents_folder(), history::home_folder())
     }
 
     /// A file dialog that starts in `start_folder`, never in the working directory.
@@ -588,11 +488,7 @@ impl ScalarScopeApp {
     /// Remember the folder of a path a dialog returned: the folder itself, or a file's parent.
     /// The Store package keeps it in preferences.json; an unpackaged run keeps it for this run.
     fn note_folder(&mut self, picked: &Path) {
-        let folder = if picked.is_dir() {
-            Some(picked)
-        } else {
-            picked.parent()
-        };
+        let folder = if picked.is_dir() { Some(picked) } else { picked.parent() };
         let Some(folder) = folder.filter(|folder| folder.is_absolute()) else {
             return;
         };
@@ -604,21 +500,13 @@ impl ScalarScopeApp {
     }
 
     fn load(&mut self, left: bool, folder: bool) {
-        let picked = if folder {
-            pick_run_folder(self.dialog()).map(|path| vec![path])
-        } else {
-            pick_runs(self.dialog())
-        };
+        let picked = if folder { pick_run_folder(self.dialog()).map(|path| vec![path]) } else { pick_runs(self.dialog()) };
         let Some(paths) = picked.filter(|paths| !paths.is_empty()) else {
             return;
         };
         self.note_folder(&paths[0]);
         // Move the opposite side to the single worker, avoiding a clone of a large trace.
-        let other = if left {
-            self.right.take()
-        } else {
-            self.left.take()
-        };
+        let other = if left { self.right.take() } else { self.left.take() };
         let options = self.options();
         self.pending = Some(std::thread::spawn(move || -> ApplyReview {
             let loaded = open_paths(&paths);
@@ -630,11 +518,7 @@ impl ScalarScopeApp {
                 _ => None,
             };
             Box::new(move |app| {
-                if left {
-                    app.right = other;
-                } else {
-                    app.left = other;
-                }
+                if left { app.right = other; } else { app.left = other; }
                 app.apply_load(left, loaded);
                 if let (Some(pair), Some(a), Some(b)) = (result, &app.left, &app.right) {
                     app.built = Some((app.pair_key(a, b), pair));
@@ -652,16 +536,7 @@ impl ScalarScopeApp {
     /// With `ask`, the Workbench runs a real session first (your call is `ask`), keeping its memory in
     /// a fresh temporary folder, and the picture is taken once the session has answered.
     #[allow(clippy::too_many_arguments)]
-    pub fn capture(
-        &mut self,
-        out: std::path::PathBuf,
-        page: &str,
-        view: Option<usize>,
-        why: Option<String>,
-        bench: Option<&std::path::Path>,
-        scale: Option<f32>,
-        ask: Option<String>,
-    ) {
+    pub fn capture(&mut self, out: std::path::PathBuf, page: &str, view: Option<usize>, why: Option<String>, bench: Option<&std::path::Path>, scale: Option<f32>, ask: Option<String>) {
         if let Some(scale) = scale.filter(|scale| (0.75..=2.0).contains(scale)) {
             self.text_scale = scale;
         }
@@ -674,14 +549,7 @@ impl ScalarScopeApp {
             _ => Page::Compare,
         };
         if let Some(index) = view.filter(|index| (1..=View::ALL.len()).contains(index)) {
-            let order = [
-                View::Series,
-                View::Warmup,
-                View::Distribution,
-                View::Difference,
-                View::Spectrum,
-                View::HeatMap,
-            ];
+            let order = [View::Series, View::Warmup, View::Distribution, View::Difference, View::Spectrum, View::HeatMap];
             self.view = order[index - 1];
         }
         self.why = why;
@@ -692,8 +560,7 @@ impl ScalarScopeApp {
             }
         }
         if let Some(call) = ask {
-            let memory =
-                std::env::temp_dir().join(format!("scalarscope-capture-{}", std::process::id()));
+            let memory = std::env::temp_dir().join(format!("scalarscope-capture-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&memory);
             if std::fs::create_dir_all(&memory).is_ok() {
                 self.history_dir = Some(memory);
@@ -732,11 +599,7 @@ impl ScalarScopeApp {
         self.load_paths(false, &[right.to_path_buf()]);
         // Opening B must not hide why A did not open.
         if let Some(error) = left_error.filter(|error| !error.is_empty()) {
-            self.note = if self.right.is_none() && !self.note.is_empty() {
-                format!("{error} {}", self.note)
-            } else {
-                error
-            };
+            self.note = if self.right.is_none() && !self.note.is_empty() { format!("{error} {}", self.note) } else { error };
         }
     }
 
@@ -825,13 +688,9 @@ impl ScalarScopeApp {
                 Ok(hash) => {
                     app.note = format!("Saved the stored review. Content check {hash}.");
                     if let Some(dir) = app.history_dir.clone() {
-                        match history::attach_bundle(&path.display().to_string(), Some(&hash), &dir)
-                        {
+                        match history::attach_bundle(&path.display().to_string(), Some(&hash), &dir) {
                             Ok(_) => app.refresh_recent(),
-                            Err(error) => {
-                                app.note =
-                                    format!("{} The history was not stamped. {error}", app.note)
-                            }
+                            Err(error) => app.note = format!("{} The history was not stamped. {error}", app.note),
                         }
                     }
                     app.saved_hash = Some(hash);
@@ -857,18 +716,11 @@ impl ScalarScopeApp {
             {
                 self.export_svg(review);
             }
-            if ui
-                .button("Export PNG")
-                .on_hover_text("A picture of the window")
-                .clicked()
-            {
+            if ui.button("Export PNG").on_hover_text("A picture of the window").clicked() {
                 self.pending_png = pick_export_path(self.dialog(), "png", "scalarscope");
                 if let Some(path) = self.pending_png.clone() {
                     self.note_folder(&path);
-                    ui.ctx()
-                        .send_viewport_cmd(egui::ViewportCommand::Screenshot(
-                            egui::UserData::default(),
-                        ));
+                    ui.ctx().send_viewport_cmd(egui::ViewportCommand::Screenshot(egui::UserData::default()));
                     ui.ctx().request_repaint();
                 }
             }
@@ -877,11 +729,7 @@ impl ScalarScopeApp {
         ui.label(RichText::new(&review.right_text).color(paint.note));
         ui.add_space(4.0);
         if !review.headline.is_empty() {
-            ui.label(
-                RichText::new(&review.headline)
-                    .color(self.paint.text)
-                    .strong(),
-            );
+            ui.label(RichText::new(&review.headline).color(self.paint.text).strong());
         }
         ui.label(RichText::new(&review.verdict).color(self.paint.text));
         for line in &review.notices {
@@ -900,10 +748,7 @@ impl ScalarScopeApp {
             }
             View::Spectrum => {
                 let lines = self.plots.spectrum.get_or_insert_with(|| {
-                    [
-                        views::spectrum(&review.left),
-                        views::spectrum(&review.right),
-                    ]
+                    [views::spectrum(&review.left), views::spectrum(&review.right)]
                 });
                 draw_spectrum(ui, lines, paint);
                 return self.draw_caption(ui, review);
@@ -919,143 +764,59 @@ impl ScalarScopeApp {
         }
         let timed = !review.left_elapsed.is_empty() && !review.right_elapsed.is_empty();
         if timed {
-            ui.checkbox(
-                &mut self.elapsed_axis,
-                "Elapsed seconds on x (each run from its own first sample)",
-            );
+            ui.checkbox(&mut self.elapsed_axis, "Elapsed seconds on x (each run from its own first sample)");
         }
         let (left_x, right_x) = if timed && self.elapsed_axis {
-            (
-                Some(review.left_elapsed.as_slice()),
-                Some(review.right_elapsed.as_slice()),
-            )
+            (Some(review.left_elapsed.as_slice()), Some(review.right_elapsed.as_slice()))
         } else {
             (None, None)
         };
         Plot::new("review")
             .height(360.0)
             .legend(egui_plot::Legend::default())
-            .x_axis_label(if left_x.is_some() {
-                "elapsed s"
-            } else {
-                "step"
-            })
+            .x_axis_label(if left_x.is_some() { "elapsed s" } else { "step" })
             .y_axis_label("ms")
             .show(ui, |plot| {
-                for (name, color, band, xs) in [
-                    ("A spread", paint.left, &review.left_band, left_x),
-                    ("B spread", paint.right, &review.right_band, right_x),
-                ] {
-                    let fill = Color32::from_rgba_unmultiplied(color.r(), color.g(), color.b(), 72);
-                    for polygon in band_polygons(band) {
-                        plot.polygon(
-                            Polygon::new(name, PlotPoints::new(at_x(polygon, xs)))
-                                .fill_color(fill)
-                                .stroke(egui::Stroke::new(0.0, color)),
-                        );
+                {
+                    for (name, color, band, xs) in [("A spread", paint.left, &review.left_band, left_x), ("B spread", paint.right, &review.right_band, right_x)] {
+                        let fill = Color32::from_rgba_unmultiplied(color.r(), color.g(), color.b(), 72);
+                        for polygon in band_polygons(band) {
+                            plot.polygon(Polygon::new(name, PlotPoints::new(at_x(polygon, xs))).fill_color(fill).stroke(egui::Stroke::new(0.0, color)));
+                        }
                     }
-                }
-                if let Some((from, to)) = self.highlight {
-                    let range = x_of(from, left_x)..=x_of(to.saturating_sub(1).max(from), left_x);
-                    plot.span(egui_plot::Span::new("shown", range).fill(
-                        Color32::from_rgba_unmultiplied(
-                            paint.mark.r(),
-                            paint.mark.g(),
-                            paint.mark.b(),
-                            40,
-                        ),
-                    ));
-                }
-                plot.line(series_line(
-                    "A",
-                    paint.left,
-                    at_x(value_points(&review.left), left_x),
-                    false,
-                ));
-                plot.line(series_line(
-                    "B",
-                    paint.right,
-                    at_x(value_points(&review.right), right_x),
-                    true,
-                ));
-                plot.points(
-                    Points::new(
-                        "A marks",
-                        PlotPoints::new(at_x(
-                            mark_coords(&review.left, &review.left_marks),
-                            left_x,
-                        )),
-                    )
-                    .color(paint.mark)
-                    .radius(4.0),
-                );
-                plot.points(
-                    Points::new(
-                        "B marks",
-                        PlotPoints::new(at_x(
-                            mark_coords(&review.right, &review.right_marks),
-                            right_x,
-                        )),
-                    )
-                    .color(paint.mark)
-                    .radius(4.0),
-                );
-                if let Some(step) = review.left_steady {
-                    plot.vline(
-                        VLine::new("A steady", x_of(step, left_x))
-                            .color(paint.note)
-                            .width(1.0),
-                    );
-                }
-                if let Some(step) = review.right_steady {
-                    plot.vline(
-                        VLine::new("B steady", x_of(step, right_x))
-                            .color(paint.note)
-                            .width(1.0),
-                    );
-                }
-                for (name, color, segments, xs) in [
-                    ("A levels", paint.left, &review.left_segments, left_x),
-                    ("B levels", paint.right, &review.right_segments, right_x),
-                ] {
-                    for segment in segments.iter() {
-                        let points = vec![
-                            [x_of(segment.start, xs), segment.level],
-                            [x_of(segment.end.saturating_sub(1), xs), segment.level],
-                        ];
-                        plot.line(
-                            Line::new(name, PlotPoints::new(points))
-                                .color(color)
-                                .width(1.0)
-                                .style(LineStyle::dashed_loose()),
-                        );
+                    if let Some((from, to)) = self.highlight {
+                        let range = x_of(from, left_x)..=x_of(to.saturating_sub(1).max(from), left_x);
+                        plot.span(egui_plot::Span::new("shown", range).fill(Color32::from_rgba_unmultiplied(paint.mark.r(), paint.mark.g(), paint.mark.b(), 40)));
+                    }
+                    plot.line(series_line("A", paint.left, at_x(value_points(&review.left), left_x), false));
+                    plot.line(series_line("B", paint.right, at_x(value_points(&review.right), right_x), true));
+                    plot.points(Points::new("A marks", PlotPoints::new(at_x(mark_coords(&review.left, &review.left_marks), left_x))).color(paint.mark).radius(4.0));
+                    plot.points(Points::new("B marks", PlotPoints::new(at_x(mark_coords(&review.right, &review.right_marks), right_x))).color(paint.mark).radius(4.0));
+                    if let Some(step) = review.left_steady {
+                        plot.vline(VLine::new("A steady", x_of(step, left_x)).color(paint.note).width(1.0));
+                    }
+                    if let Some(step) = review.right_steady {
+                        plot.vline(VLine::new("B steady", x_of(step, right_x)).color(paint.note).width(1.0));
+                    }
+                    for (name, color, segments, xs) in [("A levels", paint.left, &review.left_segments, left_x), ("B levels", paint.right, &review.right_segments, right_x)] {
+                        for segment in segments.iter() {
+                            let points = vec![[x_of(segment.start, xs), segment.level], [x_of(segment.end.saturating_sub(1), xs), segment.level]];
+                            plot.line(Line::new(name, PlotPoints::new(points)).color(color).width(1.0).style(LineStyle::dashed_loose()));
+                        }
                     }
                 }
             });
         if !review.left_throughput.is_empty() && !review.right_throughput.is_empty() {
-            ui.label(
-                RichText::new("Throughput, items/s, same steps, own scale.").color(paint.note),
-            );
+            ui.label(RichText::new("Throughput, items/s, same steps, own scale.").color(paint.note));
             Plot::new("throughput")
                 .height(140.0)
                 .y_axis_label("items/s")
                 .show(ui, |plot| {
-                    plot.line(series_line(
-                        "A throughput",
-                        paint.left,
-                        plain_points(&review.left_throughput),
-                        false,
-                    ));
-                    plot.line(series_line(
-                        "B throughput",
-                        paint.right,
-                        plain_points(&review.right_throughput),
-                        true,
-                    ));
+                    plot.line(series_line("A throughput", paint.left, plain_points(&review.left_throughput), false));
+                    plot.line(series_line("B throughput", paint.right, plain_points(&review.right_throughput), true));
                 });
         }
-        let utilization = (!review.left_cpu.is_empty() && !review.right_cpu.is_empty())
-            || (!review.left_gpu.is_empty() && !review.right_gpu.is_empty());
+        let utilization = (!review.left_cpu.is_empty() && !review.right_cpu.is_empty()) || (!review.left_gpu.is_empty() && !review.right_gpu.is_empty());
         if utilization {
             ui.label(RichText::new("Utilization, %, same steps: A CPU solid, B CPU dashed, A GPU dotted, B GPU short-dashed.").color(paint.note));
             Plot::new("utilization")
@@ -1064,26 +825,10 @@ impl ScalarScopeApp {
                 .include_y(100.0)
                 .y_axis_label("%")
                 .show(ui, |plot| {
-                    plot.line(series_line(
-                        "A CPU",
-                        paint.left,
-                        plain_points(&review.left_cpu),
-                        false,
-                    ));
-                    plot.line(series_line(
-                        "B CPU",
-                        paint.right,
-                        plain_points(&review.right_cpu),
-                        true,
-                    ));
-                    plot.line(
-                        series_line("A GPU", paint.left, plain_points(&review.left_gpu), false)
-                            .style(LineStyle::dotted_dense()),
-                    );
-                    plot.line(
-                        series_line("B GPU", paint.right, plain_points(&review.right_gpu), true)
-                            .style(LineStyle::dashed_dense()),
-                    );
+                    plot.line(series_line("A CPU", paint.left, plain_points(&review.left_cpu), false));
+                    plot.line(series_line("B CPU", paint.right, plain_points(&review.right_cpu), true));
+                    plot.line(series_line("A GPU", paint.left, plain_points(&review.left_gpu), false).style(LineStyle::dotted_dense()));
+                    plot.line(series_line("B GPU", paint.right, plain_points(&review.right_gpu), true).style(LineStyle::dashed_dense()));
                 });
         }
         if !review.left_memory.is_empty() && !review.right_memory.is_empty() {
@@ -1092,32 +837,15 @@ impl ScalarScopeApp {
                 .height(120.0)
                 .y_axis_label("MiB")
                 .show(ui, |plot| {
-                    plot.line(series_line(
-                        "A memory",
-                        paint.left,
-                        plain_points(&review.left_memory),
-                        false,
-                    ));
-                    plot.line(series_line(
-                        "B memory",
-                        paint.right,
-                        plain_points(&review.right_memory),
-                        true,
-                    ));
+                    plot.line(series_line("A memory", paint.left, plain_points(&review.left_memory), false));
+                    plot.line(series_line("B memory", paint.right, plain_points(&review.right_memory), true));
                 });
         }
         self.draw_caption(ui, review);
     }
 
     fn pair_key(&self, left: &Loaded, right: &Loaded) -> String {
-        format!(
-            "{}|{}|{:?}|{:?}|{:?}",
-            left.path,
-            right.path,
-            left.side.name(),
-            right.side.name(),
-            self.options()
-        )
+        format!("{}|{}|{:?}|{:?}|{:?}", left.path, right.path, left.side.name(), right.side.name(), self.options())
     }
 
     /// The two sides' review, built when either side changed since the last frame.
@@ -1129,10 +857,7 @@ impl ScalarScopeApp {
         let options = self.options();
         let key = self.pair_key(left, right);
         if self.built.as_ref().map(|(cached, _)| cached) != Some(&key) {
-            self.built = Some((
-                key,
-                review::pair_with(&left.side, &right.side, options).map(std::sync::Arc::new),
-            ));
+            self.built = Some((key, review::pair_with(&left.side, &right.side, options).map(std::sync::Arc::new)));
         }
         self.built.as_ref().map(|(_, pair)| pair.clone())
     }
@@ -1155,10 +880,7 @@ impl ScalarScopeApp {
         let (name, svg) = match self.view {
             View::Series | View::HeatMap => ("series", crate::svg::series(review, colors)),
             View::Warmup => ("warmup", crate::svg::warmup(review, colors)),
-            View::Distribution => (
-                "distribution",
-                crate::svg::distribution(review, colors, self.threshold.or(review.left_p95)),
-            ),
+            View::Distribution => ("distribution", crate::svg::distribution(review, colors, self.threshold.or(review.left_p95))),
             View::Difference => ("difference", crate::svg::difference(review, colors)),
             View::Spectrum => ("spectrum", crate::svg::spectrum(review, colors)),
         };
@@ -1190,10 +912,7 @@ impl ScalarScopeApp {
         let Some(path) = self.pending_png.take() else {
             return;
         };
-        self.note = match encode_png(&image).and_then(|bytes| {
-            std::fs::write(&path, bytes)
-                .map_err(|error| format!("Could not write the PNG. {error}"))
-        }) {
+        self.note = match encode_png(&image).and_then(|bytes| std::fs::write(&path, bytes).map_err(|error| format!("Could not write the PNG. {error}"))) {
             Ok(()) => "Saved a PNG of the window.".to_string(),
             Err(error) => error,
         };
@@ -1215,24 +934,15 @@ impl ScalarScopeApp {
             _ => egui::ThemePreference::System,
         };
         ctx.set_theme(preference);
-        let palette =
-            prefs::series_palette(self.settings.color_vision, self.settings.high_contrast);
+        let palette = prefs::series_palette(self.settings.color_vision, self.settings.high_contrast);
         for theme in [egui::Theme::Light, egui::Theme::Dark] {
             let light = theme == egui::Theme::Light;
             let paint = Paint::themed(palette, light);
-            let mut visuals = if light {
-                egui::Visuals::light()
-            } else {
-                egui::Visuals::dark()
-            };
+            let mut visuals = if light { egui::Visuals::light() } else { egui::Visuals::dark() };
             visuals.panel_fill = paint.background;
             visuals.window_fill = paint.background;
             // Text fields and plot backgrounds sit a shade deeper than the page, so a field is visible.
-            visuals.extreme_bg_color = if light {
-                egui::Color32::WHITE
-            } else {
-                paint.background.gamma_multiply(0.6)
-            };
+            visuals.extreme_bg_color = if light { egui::Color32::WHITE } else { paint.background.gamma_multiply(0.6) };
             ctx.set_visuals_of(theme, visuals);
         }
         self.paint = Paint::themed(palette, ctx.theme() == egui::Theme::Light);
@@ -1261,14 +971,7 @@ impl ScalarScopeApp {
         });
         ui.horizontal(|ui| {
             let color_label = ui.label("Series colors");
-            let names = [
-                "Default",
-                "Deuteranopia",
-                "Protanopia",
-                "Tritanopia",
-                "High contrast",
-                "Monochrome",
-            ];
+            let names = ["Default", "Deuteranopia", "Protanopia", "Tritanopia", "High contrast", "Monochrome"];
             let combo = egui::ComboBox::from_id_salt("color-vision")
                 .selected_text(names[usize::from(self.settings.color_vision.min(5))])
                 .show_ui(ui, |ui| {
@@ -1278,10 +981,7 @@ impl ScalarScopeApp {
                 });
             combo.response.labelled_by(color_label.id);
         });
-        ui.checkbox(
-            &mut self.settings.high_contrast,
-            "High contrast (when the series colors are Default)",
-        );
+        ui.checkbox(&mut self.settings.high_contrast, "High contrast (when the series colors are Default)");
         ui.add(egui::Slider::new(&mut self.settings.text_scale, 0.75..=2.0).text("Text scale"));
         ui.add_space(8.0);
         ui.heading("Keyboard");
@@ -1292,22 +992,14 @@ impl ScalarScopeApp {
         ui.add_space(8.0);
         ui.heading("Analysis");
         ui.label(RichText::new("Which samples count as anomalies, for the marks and ΔF. A stored review's caption says which rule made it.").color(paint.note));
-        ui.radio_value(
-            &mut self.settings.anomaly_rule,
-            0,
-            "More than 5 robust deviations (1.4826 × MAD) from the median (recommended)",
-        );
+        ui.radio_value(&mut self.settings.anomaly_rule, 0, "More than 5 robust deviations (1.4826 × MAD) from the median (recommended)");
         ui.radio_value(&mut self.settings.anomaly_rule, 1, "More than 3 standard deviations from the mean (the 2.0 rule; the spikes inflate the standard deviation)");
         ui.add_space(8.0);
         ui.heading("Recent files");
         ui.horizontal(|ui| {
             let mut limit = self.settings.recent_limit as u32;
             let keep_label = ui.label("Recent files to keep");
-            if ui
-                .add(egui::DragValue::new(&mut limit).range(1..=40))
-                .labelled_by(keep_label.id)
-                .changed()
-            {
+            if ui.add(egui::DragValue::new(&mut limit).range(1..=40)).labelled_by(keep_label.id).changed() {
                 self.settings.recent_limit = limit as usize;
             }
             if ui.button("Clear recent files").clicked() {
@@ -1329,10 +1021,7 @@ impl ScalarScopeApp {
         }
         ui.add_space(8.0);
         ui.heading("About");
-        ui.label(format!(
-            "ScalarScope {} (package 3.1.2.1, Microsoft Store 9P3HT1PHBKQK)",
-            env!("CARGO_PKG_VERSION")
-        ));
+        ui.label(format!("ScalarScope {} (package 3.1.2.1, Microsoft Store 9P3HT1PHBKQK)", env!("CARGO_PKG_VERSION")));
         ui.label(RichText::new("Privacy: ScalarScope reads only the files you open and writes only the bundles you save and its own settings and history in its package folder. It sends nothing anywhere: no account, no telemetry, no analytics.").color(paint.note));
         ui.horizontal(|ui| {
             ui.hyperlink_to("Report an issue", ISSUES_URL);
@@ -1359,76 +1048,37 @@ impl ScalarScopeApp {
                     _ => paint.note,
                 };
                 let open = self.why.as_deref() == Some(tile.symbol.as_str());
-                let text = RichText::new(format!(
-                    "{} {} · {}",
-                    tile.symbol, tile.status, tile.headline
-                ))
-                .color(color);
-                if ui
-                    .selectable_label(open, text)
-                    .on_hover_text("Why did this fire, or not?")
-                    .clicked()
-                {
-                    self.why = if open {
-                        None
-                    } else {
-                        Some(tile.symbol.clone())
-                    };
+                let text = RichText::new(format!("{} {} · {}", tile.symbol, tile.status, tile.headline)).color(color);
+                if ui.selectable_label(open, text).on_hover_text("Why did this fire, or not?").clicked() {
+                    self.why = if open { None } else { Some(tile.symbol.clone()) };
                 }
             }
         });
         for line in caveat_lines(explanations) {
             ui.label(RichText::new(line).color(paint.note));
         }
-        let Some(tile) = explanations
-            .iter()
-            .find(|tile| Some(tile.symbol.as_str()) == self.why.as_deref())
-        else {
+        let Some(tile) = explanations.iter().find(|tile| Some(tile.symbol.as_str()) == self.why.as_deref()) else {
             return;
         };
         egui::Frame::group(ui.style()).show(ui, |ui| {
             ui.set_width(ui.available_width());
-            ui.label(
-                RichText::new(format!(
-                    "{} {}: {}",
-                    tile.symbol, tile.status, tile.headline
-                ))
-                .color(self.paint.text)
-                .strong(),
-            );
+            ui.label(RichText::new(format!("{} {}: {}", tile.symbol, tile.status, tile.headline)).color(self.paint.text).strong());
             if let Some(caveat) = &tile.caveat {
                 ui.add(egui::Label::new(RichText::new(caveat).color(paint.mark)).wrap());
             }
             ui.add(egui::Label::new(RichText::new(&tile.why).color(paint.note)).wrap());
-            egui::Grid::new(format!("why-{}", tile.symbol))
-                .num_columns(2)
-                .show(ui, |ui| {
-                    for [name, value] in &tile.parameters {
-                        ui.label(RichText::new(name).color(paint.note));
-                        ui.label(value);
-                        ui.end_row();
-                    }
-                });
+            egui::Grid::new(format!("why-{}", tile.symbol)).num_columns(2).show(ui, |ui| {
+                for [name, value] in &tile.parameters {
+                    ui.label(RichText::new(name).color(paint.note));
+                    ui.label(value);
+                    ui.end_row();
+                }
+            });
             ui.horizontal(|ui| {
                 if ui.button("Copy finding").clicked() {
-                    let parameters: Vec<String> = tile
-                        .parameters
-                        .iter()
-                        .map(|[name, value]| format!("{name}: {value}"))
-                        .collect();
-                    let caveat = tile
-                        .caveat
-                        .as_deref()
-                        .map(|line| format!("{line}\n"))
-                        .unwrap_or_default();
-                    ui.ctx().copy_text(format!(
-                        "{} {}: {}\n{caveat}{}\n{}",
-                        tile.symbol,
-                        tile.status,
-                        tile.headline,
-                        tile.why,
-                        parameters.join("\n")
-                    ));
+                    let parameters: Vec<String> = tile.parameters.iter().map(|[name, value]| format!("{name}: {value}")).collect();
+                    let caveat = tile.caveat.as_deref().map(|line| format!("{line}\n")).unwrap_or_default();
+                    ui.ctx().copy_text(format!("{} {}: {}\n{caveat}{}\n{}", tile.symbol, tile.status, tile.headline, tile.why, parameters.join("\n")));
                 }
                 if let Some(anchor) = &tile.anchor {
                     if ui.button("Show me").clicked() {
@@ -1440,8 +1090,7 @@ impl ScalarScopeApp {
                             "warmup" => View::Warmup,
                             _ => View::Series,
                         };
-                        self.highlight =
-                            (anchor.view == "series").then_some((anchor.from, anchor.to));
+                        self.highlight = (anchor.view == "series").then_some((anchor.from, anchor.to));
                     }
                 }
                 if ui.button("Close").clicked() {
@@ -1467,9 +1116,7 @@ impl ScalarScopeApp {
             .chain(&review.right_cdf)
             .map(|(x, _)| *x)
             .filter(|x| x.is_finite())
-            .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), x| {
-                (lo.min(x), hi.max(x))
-            });
+            .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), x| (lo.min(x), hi.max(x)));
         let mut moved = None;
         Plot::new("distribution")
             .height(320.0)
@@ -1478,24 +1125,9 @@ impl ScalarScopeApp {
             .x_axis_label("latency_ms")
             .y_axis_label("empirical CDF")
             .show(ui, |plot| {
-                plot.line(series_line(
-                    "A distribution",
-                    paint.left,
-                    cdf_points(&review.left_cdf),
-                    false,
-                ));
-                plot.line(series_line(
-                    "B distribution",
-                    paint.right,
-                    cdf_points(&review.right_cdf),
-                    true,
-                ));
-                plot.vline(
-                    VLine::new("threshold", threshold)
-                        .color(paint.mark)
-                        .width(1.5)
-                        .style(LineStyle::dotted_dense()),
-                );
+                plot.line(series_line("A distribution", paint.left, cdf_points(&review.left_cdf), false));
+                plot.line(series_line("B distribution", paint.right, cdf_points(&review.right_cdf), true));
+                plot.vline(VLine::new("threshold", threshold).color(paint.mark).width(1.5).style(LineStyle::dotted_dense()));
                 let response = plot.response();
                 if response.clicked() || response.dragged() {
                     moved = plot.pointer_coordinate().map(|point| point.x);
@@ -1522,21 +1154,13 @@ impl ScalarScopeApp {
                 if response.changed() {
                     self.threshold = Some(editable);
                 }
-                let dec = ui
-                    .button("−")
-                    .on_hover_text("Decrease threshold by one step");
-                ui.ctx().accesskit_node_builder(dec.id, |builder| {
-                    builder.set_label("Decrease threshold")
-                });
+                let dec = ui.button("−").on_hover_text("Decrease threshold by one step");
+                ui.ctx().accesskit_node_builder(dec.id, |builder| builder.set_label("Decrease threshold"));
                 if dec.clicked() {
                     self.threshold = Some((editable - step).max(low));
                 }
-                let inc = ui
-                    .button("+")
-                    .on_hover_text("Increase threshold by one step");
-                ui.ctx().accesskit_node_builder(inc.id, |builder| {
-                    builder.set_label("Increase threshold")
-                });
+                let inc = ui.button("+").on_hover_text("Increase threshold by one step");
+                ui.ctx().accesskit_node_builder(inc.id, |builder| builder.set_label("Increase threshold"));
                 if inc.clicked() {
                     self.threshold = Some((editable + step).min(high));
                 }
@@ -1553,8 +1177,7 @@ impl ScalarScopeApp {
         });
         let threshold = self.threshold.or(review.left_p95).unwrap_or(0.0);
         let share = |values: &[Option<f64>]| {
-            views::exceedance(values, threshold)
-                .map_or("none".to_string(), |share| format!("{:.1}%", share * 100.0))
+            views::exceedance(values, threshold).map_or("none".to_string(), |share| format!("{:.1}%", share * 100.0))
         };
         ui.label(
             RichText::new(format!(
@@ -1565,16 +1188,10 @@ impl ScalarScopeApp {
             .color(self.paint.text),
         );
         let (left_dots, right_dots) = self.plots.dots.get_or_insert_with(|| {
-            (
-                views::quantile_strip(&review.left),
-                views::quantile_strip(&review.right),
-            )
+            (views::quantile_strip(&review.left), views::quantile_strip(&review.right))
         });
         if !left_dots.is_empty() && !right_dots.is_empty() {
-            ui.label(
-                RichText::new("Quantile dots: each dot is 5% of the samples in this window.")
-                    .color(paint.note),
-            );
+            ui.label(RichText::new("Quantile dots: each dot is 5% of the samples in this window.").color(paint.note));
             Plot::new("quantile-dots")
                 .height(90.0)
                 .allow_drag(false)
@@ -1583,18 +1200,9 @@ impl ScalarScopeApp {
                 .include_y(1.5)
                 .x_axis_label("latency_ms")
                 .show(ui, |plot| {
-                    let row =
-                        |dots: &[f64], y: f64| dots.iter().map(|dot| [*dot, y]).collect::<Vec<_>>();
-                    plot.points(
-                        Points::new("A dots", PlotPoints::new(row(left_dots, 1.0)))
-                            .color(paint.left)
-                            .radius(4.0),
-                    );
-                    plot.points(
-                        Points::new("B dots", PlotPoints::new(row(right_dots, 0.0)))
-                            .color(paint.right)
-                            .radius(4.0),
-                    );
+                    let row = |dots: &[f64], y: f64| dots.iter().map(|dot| [*dot, y]).collect::<Vec<_>>();
+                    plot.points(Points::new("A dots", PlotPoints::new(row(left_dots, 1.0))).color(paint.left).radius(4.0));
+                    plot.points(Points::new("B dots", PlotPoints::new(row(right_dots, 0.0))).color(paint.right).radius(4.0));
                 });
         }
     }
@@ -1613,21 +1221,13 @@ fn percentile_marks(input: egui_plot::GridInput) -> Vec<egui_plot::GridMark> {
         .into_iter()
         .map(views::nines)
         .filter(|value| *value >= input.bounds.0 && *value <= input.bounds.1)
-        .map(|value| egui_plot::GridMark {
-            value,
-            step_size: 1.0,
-        })
+        .map(|value| egui_plot::GridMark { value, step_size: 1.0 })
         .collect()
 }
 
 fn draw_difference(ui: &mut egui::Ui, review: &InferenceReview, paint: Paint) {
     if review.difference.is_empty() {
-        ui.label(
-            RichText::new(
-                "No percentile has enough steady samples on both sides for a difference.",
-            )
-            .color(paint.note),
-        );
+        ui.label(RichText::new("No percentile has enough steady samples on both sides for a difference.").color(paint.note));
         return;
     }
     ui.label(
@@ -1641,32 +1241,13 @@ fn draw_difference(ui: &mut egui::Ui, review: &InferenceReview, paint: Paint) {
         .x_grid_spacer(percentile_marks)
         .x_axis_formatter(|mark, _| percentile_label(mark.value))
         .show(ui, |plot| {
-            plot.hline(
-                HLine::new("no difference", 0.0)
-                    .color(paint.note)
-                    .width(1.0),
-            );
+            plot.hline(HLine::new("no difference", 0.0).color(paint.note).width(1.0));
             for point in &review.difference {
                 let x = views::nines(point.probability);
-                plot.line(
-                    Line::new(
-                        "interval",
-                        PlotPoints::new(vec![[x, point.low], [x, point.high]]),
-                    )
-                    .color(paint.right)
-                    .width(3.0),
-                );
+                plot.line(Line::new("interval", PlotPoints::new(vec![[x, point.low], [x, point.high]])).color(paint.right).width(3.0));
             }
-            let estimates: Vec<[f64; 2]> = review
-                .difference
-                .iter()
-                .map(|point| [views::nines(point.probability), point.estimate])
-                .collect();
-            plot.points(
-                Points::new("B − A", PlotPoints::new(estimates))
-                    .color(paint.mark)
-                    .radius(5.0),
-            );
+            let estimates: Vec<[f64; 2]> = review.difference.iter().map(|point| [views::nines(point.probability), point.estimate]).collect();
+            plot.points(Points::new("B − A", PlotPoints::new(estimates)).color(paint.mark).radius(5.0));
         });
 }
 
@@ -1695,32 +1276,18 @@ fn draw_warmup(ui: &mut egui::Ui, review: &InferenceReview, paint: Paint) {
         RichText::new("Each run from its first sample. The shaded stretch is where it settles: a range when it is detected, one step when the file states it.")
             .color(paint.note),
     );
-    let full = |lead: &[f64], window: &[Option<f64>]| -> Vec<Option<f64>> {
-        lead.iter()
-            .map(|value| Some(*value))
-            .chain(window.iter().copied())
-            .collect()
-    };
-    let (left, right) = (
-        full(&review.left_lead, &review.left),
-        full(&review.right_lead, &review.right),
-    );
+    let full = |lead: &[f64], window: &[Option<f64>]| -> Vec<Option<f64>> { lead.iter().map(|value| Some(*value)).chain(window.iter().copied()).collect() };
+    let (left, right) = (full(&review.left_lead, &review.left), full(&review.right_lead, &review.right));
     Plot::new("warmup")
         .height(360.0)
         .legend(egui_plot::Legend::default())
         .x_axis_label("sample from the run's first")
         .y_axis_label("ms")
         .show(ui, |plot| {
-            for (name, color, settle) in [
-                ("A settles", paint.left, review.left_settle),
-                ("B settles", paint.right, review.right_settle),
-            ] {
+            for (name, color, settle) in [("A settles", paint.left, review.left_settle), ("B settles", paint.right, review.right_settle)] {
                 if let Some((low, high)) = settle {
                     let fill = Color32::from_rgba_unmultiplied(color.r(), color.g(), color.b(), 50);
-                    plot.span(
-                        egui_plot::Span::new(name, low as f64..=high.max(low) as f64 + 0.5)
-                            .fill(fill),
-                    );
+                    plot.span(egui_plot::Span::new(name, low as f64..=high.max(low) as f64 + 0.5).fill(fill));
                 }
             }
             plot.line(series_line("A", paint.left, value_points(&left), false));
@@ -1737,10 +1304,7 @@ fn draw_heat_maps(ui: &mut egui::Ui, review: &InferenceReview, paint: Paint) {
         RichText::new("Where the samples fall, step by step. Each column is that stretch's own distribution; the scale is shared, and samples outside p0.5–p99.5 sit on the edge rows.")
             .color(paint.note),
     );
-    for (name, color, values) in [
-        ("A", paint.left, &review.left),
-        ("B", paint.right, &review.right),
-    ] {
+    for (name, color, values) in [("A", paint.left, &review.left), ("B", paint.right, &review.right)] {
         ui.label(RichText::new(name).color(color));
         Plot::new(format!("heat-{name}"))
             .height(160.0)
@@ -1751,19 +1315,9 @@ fn draw_heat_maps(ui: &mut egui::Ui, review: &InferenceReview, paint: Paint) {
             .show(ui, |plot| {
                 for cell in views::heat_cells(values, range) {
                     let alpha = (40.0 + 215.0 * cell.share).round() as u8;
-                    let fill =
-                        Color32::from_rgba_unmultiplied(color.r(), color.g(), color.b(), alpha);
-                    let corners = vec![
-                        [cell.x0, cell.y0],
-                        [cell.x1, cell.y0],
-                        [cell.x1, cell.y1],
-                        [cell.x0, cell.y1],
-                    ];
-                    plot.polygon(
-                        Polygon::new(name, PlotPoints::new(corners))
-                            .fill_color(fill)
-                            .stroke(egui::Stroke::new(0.0, color)),
-                    );
+                    let fill = Color32::from_rgba_unmultiplied(color.r(), color.g(), color.b(), alpha);
+                    let corners = vec![[cell.x0, cell.y0], [cell.x1, cell.y0], [cell.x1, cell.y1], [cell.x0, cell.y1]];
+                    plot.polygon(Polygon::new(name, PlotPoints::new(corners)).fill_color(fill).stroke(egui::Stroke::new(0.0, color)));
                 }
             });
     }
@@ -1778,33 +1332,16 @@ fn draw_training(ui: &mut egui::Ui, review: &TrainingReview, paint: Paint) {
         .x_axis_label("stored sample")
         .y_axis_label("training loss")
         .show(ui, |plot| {
-            plot.line(series_line(
-                &review.left.run_id,
-                paint.left,
-                plain_points(&review.left.loss),
-                false,
-            ));
-            plot.line(series_line(
-                &review.right.run_id,
-                paint.right,
-                plain_points(&review.right.loss),
-                true,
-            ));
+            plot.line(series_line(&review.left.run_id, paint.left, plain_points(&review.left.loss), false));
+            plot.line(series_line(&review.right.run_id, paint.right, plain_points(&review.right.loss), true));
         });
     ui.add_space(6.0);
     ui.label(RichText::new(&review.caption).color(paint.note));
 }
 
 fn series_line(name: &str, color: Color32, points: Vec<[f64; 2]>, dashed: bool) -> Line<'static> {
-    let style = if dashed {
-        LineStyle::dashed_loose()
-    } else {
-        LineStyle::Solid
-    };
-    Line::new(name, PlotPoints::new(points))
-        .color(color)
-        .width(2.0)
-        .style(style)
+    let style = if dashed { LineStyle::dashed_loose() } else { LineStyle::Solid };
+    Line::new(name, PlotPoints::new(points)).color(color).width(2.0).style(style)
 }
 
 fn value_points(values: &[Option<f64>]) -> Vec<[f64; 2]> {
@@ -1816,24 +1353,16 @@ fn value_points(values: &[Option<f64>]) -> Vec<[f64; 2]> {
 }
 
 fn plain_points(values: &[f64]) -> Vec<[f64; 2]> {
-    values
-        .iter()
-        .enumerate()
-        .map(|(index, sample)| [index as f64, *sample])
-        .collect()
+    values.iter().enumerate().map(|(index, sample)| [index as f64, *sample]).collect()
 }
 
 fn cdf_points(points: &[(f64, f64)]) -> Vec<[f64; 2]> {
-    points
-        .iter()
-        .map(|(value, probability)| [*value, *probability])
-        .collect()
+    points.iter().map(|(value, probability)| [*value, *probability]).collect()
 }
 
 /// The x of a sample index: its elapsed seconds when the axis is time, else the index.
 fn x_of(index: usize, xs: Option<&[f64]>) -> f64 {
-    xs.and_then(|xs| xs.get(index).copied())
-        .unwrap_or(index as f64)
+    xs.and_then(|xs| xs.get(index).copied()).unwrap_or(index as f64)
 }
 
 /// Points whose x is a sample index, moved onto the elapsed-time axis when there is one.
@@ -1841,22 +1370,13 @@ fn at_x(points: Vec<[f64; 2]>, xs: Option<&[f64]>) -> Vec<[f64; 2]> {
     if xs.is_none() {
         return points;
     }
-    points
-        .into_iter()
-        .map(|[x, y]| [x_of(x.max(0.0) as usize, xs), y])
-        .collect()
+    points.into_iter().map(|[x, y]| [x_of(x.max(0.0) as usize, xs), y]).collect()
 }
 
 fn mark_coords(values: &[Option<f64>], marks: &[usize]) -> Vec<[f64; 2]> {
     marks
         .iter()
-        .filter_map(|index| {
-            values
-                .get(*index)
-                .copied()
-                .flatten()
-                .map(|sample| [*index as f64, sample])
-        })
+        .filter_map(|index| values.get(*index).copied().flatten().map(|sample| [*index as f64, sample]))
         .collect()
 }
 
@@ -1870,12 +1390,7 @@ fn band_polygons(band: &[Option<Band>]) -> Vec<Vec<[f64; 2]>> {
                 return None;
             };
             let (x, x_next) = (index as f64, (index + 1) as f64);
-            Some(vec![
-                [x, here.low],
-                [x_next, next.low],
-                [x_next, next.high],
-                [x, here.high],
-            ])
+            Some(vec![[x, here.low], [x_next, next.low], [x_next, next.high], [x, here.high]])
         })
         .collect()
 }
@@ -1913,14 +1428,8 @@ impl ScalarScopeApp {
         };
         let key = format!("{left_path}|{right_path}|{alignment}|{}", deltas.join(","));
         // Side B's fingerprints and measures, for the history view.
-        let (fingerprints, measures) = match (pair, self.right.as_ref().map(|loaded| &loaded.side))
-        {
-            (Pair::Inference(_), Some(crate::open::Side::Inference(run))) => {
-                crate::trends::entry_facts(
-                    run,
-                    crate::stats::AnomalyRule::from_code(self.settings.anomaly_rule),
-                )
-            }
+        let (fingerprints, measures) = match (pair, self.right.as_ref().map(|loaded| &loaded.side)) {
+            (Pair::Inference(_), Some(crate::open::Side::Inference(run))) => crate::trends::entry_facts(run, crate::stats::AnomalyRule::from_code(self.settings.anomaly_rule)),
             _ => (None, None),
         };
         if key == self.sitting_key {
@@ -2005,18 +1514,12 @@ impl ScalarScopeApp {
         }
         ui.label(RichText::new("Recent").color(self.paint.mark));
         if self.recent.is_empty() {
-            ui.label(
-                RichText::new("No reviews in this package folder yet.").color(self.paint.note),
-            );
+            ui.label(RichText::new("No reviews in this package folder yet.").color(self.paint.note));
         } else {
-            let selected = self
-                .recent
-                .iter()
-                .find(|entry| {
-                    let label = format!("{}   {}", entry.title(), entry.subtitle());
-                    ui.button(label).clicked()
-                })
-                .cloned();
+            let selected = self.recent.iter().find(|entry| {
+                let label = format!("{}   {}", entry.title(), entry.subtitle());
+                ui.button(label).clicked()
+            }).cloned();
             if let Some(entry) = selected {
                 self.reopen(&entry);
             }
@@ -2030,31 +1533,18 @@ impl ScalarScopeApp {
             return;
         }
         let stale = self.file_presence.as_ref().is_none_or(|(at, paths)| {
-            at.elapsed().as_secs() >= 2
-                || !paths
-                    .iter()
-                    .map(|(path, _)| path)
-                    .eq(self.files.iter().map(|file| &file.path))
+            at.elapsed().as_secs() >= 2 || !paths.iter().map(|(path, _)| path).eq(self.files.iter().map(|file| &file.path))
         });
         if stale {
-            let paths = self
-                .files
-                .iter()
-                .map(|file| (file.path.clone(), Path::new(&file.path).is_file()))
-                .collect();
+            let paths = self.files.iter().map(|file| (file.path.clone(), Path::new(&file.path).is_file())).collect();
             self.file_presence = Some((std::time::Instant::now(), paths));
         }
-        let Some((_, paths)) = &self.file_presence else {
-            return;
-        };
+        let Some((_, paths)) = &self.file_presence else { return };
         let missing = paths.iter().filter(|(_, exists)| !exists).count();
         ui.add_space(8.0);
         ui.label(RichText::new("Files").color(self.paint.mark));
         if missing > 0 {
-            ui.label(
-                RichText::new(format!("{missing} saved files are not on this machine."))
-                    .color(self.paint.note),
-            );
+            ui.label(RichText::new(format!("{missing} saved files are not on this machine.")).color(self.paint.note));
         }
         let mut selected = None;
         for (file, (_, exists)) in self.files.iter().zip(paths) {
@@ -2130,11 +1620,7 @@ impl ScalarScopeApp {
     fn reopen(&mut self, entry: &LogEntry) {
         // A recent review is a whole comparison, so it opens on Compare.
         self.page = Page::Compare;
-        if let Some(path) = entry
-            .bundle_path
-            .as_deref()
-            .filter(|path| !path.trim().is_empty())
-        {
+        if let Some(path) = entry.bundle_path.as_deref().filter(|path| !path.trim().is_empty()) {
             match bundle::open_file(Path::new(path)) {
                 Ok(opened) => {
                     self.opened = Some(opened);
@@ -2144,13 +1630,11 @@ impl ScalarScopeApp {
                 Err(error) => self.note = error,
             }
         }
-        if let (Some(left), Some(right)) = (entry.left_path.as_deref(), entry.right_path.as_deref())
-        {
+        if let (Some(left), Some(right)) = (entry.left_path.as_deref(), entry.right_path.as_deref()) {
             match (open_path(Path::new(left)), open_path(Path::new(right))) {
                 (Ok(left_loaded), Ok(right_loaded)) => {
                     self.opened = None;
-                    let remembered = self.remember_opened_file(&left_loaded)
-                        && self.remember_opened_file(&right_loaded);
+                    let remembered = self.remember_opened_file(&left_loaded) && self.remember_opened_file(&right_loaded);
                     self.left = Some(left_loaded);
                     self.right = Some(right_loaded);
                     self.sitting_key.clear();
@@ -2203,63 +1687,16 @@ impl Paint {
                 Some("protanopia") => (hex_color("3399e6"), dark.right, dark.mark),
                 _ => (dark.left, dark.right, dark.mark),
             };
-            return Self {
-                left,
-                right,
-                mark,
-                ..dark
-            };
+            return Self { left, right, mark, ..dark };
         }
         let (left, right, mark, note, text) = match palette.label {
-            None => (
-                hex_color("0d736d"),
-                hex_color("b83240"),
-                hex_color("8a5800"),
-                hex_color("4f5566"),
-                hex_color("15171c"),
-            ),
-            Some("deuteranopia") => (
-                hex_color("0066a3"),
-                hex_color("ad4b14"),
-                hex_color("006b8f"),
-                hex_color("4f5566"),
-                hex_color("15171c"),
-            ),
-            Some("protanopia") => (
-                hex_color("0066a3"),
-                hex_color("7a6800"),
-                hex_color("006b8f"),
-                hex_color("4f5566"),
-                hex_color("15171c"),
-            ),
-            Some("tritanopia") => (
-                hex_color("b81d57"),
-                hex_color("007366"),
-                hex_color("ad4b14"),
-                hex_color("4f5566"),
-                hex_color("15171c"),
-            ),
-            Some("high contrast") => (
-                hex_color("005f87"),
-                hex_color("b00020"),
-                hex_color("6a1b9a"),
-                hex_color("333845"),
-                hex_color("000000"),
-            ),
-            Some("monochrome") => (
-                hex_color("000000"),
-                hex_color("555555"),
-                hex_color("6b6b6b"),
-                hex_color("4f5566"),
-                hex_color("15171c"),
-            ),
-            _ => (
-                hex_color("0d736d"),
-                hex_color("b83240"),
-                hex_color("8a5800"),
-                hex_color("4f5566"),
-                hex_color("15171c"),
-            ),
+            None => (hex_color("0d736d"), hex_color("b83240"), hex_color("8a5800"), hex_color("4f5566"), hex_color("15171c")),
+            Some("deuteranopia") => (hex_color("0066a3"), hex_color("ad4b14"), hex_color("006b8f"), hex_color("4f5566"), hex_color("15171c")),
+            Some("protanopia") => (hex_color("0066a3"), hex_color("7a6800"), hex_color("006b8f"), hex_color("4f5566"), hex_color("15171c")),
+            Some("tritanopia") => (hex_color("b81d57"), hex_color("007366"), hex_color("ad4b14"), hex_color("4f5566"), hex_color("15171c")),
+            Some("high contrast") => (hex_color("005f87"), hex_color("b00020"), hex_color("6a1b9a"), hex_color("333845"), hex_color("000000")),
+            Some("monochrome") => (hex_color("000000"), hex_color("555555"), hex_color("6b6b6b"), hex_color("4f5566"), hex_color("15171c")),
+            _ => (hex_color("0d736d"), hex_color("b83240"), hex_color("8a5800"), hex_color("4f5566"), hex_color("15171c")),
         };
         Self {
             left,

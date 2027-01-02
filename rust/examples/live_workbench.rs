@@ -20,50 +20,26 @@ fn fixtures() -> PathBuf {
 }
 
 fn inference(path: &Path) -> InferenceRun {
-    match open_path(path)
-        .unwrap_or_else(|error| panic!("{}: {error}", path.display()))
-        .side
-    {
+    match open_path(path).unwrap_or_else(|error| panic!("{}: {error}", path.display())).side {
         Side::Inference(run) => run,
         _ => panic!("not an inference run"),
     }
 }
 
 fn session(port: u16, name: &str, runs: Vec<InferenceRun>, your_call: &str, out: &Path) {
-    let bench = Workbench::new(
-        board(runs, AnomalyRule::Mad),
-        Vec::new(),
-        Vec::new(),
-        "2026-10-06",
-    );
+    let bench = Workbench::new(board(runs, AnomalyRule::Mad), Vec::new(), Vec::new(), "2026-10-06");
     let started = Instant::now();
-    let reply = start_bench_on(port, bench)
-        .recv_timeout(Duration::from_secs(1800))
-        .expect("the session did not answer within 30 minutes");
+    let reply = start_bench_on(port, bench).recv_timeout(Duration::from_secs(1800)).expect("the session did not answer within 30 minutes");
     match reply {
-        BenchReply::Done {
-            model,
-            digest,
-            bench,
-            stopped,
-        } => {
+        BenchReply::Done { model, digest, bench, stopped } => {
             let mut record = session_record(&model, digest.as_deref(), &stopped, your_call, &bench);
             record["session"] = serde_json::json!(name);
             record["seconds"] = serde_json::json!(started.elapsed().as_secs());
             let file = out.join(format!("workbench-{name}.json"));
             std::fs::write(&file, serde_json::to_string_pretty(&record).unwrap() + "\n").unwrap();
-            println!(
-                "{name}: {model} {digest:?}, {stopped} ({} s), {} calls",
-                started.elapsed().as_secs(),
-                bench.steps.len()
-            );
+            println!("{name}: {model} {digest:?}, {stopped} ({} s), {} calls", started.elapsed().as_secs(), bench.steps.len());
             for step in &bench.steps {
-                println!(
-                    "  > {} {}\n    {}",
-                    step.tool,
-                    step.args,
-                    step.result.replace('\n', "\n    ")
-                );
+                println!("  > {} {}\n    {}", step.tool, step.args, step.result.replace('\n', "\n    "));
             }
             println!("  proposed: {}", record["proposed"]);
             println!("  note: {:?} (dropped: {})", bench.note, bench.note_dropped);
@@ -74,24 +50,15 @@ fn session(port: u16, name: &str, runs: Vec<InferenceRun>, your_call: &str, out:
 
 fn main() {
     let mut args = std::env::args().skip(1);
-    let port: u16 = args
-        .next()
-        .and_then(|port| port.parse().ok())
-        .expect("usage: live_workbench <port> <output folder>");
-    let out = PathBuf::from(
-        args.next()
-            .expect("usage: live_workbench <port> <output folder>"),
-    );
+    let port: u16 = args.next().and_then(|port| port.parse().ok()).expect("usage: live_workbench <port> <output folder>");
+    let out = PathBuf::from(args.next().expect("usage: live_workbench <port> <output folder>"));
     std::fs::create_dir_all(&out).unwrap();
 
     let golden = fixtures().join("InferenceOptimization");
     session(
         port,
         "golden-pair",
-        vec![
-            inference(&golden.join("baseline_tfrt_runtrace.json")),
-            inference(&golden.join("optimized_tfrt_runtrace.json")),
-        ],
+        vec![inference(&golden.join("baseline_tfrt_runtrace.json")), inference(&golden.join("optimized_tfrt_runtrace.json"))],
         "These two files record no knobs, so I expect nothing about a knob can be settled here.",
         &out,
     );
@@ -99,16 +66,8 @@ fn main() {
     let mut knob_runs = Vec::new();
     for batch in [1, 4, 8] {
         for seed in 1..=3 {
-            knob_runs.push(inference(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
-                format!("tests/fixtures/workbench/batch{batch}_seed{seed}_runtrace.json"),
-            )));
+            knob_runs.push(inference(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(format!("tests/fixtures/workbench/batch{batch}_seed{seed}_runtrace.json"))));
         }
     }
-    session(
-        port,
-        "knob-folder",
-        knob_runs,
-        "I expect a larger batch to raise p50 and to make the tail heavier.",
-        &out,
-    );
+    session(port, "knob-folder", knob_runs, "I expect a larger batch to raise p50 and to make the tail heavier.", &out);
 }

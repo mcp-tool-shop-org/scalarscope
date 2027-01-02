@@ -13,13 +13,7 @@ use serde_json::Value;
 /// 2.0's file size limit for a geometry export.
 pub const MAX_BYTES: usize = 100 * 1024 * 1024;
 /// The five dimensions 2.0 knew by name, in its order.
-pub const DOTNET_DIMENSIONS: [&str; 5] = [
-    "correctness",
-    "coherence",
-    "calibration",
-    "tradeoffs",
-    "clarity",
-];
+pub const DOTNET_DIMENSIONS: [&str; 5] = ["correctness", "coherence", "calibration", "tradeoffs", "clarity"];
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct GeometryRun {
@@ -87,9 +81,7 @@ impl RunMetadata {
 
     /// `Some(source)` when the export says its scores repeat (`replayed` or `fixed_per_item`).
     pub fn repeated_scores(&self) -> Option<&str> {
-        self.scalar_source
-            .as_deref()
-            .filter(|source| *source == "replayed" || *source == "fixed_per_item")
+        self.scalar_source.as_deref().filter(|source| *source == "replayed" || *source == "fixed_per_item")
     }
 }
 
@@ -226,11 +218,7 @@ impl GeometryRun {
         if !self.scalars.dimensions.is_empty() {
             return self.scalars.dimensions.clone();
         }
-        self.scalars
-            .values
-            .first()
-            .map(|step| step.scores.keys().cloned().collect())
-            .unwrap_or_default()
+        self.scalars.values.first().map(|step| step.scores.keys().cloned().collect()).unwrap_or_default()
     }
 
     /// A display name: the run id, else the condition.
@@ -257,47 +245,26 @@ pub fn looks_like_geometry(value: &Value) -> bool {
 
 /// Parse and validate a geometry export with 2.0's errors and warnings.
 pub fn read(value: &Value) -> Result<Opened, String> {
-    let run: GeometryRun = serde_json::from_value(value.clone()).map_err(|error| {
-        format!("This geometry export does not have the expected fields. {error}")
-    })?;
+    let run: GeometryRun = serde_json::from_value(value.clone()).map_err(|error| format!("This geometry export does not have the expected fields. {error}"))?;
     let mut errors = Vec::new();
     if run.trajectory.timesteps.is_empty() {
         errors.push("Missing trajectory data - no timesteps found".to_string());
     }
-    if run
-        .trajectory
-        .timesteps
-        .first()
-        .is_some_and(|step| step.state_2d.len() < 2)
-    {
+    if run.trajectory.timesteps.first().is_some_and(|step| step.state_2d.len() < 2) {
         errors.push("Trajectory needs at least 2D coordinates (State2D)".to_string());
     }
     if run.metadata.run_id.trim().is_empty() && run.metadata.condition.trim().is_empty() {
         errors.push("Missing run metadata (run_id or condition)".to_string());
     }
     if !run.schema_version.is_empty() && run.schema_version.split('.').next() != Some("1") {
-        errors.push(format!(
-            "Schema version {} may not be fully compatible (expected 1.x)",
-            run.schema_version
-        ));
+        errors.push(format!("Schema version {} may not be fully compatible (expected 1.x)", run.schema_version));
     }
     if !errors.is_empty() {
-        return Err(format!(
-            "This geometry export cannot be read: {}",
-            errors.join("; ")
-        ));
+        return Err(format!("This geometry export cannot be read: {}", errors.join("; ")));
     }
     let mut warnings = Vec::new();
-    if run
-        .trajectory
-        .timesteps
-        .iter()
-        .any(|step| step.state_2d.iter().any(|value| !value.is_finite()))
-    {
-        warnings.push(
-            "Some trajectory values are NaN or Infinity - visualization may be incomplete"
-                .to_string(),
-        );
+    if run.trajectory.timesteps.iter().any(|step| step.state_2d.iter().any(|value| !value.is_finite())) {
+        warnings.push("Some trajectory values are NaN or Infinity - visualization may be incomplete".to_string());
     }
     if run.geometry.eigenvalues.is_empty() {
         warnings.push("No eigenvalue data - Eigen-Spectrum view will be empty".to_string());
@@ -308,25 +275,11 @@ pub fn read(value: &Value) -> Result<Opened, String> {
     if run.evaluators.professors.is_empty() {
         warnings.push("No evaluator vectors - professor arrows won't be shown".to_string());
     }
-    if let Some(axis) = run
-        .metadata
-        .step_axis
-        .as_deref()
-        .filter(|axis| !STEP_AXES.contains(axis))
-    {
-        warnings.push(format!(
-            "Unknown step_axis \"{axis}\" - steps are read as training time"
-        ));
+    if let Some(axis) = run.metadata.step_axis.as_deref().filter(|axis| !STEP_AXES.contains(axis)) {
+        warnings.push(format!("Unknown step_axis \"{axis}\" - steps are read as training time"));
     }
-    if let Some(source) = run
-        .metadata
-        .scalar_source
-        .as_deref()
-        .filter(|source| !SCALAR_SOURCES.contains(source))
-    {
-        warnings.push(format!(
-            "Unknown scalar_source \"{source}\" - scores are read as live"
-        ));
+    if let Some(source) = run.metadata.scalar_source.as_deref().filter(|source| !SCALAR_SOURCES.contains(source)) {
+        warnings.push(format!("Unknown scalar_source \"{source}\" - scores are read as live"));
     }
     Ok(Opened { run, warnings })
 }
@@ -336,9 +289,7 @@ mod tests {
     use super::*;
 
     fn sample(name: &str) -> Value {
-        let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../src/ScalarScope/Resources/Raw/Samples")
-            .join(name);
+        let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../src/ScalarScope/Resources/Raw/Samples").join(name);
         serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
     }
 
@@ -350,11 +301,7 @@ mod tests {
             let opened = read(&value).unwrap();
             let run = &opened.run;
             assert_eq!(run.trajectory.timesteps.len(), 11, "{name}");
-            assert_eq!(
-                run.dimension_names(),
-                DOTNET_DIMENSIONS.map(str::to_string).to_vec(),
-                "{name}"
-            );
+            assert_eq!(run.dimension_names(), DOTNET_DIMENSIONS.map(str::to_string).to_vec(), "{name}");
             assert_eq!(run.evaluators.professors.len(), 3);
             assert!(!run.failures.is_empty() || name.starts_with("correlated"));
             assert!(opened.warnings.is_empty(), "{name}: {:?}", opened.warnings);
@@ -372,16 +319,10 @@ mod tests {
         let opened = read(&value).unwrap();
         assert_eq!(opened.run.scalars.values[0].score("nuance"), 6.0);
         assert_eq!(opened.run.dimension_names(), vec!["reasoning", "nuance"]);
-        assert!(opened
-            .warnings
-            .iter()
-            .any(|warning| warning.contains("eigenvalue")));
+        assert!(opened.warnings.iter().any(|warning| warning.contains("eigenvalue")));
         let empty = serde_json::json!({"trajectory": {"timesteps": []}});
         let error = read(&empty).unwrap_err();
-        assert!(
-            error.contains("no timesteps") && error.contains("run_id or condition"),
-            "{error}"
-        );
+        assert!(error.contains("no timesteps") && error.contains("run_id or condition"), "{error}");
         let future = serde_json::json!({"schema_version": "2.0", "run_metadata": {"condition": "c"}, "trajectory": {"timesteps": [{"state_2d": [0.0, 0.0]}]}});
         assert!(read(&future).unwrap_err().contains("expected 1.x"));
     }

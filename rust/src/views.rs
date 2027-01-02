@@ -38,10 +38,7 @@ pub struct Segment {
 }
 
 fn supported(count: usize, probability: f64) -> bool {
-    matches!(
-        stats::quantile_support(count, probability),
-        Support::Ranks { .. }
-    )
+    matches!(stats::quantile_support(count, probability), Support::Ranks { .. })
 }
 
 /// B − A at each of [`DIFFERENCE_PROBABILITIES`] both sides can support. Each side is one or
@@ -51,17 +48,9 @@ pub fn difference(a: &[&[f64]], b: &[&[f64]]) -> Vec<DifferencePoint> {
     let (count_a, count_b) = (count(a), count(b));
     DIFFERENCE_PROBABILITIES
         .iter()
-        .filter(|probability| {
-            supported(count_a, **probability) && supported(count_b, **probability)
-        })
+        .filter(|probability| supported(count_a, **probability) && supported(count_b, **probability))
         .filter_map(|probability| {
-            let interval = stats::runs_interval(
-                a,
-                b,
-                *probability,
-                stats::Contrast::Difference,
-                stats::BOOTSTRAP_SEED,
-            )?;
+            let interval = stats::runs_interval(a, b, *probability, stats::Contrast::Difference, stats::BOOTSTRAP_SEED)?;
             Some(DifferencePoint {
                 probability: *probability,
                 estimate: interval.estimate,
@@ -81,12 +70,7 @@ pub fn nines(probability: f64) -> f64 {
 /// The percentile spectrum of a run: (nines, latency) from p0 up to the highest percentile its
 /// sample count supports, on a grid of tenth-nines.
 pub fn spectrum(values: &[Option<f64>]) -> Vec<[f64; 2]> {
-    let mut sorted: Vec<f64> = values
-        .iter()
-        .flatten()
-        .copied()
-        .filter(|value| value.is_finite())
-        .collect();
+    let mut sorted: Vec<f64> = values.iter().flatten().copied().filter(|value| value.is_finite()).collect();
     if sorted.is_empty() {
         return Vec::new();
     }
@@ -103,12 +87,7 @@ pub fn spectrum(values: &[Option<f64>]) -> Vec<[f64; 2]> {
 
 /// The share of samples above `threshold`.
 pub fn exceedance(values: &[Option<f64>], threshold: f64) -> Option<f64> {
-    let finite: Vec<f64> = values
-        .iter()
-        .flatten()
-        .copied()
-        .filter(|value| value.is_finite())
-        .collect();
+    let finite: Vec<f64> = values.iter().flatten().copied().filter(|value| value.is_finite()).collect();
     if finite.is_empty() {
         return None;
     }
@@ -117,12 +96,7 @@ pub fn exceedance(values: &[Option<f64>], threshold: f64) -> Option<f64> {
 
 /// [`STRIP_DOTS`] quantiles at the middle of each 5% slice: a quantile dotplot laid flat.
 pub fn quantile_strip(values: &[Option<f64>]) -> Vec<f64> {
-    let mut finite: Vec<f64> = values
-        .iter()
-        .flatten()
-        .copied()
-        .filter(|value| value.is_finite())
-        .collect();
+    let mut finite: Vec<f64> = values.iter().flatten().copied().filter(|value| value.is_finite()).collect();
     if finite.len() < STRIP_DOTS {
         return Vec::new();
     }
@@ -149,13 +123,7 @@ pub struct HeatCell {
 /// The latency range a pair of heat maps shares: p0.5 to p99.5 of both runs together, so one
 /// spike does not flatten every other cell.
 pub fn heat_range(a: &[Option<f64>], b: &[Option<f64>]) -> Option<(f64, f64)> {
-    let mut all: Vec<f64> = a
-        .iter()
-        .chain(b)
-        .flatten()
-        .copied()
-        .filter(|value| value.is_finite())
-        .collect();
+    let mut all: Vec<f64> = a.iter().chain(b).flatten().copied().filter(|value| value.is_finite()).collect();
     if all.len() < 2 {
         return None;
     }
@@ -180,11 +148,7 @@ pub fn heat_cells(values: &[Option<f64>], range: (f64, f64)) -> Vec<HeatCell> {
         let to = (column + 1) * n / columns;
         let mut counts = [0_usize; HEAT_ROWS];
         let mut total = 0;
-        for value in values[from..to]
-            .iter()
-            .flatten()
-            .filter(|value| value.is_finite())
-        {
+        for value in values[from..to].iter().flatten().filter(|value| value.is_finite()) {
             let row = (((value - low) / row_height).floor().max(0.0) as usize).min(HEAT_ROWS - 1);
             counts[row] += 1;
             total += 1;
@@ -207,12 +171,7 @@ pub fn heat_cells(values: &[Option<f64>], range: (f64, f64)) -> Vec<HeatCell> {
 
 /// A run's levels moved into the review window: `skip` samples were cut before it and it is
 /// `count` samples long. `starts` are segment starts over the whole run, the first is 0.
-pub fn window_segments(
-    latency_ms: &[f64],
-    starts: &[usize],
-    skip: usize,
-    count: usize,
-) -> Vec<Segment> {
+pub fn window_segments(latency_ms: &[f64], starts: &[usize], skip: usize, count: usize) -> Vec<Segment> {
     let n = latency_ms.len();
     starts
         .iter()
@@ -223,11 +182,7 @@ pub fn window_segments(
             if from >= to {
                 return None;
             }
-            let mut level: Vec<f64> = latency_ms[*start..end]
-                .iter()
-                .copied()
-                .filter(|value| value.is_finite())
-                .collect();
+            let mut level: Vec<f64> = latency_ms[*start..end].iter().copied().filter(|value| value.is_finite()).collect();
             let level = stats::quantile_unsorted(&mut level, 0.5)?;
             Some(Segment {
                 start: from - skip,
@@ -253,9 +208,7 @@ mod tests {
         let points = difference(&[&a], &[&b]);
         let probabilities: Vec<f64> = points.iter().map(|point| point.probability).collect();
         assert_eq!(probabilities, vec![0.5, 0.75, 0.9, 0.95, 0.99]);
-        assert!(points
-            .iter()
-            .all(|point| (point.estimate + 2.0).abs() < 1e-9 && point.low <= point.high));
+        assert!(points.iter().all(|point| (point.estimate + 2.0).abs() < 1e-9 && point.low <= point.high));
     }
 
     #[test]
@@ -301,11 +254,7 @@ mod tests {
         let range = heat_range(&values, &values).unwrap_or((9.0, 11.0));
         let cells = heat_cells(&values, (9.0, 11.0));
         for column in 0..HEAT_COLUMNS {
-            let share: f64 = cells
-                .iter()
-                .filter(|cell| cell.x0 == (column * 2) as f64)
-                .map(|cell| cell.share)
-                .sum();
+            let share: f64 = cells.iter().filter(|cell| cell.x0 == (column * 2) as f64).map(|cell| cell.share).sum();
             assert!((share - 1.0).abs() < 1e-9, "column {column}");
         }
         assert!(cells.iter().any(|cell| cell.y1 == 11.0 && cell.x0 == 4.0));
@@ -320,18 +269,7 @@ mod tests {
         let segments = window_segments(&latency, &[0, 30], 20, 60);
         assert_eq!(
             segments,
-            vec![
-                Segment {
-                    start: 0,
-                    end: 10,
-                    level: 20.0
-                },
-                Segment {
-                    start: 10,
-                    end: 60,
-                    level: 10.0
-                }
-            ]
+            vec![Segment { start: 0, end: 10, level: 20.0 }, Segment { start: 10, end: 60, level: 10.0 }]
         );
         assert!(window_segments(&latency, &[0, 30], 40, 10).len() == 1);
     }

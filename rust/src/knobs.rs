@@ -115,9 +115,7 @@ pub fn from_name(name: &str) -> Map<String, Value> {
 
 fn is_key(key: &str) -> bool {
     key.starts_with(|ch: char| ch.is_ascii_alphabetic())
-        && key
-            .chars()
-            .all(|ch| ch.is_ascii_alphanumeric() || ch == '_' || ch == '-')
+        && key.chars().all(|ch| ch.is_ascii_alphanumeric() || ch == '_' || ch == '-')
 }
 
 fn parse_value(text: &str) -> Value {

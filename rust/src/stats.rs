@@ -99,8 +99,7 @@ pub fn ratio_interval(a: &[f64], b: &[f64], probability: f64, seed: u64) -> Opti
     }
     let mut rng = Rng::new(seed ^ probability.to_bits());
     let (block_a, block_b) = (block_length(a.len()), block_length(b.len()));
-    let (mut resample_a, mut resample_b) =
-        (Vec::with_capacity(a.len()), Vec::with_capacity(b.len()));
+    let (mut resample_a, mut resample_b) = (Vec::with_capacity(a.len()), Vec::with_capacity(b.len()));
     let mut ratios = Vec::with_capacity(BOOTSTRAP_REPLICATES);
     for _ in 0..BOOTSTRAP_REPLICATES {
         block_resample(a, block_a, &mut rng, &mut resample_a);
@@ -129,16 +128,12 @@ pub fn difference_interval(a: &[f64], b: &[f64], probability: f64, seed: u64) ->
     let qb = quantile_unsorted(&mut b.to_vec(), probability)?;
     let mut rng = Rng::new(seed ^ probability.to_bits() ^ 0xD1FF);
     let (block_a, block_b) = (block_length(a.len()), block_length(b.len()));
-    let (mut resample_a, mut resample_b) =
-        (Vec::with_capacity(a.len()), Vec::with_capacity(b.len()));
+    let (mut resample_a, mut resample_b) = (Vec::with_capacity(a.len()), Vec::with_capacity(b.len()));
     let mut differences = Vec::with_capacity(BOOTSTRAP_REPLICATES);
     for _ in 0..BOOTSTRAP_REPLICATES {
         block_resample(a, block_a, &mut rng, &mut resample_a);
         block_resample(b, block_b, &mut rng, &mut resample_b);
-        if let (Some(ra), Some(rb)) = (
-            quantile_unsorted(&mut resample_a, probability),
-            quantile_unsorted(&mut resample_b, probability),
-        ) {
+        if let (Some(ra), Some(rb)) = (quantile_unsorted(&mut resample_a, probability), quantile_unsorted(&mut resample_b, probability)) {
             differences.push(rb - ra);
         }
     }
@@ -172,13 +167,7 @@ fn pooled_quantile(runs: &[&[f64]], probability: f64) -> Option<f64> {
 /// runs with replacement, block-resamples each drawn run, pools them, and takes the quantile, so
 /// the interval carries run-to-run variation as well as the variation within a run (Kalibera and
 /// Jones 2013). With one run per side it is exactly [`ratio_interval`] or [`difference_interval`].
-pub fn runs_interval(
-    a: &[&[f64]],
-    b: &[&[f64]],
-    probability: f64,
-    contrast: Contrast,
-    seed: u64,
-) -> Option<Interval> {
+pub fn runs_interval(a: &[&[f64]], b: &[&[f64]], probability: f64, contrast: Contrast, seed: u64) -> Option<Interval> {
     if a.len() == 1 && b.len() == 1 {
         return match contrast {
             Contrast::Ratio => ratio_interval(a[0], b[0], probability, seed),
@@ -192,10 +181,7 @@ pub fn runs_interval(
         Contrast::Ratio => (qa > 0.0).then(|| qb / qa),
         Contrast::Difference => Some(qb - qa),
     };
-    let estimate = combine(
-        pooled_quantile(a, probability)?,
-        pooled_quantile(b, probability)?,
-    )?;
+    let estimate = combine(pooled_quantile(a, probability)?, pooled_quantile(b, probability)?)?;
     let mut rng = Rng::new(seed ^ probability.to_bits() ^ 0x2E9_11CA7E);
     let draw = |runs: &[&[f64]], rng: &mut Rng| -> Option<f64> {
         let mut pooled = Vec::new();
@@ -339,12 +325,7 @@ pub fn binomial_upper_tail(n: usize, probability: f64, k: usize) -> f64 {
 /// Whether B's anomaly count is higher than A's beyond chance, given each side's sample count.
 /// Conditional on the total, B's count is binomial with B's share of the samples when the rates
 /// are equal; the one-sided p-value is that binomial's upper tail at B's count.
-pub fn more_anomalies(
-    count_a: usize,
-    samples_a: usize,
-    count_b: usize,
-    samples_b: usize,
-) -> Option<f64> {
+pub fn more_anomalies(count_a: usize, samples_a: usize, count_b: usize, samples_b: usize) -> Option<f64> {
     if count_b <= count_a * samples_b / samples_a.max(1) || samples_a + samples_b == 0 {
         return None;
     }
@@ -359,12 +340,7 @@ pub fn quantile_band(values: &[Option<f64>]) -> Vec<Option<Band>> {
         .map(|index| {
             let from = index.saturating_sub(BAND_RADIUS);
             let to = (index + BAND_RADIUS + 1).min(values.len());
-            let mut window: Vec<f64> = values[from..to]
-                .iter()
-                .flatten()
-                .copied()
-                .filter(|value| value.is_finite())
-                .collect();
+            let mut window: Vec<f64> = values[from..to].iter().flatten().copied().filter(|value| value.is_finite()).collect();
             if values[index].is_none() || window.len() < 5 {
                 return None;
             }
@@ -379,11 +355,7 @@ pub fn quantile_band(values: &[Option<f64>]) -> Vec<Option<Band>> {
 /// The median and a robust scale: 1.4826 × MAD, or 1.2533 × the mean absolute deviation when
 /// more than half the samples sit on the median and the MAD is 0.
 pub fn robust_center(values: &[f64]) -> Option<(f64, f64)> {
-    let mut sorted: Vec<f64> = values
-        .iter()
-        .copied()
-        .filter(|value| value.is_finite())
-        .collect();
+    let mut sorted: Vec<f64> = values.iter().copied().filter(|value| value.is_finite()).collect();
     if sorted.is_empty() {
         return None;
     }
@@ -412,12 +384,7 @@ fn median_sorted(sorted: &[f64]) -> f64 {
 /// Indices of samples more than [`MAD_LIMIT`] robust scales from the median. A constant
 /// series has none.
 pub fn mad_indices(values: &[Option<f64>]) -> Vec<usize> {
-    let finite: Vec<f64> = values
-        .iter()
-        .flatten()
-        .copied()
-        .filter(|value| value.is_finite())
-        .collect();
+    let finite: Vec<f64> = values.iter().flatten().copied().filter(|value| value.is_finite()).collect();
     let Some((median, scale)) = robust_center(&finite) else {
         return Vec::new();
     };
@@ -427,11 +394,7 @@ pub fn mad_indices(values: &[Option<f64>]) -> Vec<usize> {
     values
         .iter()
         .enumerate()
-        .filter_map(|(index, value)| {
-            value
-                .filter(|value| (value - median).abs() > MAD_LIMIT * scale)
-                .map(|_| index)
-        })
+        .filter_map(|(index, value)| value.filter(|value| (value - median).abs() > MAD_LIMIT * scale).map(|_| index))
         .collect()
 }
 
@@ -456,11 +419,7 @@ impl AnomalyRule {
     }
 
     pub fn from_code(code: u8) -> Self {
-        if code == 1 {
-            AnomalyRule::ThreeSigma
-        } else {
-            AnomalyRule::Mad
-        }
+        if code == 1 { AnomalyRule::ThreeSigma } else { AnomalyRule::Mad }
     }
 
     /// The rule in words, for the caption and the ΔF panel.
@@ -529,9 +488,7 @@ mod tests {
     #[test]
     fn the_same_run_twice_does_not_exclude_one() {
         let mut rng = Rng::new(11);
-        let a: Vec<f64> = (0..500)
-            .map(|_| 10.0 + (rng.next_u64() % 1000) as f64 / 500.0)
-            .collect();
+        let a: Vec<f64> = (0..500).map(|_| 10.0 + (rng.next_u64() % 1000) as f64 / 500.0).collect();
         let interval = ratio_interval(&a, &a, 0.9, BOOTSTRAP_SEED).unwrap();
         assert!(!interval.excludes(1.0), "{interval:?}");
     }
@@ -541,37 +498,22 @@ mod tests {
         let a: Vec<f64> = (0..300).map(|i| 10.0 + (i % 10) as f64 * 0.1).collect();
         let b: Vec<f64> = (0..300).map(|i| 10.0 + (i % 10) as f64 * 0.3).collect();
         let interval = spread_ratio_interval(&a, &b, BOOTSTRAP_SEED).unwrap();
-        assert!(
-            interval.estimate > 2.5 && interval.excludes(1.0),
-            "{interval:?}"
-        );
+        assert!(interval.estimate > 2.5 && interval.excludes(1.0), "{interval:?}");
         // The same proportional jitter at a lower level is the same relative spread.
         let scaled: Vec<f64> = a.iter().map(|value| value * 0.6).collect();
         let same = spread_ratio_interval(&a, &scaled, BOOTSTRAP_SEED).unwrap();
-        assert!(
-            (same.estimate - 1.0).abs() < 1e-9 && !same.excludes(1.0),
-            "{same:?}"
-        );
+        assert!((same.estimate - 1.0).abs() < 1e-9 && !same.excludes(1.0), "{same:?}");
         assert!(spread_ratio_interval(&[5.0; 20], &b, BOOTSTRAP_SEED).is_none());
     }
 
     #[test]
     fn order_statistic_support_matches_the_binomial_bound() {
         // The median of 100 samples: ranks 40 and 61 at 95% (the textbook interval).
-        assert_eq!(
-            quantile_support(100, 0.5),
-            Support::Ranks { low: 40, high: 61 }
-        );
+        assert_eq!(quantile_support(100, 0.5), Support::Ranks { low: 40, high: 61 });
         // p99 needs the maximum to bound it: 1 − 0.99^n ≥ 0.975, so n ≥ 368.
         assert_eq!(quantile_support(100, 0.99), Support::TooFew { needed: 368 });
-        assert!(matches!(
-            quantile_support(368, 0.99),
-            Support::Ranks { high: 368, .. }
-        ));
-        assert!(matches!(
-            quantile_support(2000, 0.99),
-            Support::Ranks { .. }
-        ));
+        assert!(matches!(quantile_support(368, 0.99), Support::Ranks { high: 368, .. }));
+        assert!(matches!(quantile_support(2000, 0.99), Support::Ranks { .. }));
         assert!(matches!(quantile_support(0, 0.5), Support::TooFew { .. }));
     }
 
@@ -595,21 +537,15 @@ mod tests {
         // Three runs per side whose levels differ from run to run by about 5%.
         let run = |level: f64, seed: u64| -> Vec<f64> {
             let mut rng = Rng::new(seed);
-            (0..300)
-                .map(|_| level * (1.0 + ((rng.next_u64() % 1000) as f64 / 1000.0 - 0.5) * 0.02))
-                .collect()
+            (0..300).map(|_| level * (1.0 + ((rng.next_u64() % 1000) as f64 / 1000.0 - 0.5) * 0.02)).collect()
         };
         let a = [run(10.0, 1), run(10.5, 2), run(9.5, 3)];
         let b = [run(9.0, 4), run(9.45, 5), run(8.55, 6)];
         let refs_a: Vec<&[f64]> = a.iter().map(Vec::as_slice).collect();
         let refs_b: Vec<&[f64]> = b.iter().map(Vec::as_slice).collect();
-        let several =
-            runs_interval(&refs_a, &refs_b, 0.5, Contrast::Ratio, BOOTSTRAP_SEED).unwrap();
+        let several = runs_interval(&refs_a, &refs_b, 0.5, Contrast::Ratio, BOOTSTRAP_SEED).unwrap();
         let single = ratio_interval(&a[0], &b[0], 0.5, BOOTSTRAP_SEED).unwrap();
-        assert!(
-            several.high - several.low > 3.0 * (single.high - single.low),
-            "{several:?} {single:?}"
-        );
+        assert!(several.high - several.low > 3.0 * (single.high - single.low), "{several:?} {single:?}");
         assert!(several.low <= 0.9 && 0.9 <= several.high, "{several:?}");
     }
 
@@ -640,18 +576,13 @@ mod tests {
 
     #[test]
     fn mad_marks_a_spike_and_leaves_a_flat_run_alone() {
-        let mut values: Vec<Option<f64>> =
-            (0..50).map(|i| Some(10.0 + (i % 5) as f64 * 0.1)).collect();
+        let mut values: Vec<Option<f64>> = (0..50).map(|i| Some(10.0 + (i % 5) as f64 * 0.1)).collect();
         values[20] = Some(40.0);
         assert_eq!(mad_indices(&values), vec![20]);
         assert!(mad_indices(&[Some(3.0); 10]).is_empty());
         assert!(mad_indices(&[]).is_empty());
         // More than half on the median: the MAD is 0 and the mean absolute deviation scales.
-        let mostly_flat: Vec<Option<f64>> = [24.0; 14]
-            .iter()
-            .chain(&[40.0, 34.0, 30.0, 28.0, 26.0, 25.0])
-            .map(|v| Some(*v))
-            .collect();
+        let mostly_flat: Vec<Option<f64>> = [24.0; 14].iter().chain(&[40.0, 34.0, 30.0, 28.0, 26.0, 25.0]).map(|v| Some(*v)).collect();
         assert_eq!(mad_indices(&mostly_flat), vec![14]);
     }
 }

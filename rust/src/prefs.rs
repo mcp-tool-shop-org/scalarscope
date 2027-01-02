@@ -77,39 +77,11 @@ pub struct SeriesPalette {
 
 pub fn series_palette(color_vision: u8, high_contrast: bool) -> SeriesPalette {
     match color_vision {
-        1 => palette(
-            "0077bb",
-            "ee7733",
-            "33bbee",
-            "12121f",
-            "9aa0b4",
-            Some("deuteranopia"),
-        ),
-        2 => palette(
-            "0077bb",
-            "ddcc77",
-            "33bbee",
-            "12121f",
-            "9aa0b4",
-            Some("protanopia"),
-        ),
-        3 => palette(
-            "ee3377",
-            "009988",
-            "ee7733",
-            "12121f",
-            "9aa0b4",
-            Some("tritanopia"),
-        ),
+        1 => palette("0077bb", "ee7733", "33bbee", "12121f", "9aa0b4", Some("deuteranopia")),
+        2 => palette("0077bb", "ddcc77", "33bbee", "12121f", "9aa0b4", Some("protanopia")),
+        3 => palette("ee3377", "009988", "ee7733", "12121f", "9aa0b4", Some("tritanopia")),
         4 => high_contrast_palette(),
-        5 => palette(
-            "ffffff",
-            "cccccc",
-            "888888",
-            "000000",
-            "9aa0b4",
-            Some("monochrome"),
-        ),
+        5 => palette("ffffff", "cccccc", "888888", "000000", "9aa0b4", Some("monochrome")),
         0 if high_contrast => high_contrast_palette(),
         _ => palette("4ecdc4", "ff6b6b", "ffd93d", "12121f", "9aa0b4", None),
     }
@@ -135,8 +107,7 @@ fn read_object(directory: &Path) -> Result<Map<String, Value>, String> {
     if !file.exists() {
         return Ok(Map::new());
     }
-    let text = fs::read_to_string(&file)
-        .map_err(|error| format!("Could not read preferences. {error}"))?;
+    let text = fs::read_to_string(&file).map_err(|error| format!("Could not read preferences. {error}"))?;
     match serde_json::from_str::<Value>(&text) {
         Ok(Value::Object(map)) => Ok(map),
         _ => Err("preferences.json is not an object. It was left unchanged.".to_string()),
@@ -147,51 +118,26 @@ fn read_object(directory: &Path) -> Result<Map<String, Value>, String> {
 pub fn write_settings(directory: &Path, settings: &ReviewPrefs) -> Result<(), String> {
     let mut root = read_object(directory)?;
     root.insert("Theme".to_string(), Value::from(settings.theme));
-    root.insert(
-        "ColorVisionMode".to_string(),
-        Value::from(settings.color_vision),
-    );
-    root.insert(
-        "HighContrastMode".to_string(),
-        Value::from(settings.high_contrast),
-    );
-    root.insert(
-        "TextScale".to_string(),
-        Value::from(f64::from(settings.text_scale.clamp(0.75, 2.0))),
-    );
-    root.insert(
-        "RecentFilesLimit".to_string(),
-        Value::from(settings.recent_limit.clamp(1, 40) as u64),
-    );
-    root.insert(
-        "AnomalyRule".to_string(),
-        Value::from(settings.anomaly_rule),
-    );
-    root.insert(
-        "SingleKeyShortcuts".to_string(),
-        Value::from(settings.single_key_shortcuts),
-    );
+    root.insert("ColorVisionMode".to_string(), Value::from(settings.color_vision));
+    root.insert("HighContrastMode".to_string(), Value::from(settings.high_contrast));
+    root.insert("TextScale".to_string(), Value::from(f64::from(settings.text_scale.clamp(0.75, 2.0))));
+    root.insert("RecentFilesLimit".to_string(), Value::from(settings.recent_limit.clamp(1, 40) as u64));
+    root.insert("AnomalyRule".to_string(), Value::from(settings.anomaly_rule));
+    root.insert("SingleKeyShortcuts".to_string(), Value::from(settings.single_key_shortcuts));
     write_object(directory, &root)
 }
 
 /// Record the folder a file dialog was last used in, as `LastFolder`. Every other key stays.
 pub fn remember_folder(directory: &Path, folder: &Path) -> Result<(), String> {
     let mut root = read_object(directory)?;
-    root.insert(
-        "LastFolder".to_string(),
-        Value::from(folder.display().to_string()),
-    );
+    root.insert("LastFolder".to_string(), Value::from(folder.display().to_string()));
     write_object(directory, &root)
 }
 
 /// Where a file dialog starts: the folder used last, else Documents, else the user's profile.
 /// Only an absolute folder that exists is used. It is never the working directory, which for
 /// the Store package is the system folder.
-pub fn start_folder(
-    last: Option<&Path>,
-    documents: Option<PathBuf>,
-    home: Option<PathBuf>,
-) -> Option<PathBuf> {
+pub fn start_folder(last: Option<&Path>, documents: Option<PathBuf>, home: Option<PathBuf>) -> Option<PathBuf> {
     last.map(Path::to_path_buf)
         .into_iter()
         .chain(documents)
@@ -214,13 +160,10 @@ pub fn remember_file(directory: &Path, path: &str, name: &str) -> Result<(), Str
     }
     let file = directory.join(FILE_NAME);
     let mut root = if file.exists() {
-        let text = fs::read_to_string(&file)
-            .map_err(|error| format!("Could not read preferences. {error}"))?;
+        let text = fs::read_to_string(&file).map_err(|error| format!("Could not read preferences. {error}"))?;
         match serde_json::from_str::<Value>(&text) {
             Ok(Value::Object(map)) => map,
-            _ => {
-                return Err("preferences.json is not an object. It was left unchanged.".to_string())
-            }
+            _ => return Err("preferences.json is not an object. It was left unchanged.".to_string()),
         }
     } else {
         Map::new()
@@ -232,11 +175,7 @@ pub fn remember_file(directory: &Path, path: &str, name: &str) -> Result<(), Str
     };
     files.retain(|entry| !paths_equal(&entry_str(entry, "Path").unwrap_or_default(), path));
     let display = if name.trim().is_empty() {
-        Path::new(path)
-            .file_stem()
-            .and_then(|stem| stem.to_str())
-            .unwrap_or("run")
-            .to_string()
+        Path::new(path).file_stem().and_then(|stem| stem.to_str()).unwrap_or("run").to_string()
     } else {
         name.to_string()
     };
@@ -300,15 +239,9 @@ fn prefs_from(map: &Map<String, Value>) -> ReviewPrefs {
                 if path.trim().is_empty() {
                     return None;
                 }
-                let name = entry_str(entry, "Name")
-                    .filter(|name| !name.trim().is_empty())
-                    .unwrap_or_else(|| {
-                        Path::new(&path)
-                            .file_stem()
-                            .and_then(|stem| stem.to_str())
-                            .unwrap_or("run")
-                            .to_string()
-                    });
+                let name = entry_str(entry, "Name").filter(|name| !name.trim().is_empty()).unwrap_or_else(|| {
+                    Path::new(&path).file_stem().and_then(|stem| stem.to_str()).unwrap_or("run").to_string()
+                });
                 Some(RecentFile {
                     path,
                     name,
@@ -320,24 +253,14 @@ fn prefs_from(map: &Map<String, Value>) -> ReviewPrefs {
     };
     ReviewPrefs {
         color_vision: json_u8(map.get("ColorVisionMode")).unwrap_or(0),
-        high_contrast: map
-            .get("HighContrastMode")
-            .and_then(Value::as_bool)
-            .unwrap_or(false),
+        high_contrast: map.get("HighContrastMode").and_then(Value::as_bool).unwrap_or(false),
         text_scale: text_scale.clamp(0.75, 2.0),
-        theme: json_u8(map.get("Theme"))
-            .filter(|theme| *theme <= 2)
-            .unwrap_or(0),
-        anomaly_rule: json_u8(map.get("AnomalyRule"))
-            .filter(|rule| *rule <= 1)
-            .unwrap_or(0),
+        theme: json_u8(map.get("Theme")).filter(|theme| *theme <= 2).unwrap_or(0),
+        anomaly_rule: json_u8(map.get("AnomalyRule")).filter(|rule| *rule <= 1).unwrap_or(0),
         recent_limit: recent_limit(map.get("RecentFilesLimit")),
         recent,
         last_folder: string_field(map, "LastFolder").filter(|folder| !folder.trim().is_empty()),
-        single_key_shortcuts: map
-            .get("SingleKeyShortcuts")
-            .and_then(Value::as_bool)
-            .unwrap_or(true),
+        single_key_shortcuts: map.get("SingleKeyShortcuts").and_then(Value::as_bool).unwrap_or(true),
     }
 }
 
@@ -349,13 +272,10 @@ fn recent_limit(value: Option<&Value>) -> usize {
 }
 
 fn write_object(directory: &Path, map: &Map<String, Value>) -> Result<(), String> {
-    fs::create_dir_all(directory)
-        .map_err(|error| format!("Could not create the preferences folder. {error}"))?;
-    let mut bytes = serde_json::to_vec_pretty(&Value::Object(map.clone()))
-        .map_err(|error| format!("Could not write preferences. {error}"))?;
+    fs::create_dir_all(directory).map_err(|error| format!("Could not create the preferences folder. {error}"))?;
+    let mut bytes = serde_json::to_vec_pretty(&Value::Object(map.clone())).map_err(|error| format!("Could not write preferences. {error}"))?;
     bytes.push(b'\n');
-    fs::write(directory.join(FILE_NAME), bytes)
-        .map_err(|error| format!("Could not write preferences. {error}"))
+    fs::write(directory.join(FILE_NAME), bytes).map_err(|error| format!("Could not write preferences. {error}"))
 }
 
 fn entry_str(entry: &Value, key: &str) -> Option<String> {
@@ -400,12 +320,5 @@ fn palette(
 }
 
 fn high_contrast_palette() -> SeriesPalette {
-    palette(
-        "ffff00",
-        "00ffff",
-        "ff00ff",
-        "000000",
-        "ffff00",
-        Some("high contrast"),
-    )
+    palette("ffff00", "00ffff", "ff00ff", "000000", "ffff00", Some("high contrast"))
 }

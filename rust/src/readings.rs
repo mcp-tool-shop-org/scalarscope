@@ -92,12 +92,7 @@ pub fn three_sigma_indices(values: &[Option<f64>]) -> Vec<usize> {
 }
 
 /// First aligned step at or after the steady-state milestone. No milestone means no span.
-pub fn steady_index(
-    steps: &[i64],
-    skip: usize,
-    count: usize,
-    steady_step: Option<i64>,
-) -> Option<usize> {
+pub fn steady_index(steps: &[i64], skip: usize, count: usize, steady_step: Option<i64>) -> Option<usize> {
     let steady = steady_step?;
     if count == 0 {
         return None;
@@ -120,12 +115,7 @@ pub fn empirical_cdf(sorted_ascending: &[f64]) -> Vec<(f64, f64)> {
 }
 
 pub fn finite_sorted(values: &[Option<f64>]) -> Vec<f64> {
-    let mut numbers: Vec<f64> = values
-        .iter()
-        .copied()
-        .flatten()
-        .filter(|value| value.is_finite())
-        .collect();
+    let mut numbers: Vec<f64> = values.iter().copied().flatten().filter(|value| value.is_finite()).collect();
     numbers.sort_by(|left, right| left.total_cmp(right));
     numbers
 }

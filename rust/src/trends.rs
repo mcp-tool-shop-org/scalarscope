@@ -47,16 +47,10 @@ pub struct Project {
 /// left out. Projects with the most reviews come first.
 pub fn projects(entries: &[LogEntry]) -> Vec<Project> {
     let mut groups: BTreeMap<String, Vec<LogEntry>> = BTreeMap::new();
-    for entry in entries.iter().filter(|entry| {
-        entry.kind == "compare" && entry.alignment != "loss" && entry.alignment != "geometry"
-    }) {
+    for entry in entries.iter().filter(|entry| entry.kind == "compare" && entry.alignment != "loss" && entry.alignment != "geometry") {
         let label = match &entry.fingerprints {
             Some(prints) if !prints.dataset.is_empty() || !prints.model.is_empty() => {
-                format!(
-                    "dataset {} · model {}",
-                    short(&prints.dataset),
-                    short(&prints.model)
-                )
+                format!("dataset {} · model {}", short(&prints.dataset), short(&prints.model))
             }
             _ => "Unsorted".to_string(),
         };
@@ -69,12 +63,7 @@ pub fn projects(entries: &[LogEntry]) -> Vec<Project> {
             Project { label, entries }
         })
         .collect();
-    out.sort_by(|a, b| {
-        b.entries
-            .len()
-            .cmp(&a.entries.len())
-            .then_with(|| a.label.cmp(&b.label))
-    });
+    out.sort_by(|a, b| b.entries.len().cmp(&a.entries.len()).then_with(|| a.label.cmp(&b.label)));
     out
 }
 
@@ -117,16 +106,10 @@ pub fn marks(project: &Project) -> Vec<Mark> {
             continue;
         };
         if !after.environment.is_empty() && before.environment != after.environment {
-            out.push(Mark {
-                at: index + 1,
-                what: "environment",
-            });
+            out.push(Mark { at: index + 1, what: "environment" });
         }
         if !after.code.is_empty() && before.code != after.code {
-            out.push(Mark {
-                at: index + 1,
-                what: "code",
-            });
+            out.push(Mark { at: index + 1, what: "code" });
         }
     }
     out
@@ -139,57 +122,31 @@ pub fn trend(project: &Project, measure: &str) -> Trend {
         .iter()
         .enumerate()
         .filter_map(|(index, entry)| {
-            entry
-                .measures
-                .as_ref()?
-                .get(measure)
-                .copied()
-                .filter(|value| value.is_finite() && *value > 0.0)
-                .map(|value| (index, value))
+            entry.measures.as_ref()?.get(measure).copied().filter(|value| value.is_finite() && *value > 0.0).map(|value| (index, value))
         })
         .collect();
     let marks = marks(project);
     let searched = points.len() >= MIN_REVIEWS;
     let shifts: Vec<usize> = if searched {
         let logs: Vec<f64> = points.iter().map(|(_, value)| value.ln()).collect();
-        mean_shift_pelt(&logs, PENALTY, MIN_SEGMENT)
-            .into_iter()
-            .map(|cut| points[cut].0)
-            .collect()
+        mean_shift_pelt(&logs, PENALTY, MIN_SEGMENT).into_iter().map(|cut| points[cut].0).collect()
     } else {
         Vec::new()
     };
-    let label = MEASURES
-        .iter()
-        .find(|(name, _)| *name == measure)
-        .map_or(measure, |(name, _)| name);
+    let label = MEASURES.iter().find(|(name, _)| *name == measure).map_or(measure, |(name, _)| name);
     let sentences = shifts
         .iter()
         .map(|at| {
             let date: String = project.entries[*at].finished_at.chars().take(10).collect();
-            let near: Vec<&str> = marks
-                .iter()
-                .filter(|mark| mark.at.abs_diff(*at) <= 1)
-                .map(|mark| mark.what)
-                .collect();
+            let near: Vec<&str> = marks.iter().filter(|mark| mark.at.abs_diff(*at) <= 1).map(|mark| mark.what).collect();
             match near.as_slice() {
                 [] => format!("{label} shifted at {date}."),
-                [one] => format!(
-                    "{label} shifted at {date}, with {} {one} change.",
-                    if one.starts_with('e') { "an" } else { "a" }
-                ),
+                [one] => format!("{label} shifted at {date}, with {} {one} change.", if one.starts_with('e') { "an" } else { "a" }),
                 _ => format!("{label} shifted at {date}, with a code and an environment change."),
             }
         })
         .collect();
-    Trend {
-        measure: measure.to_string(),
-        points,
-        shifts,
-        marks,
-        sentences,
-        searched,
-    }
+    Trend { measure: measure.to_string(), points, shifts, marks, sentences, searched }
 }
 
 /// Change points of `values` by PELT with a mean-shift cost: the squared error of each segment
@@ -202,10 +159,7 @@ pub fn mean_shift_pelt(values: &[f64], beta: f64, min_segment: usize) -> Vec<usi
     if n < 2 * min_segment {
         return Vec::new();
     }
-    let mut differences: Vec<f64> = values
-        .windows(2)
-        .map(|pair| (pair[1] - pair[0]).abs())
-        .collect();
+    let mut differences: Vec<f64> = values.windows(2).map(|pair| (pair[1] - pair[0]).abs()).collect();
     differences.sort_by(f64::total_cmp);
     let mad = differences[differences.len() / 2];
     // A floor so a perfectly flat series still has a finite cost: 0.5% on the log scale.
@@ -229,10 +183,7 @@ pub fn mean_shift_pelt(values: &[f64], beta: f64, min_segment: usize) -> Vec<usi
     let mut candidates: Vec<usize> = vec![0];
     for end in min_segment..=n {
         let mut chosen = (f64::INFINITY, 0);
-        for &start in candidates
-            .iter()
-            .filter(|start| end - **start >= min_segment)
-        {
+        for &start in candidates.iter().filter(|start| end - **start >= min_segment) {
             let total = best[start] + cost(start, end) + penalty;
             if total < chosen.0 {
                 chosen = (total, start);
@@ -241,9 +192,7 @@ pub fn mean_shift_pelt(values: &[f64], beta: f64, min_segment: usize) -> Vec<usi
         best[end] = chosen.0;
         previous[end] = chosen.1;
         let floor = best[end];
-        candidates.retain(|start| {
-            end - *start < min_segment || best[*start] + cost(*start, end) <= floor
-        });
+        candidates.retain(|start| end - *start < min_segment || best[*start] + cost(*start, end) <= floor);
         if end + min_segment <= n {
             candidates.push(end);
         }
@@ -266,19 +215,13 @@ pub fn mean_shift_pelt(values: &[f64], beta: f64, min_segment: usize) -> Vec<usi
 pub fn entry_facts(
     run: &crate::open::InferenceRun,
     rule: crate::stats::AnomalyRule,
-) -> (
-    Option<crate::history::EntryFingerprints>,
-    Option<BTreeMap<String, f64>>,
-) {
-    let fingerprints = run
-        .trace
-        .as_ref()
-        .map(|trace| crate::history::EntryFingerprints {
-            dataset: trace.fingerprints.dataset.clone(),
-            model: trace.fingerprints.model.clone(),
-            code: trace.fingerprints.code.clone(),
-            environment: trace.fingerprints.environment.clone(),
-        });
+) -> (Option<crate::history::EntryFingerprints>, Option<BTreeMap<String, f64>>) {
+    let fingerprints = run.trace.as_ref().map(|trace| crate::history::EntryFingerprints {
+        dataset: trace.fingerprints.dataset.clone(),
+        model: trace.fingerprints.model.clone(),
+        code: trace.fingerprints.code.clone(),
+        environment: trace.fingerprints.environment.clone(),
+    });
     let mut single = run.clone();
     single.replicates.clear();
     let board = crate::workbench::board(vec![single], rule);

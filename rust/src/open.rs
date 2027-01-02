@@ -98,9 +98,7 @@ pub struct Loaded {
 /// One side from one or more picked paths. Several paths are repeats of one configuration: the
 /// first is shown, and all of them feed the headline and the difference.
 pub fn open_paths(paths: &[std::path::PathBuf]) -> Result<Loaded, String> {
-    let (first, rest) = paths
-        .split_first()
-        .ok_or_else(|| "No file was picked.".to_string())?;
+    let (first, rest) = paths.split_first().ok_or_else(|| "No file was picked.".to_string())?;
     let mut loaded = open_path(first)?;
     if rest.is_empty() {
         return Ok(loaded);
@@ -125,19 +123,13 @@ pub fn open_path(path: &Path) -> Result<Loaded, String> {
     if path.is_dir() {
         return open_folder(path);
     }
-    let name = path
-        .file_name()
-        .and_then(|name| name.to_str())
-        .unwrap_or("run")
-        .to_string();
+    let name = path.file_name().and_then(|name| name.to_str()).unwrap_or("run").to_string();
     let lower = name.to_ascii_lowercase();
     let text = if lower.ends_with(".gz") {
-        let file =
-            fs::File::open(path).map_err(|error| format!("Could not read the file. {error}"))?;
+        let file = fs::File::open(path).map_err(|error| format!("Could not read the file. {error}"))?;
         let mut text = String::new();
         const MAX_TRACE: u64 = 64 * 1024 * 1024;
-        flate2::read::GzDecoder::new(file)
-            .take(MAX_TRACE + 1)
+        flate2::read::GzDecoder::new(file).take(MAX_TRACE + 1)
             .read_to_string(&mut text)
             .map_err(|error| format!("The file is not a readable gzip archive. {error}"))?;
         if text.len() as u64 > MAX_TRACE {
@@ -152,11 +144,7 @@ pub fn open_path(path: &Path) -> Result<Loaded, String> {
         .rsplit_once('.')
         .map_or(&name[..stem.len()], |(base, _)| base)
         .to_string();
-    let mut side = if stem.ends_with(".log") {
-        open_log(&text, &label)?
-    } else {
-        open_text(&text, &label)?
-    };
+    let mut side = if stem.ends_with(".log") { open_log(&text, &label)? } else { open_text(&text, &label)? };
     if let (Side::Inference(run), Some(folder)) = (&mut side, path.parent()) {
         run.knobs.fill_from_folder(folder);
     }
@@ -179,10 +167,7 @@ pub fn open_folder(folder: &Path) -> Result<Loaded, String> {
         let mut knobs = crate::knobs::Knobs::from_trace(&Default::default());
         for (key, value) in &run.knobs.values {
             if run.knobs.sources.get(key) == Some(&crate::knobs::Source::Trace) {
-                knobs.fill(
-                    &std::iter::once((key.clone(), value.clone())).collect(),
-                    crate::knobs::Source::Trace,
-                );
+                knobs.fill(&std::iter::once((key.clone(), value.clone())).collect(), crate::knobs::Source::Trace);
             }
         }
         knobs.fill_from_folder(folder);
@@ -192,11 +177,7 @@ pub fn open_folder(folder: &Path) -> Result<Loaded, String> {
 }
 
 fn open_folder_sources(folder: &Path) -> Result<Loaded, String> {
-    let label = folder
-        .file_name()
-        .and_then(|name| name.to_str())
-        .unwrap_or("run")
-        .to_string();
+    let label = folder.file_name().and_then(|name| name.to_str()).unwrap_or("run").to_string();
     if let Some(loaded) = open_run_set(folder, &label) {
         return Ok(loaded);
     }
@@ -209,21 +190,13 @@ fn open_folder_sources(folder: &Path) -> Result<Loaded, String> {
     if let Some(trace) = named("profiler/trace.json").or_else(|| named("profiler/trace.json.gz")) {
         ranked.push((100, trace));
     }
-    for file in files
-        .iter()
-        .filter(|file| file_name(file).starts_with("trace.json"))
-        .take(5)
-    {
+    for file in files.iter().filter(|file| file_name(file).starts_with("trace.json")).take(5) {
         ranked.push((95, file.clone()));
     }
     if let Some(csv) = named("benchmark.csv").filter(|file| is_latency_csv(file)) {
         ranked.push((50, csv));
     }
-    for file in files
-        .iter()
-        .filter(|file| file_name(file).ends_with(".csv"))
-        .take(10)
-    {
+    for file in files.iter().filter(|file| file_name(file).ends_with(".csv")).take(10) {
         if is_latency_csv(file) {
             ranked.push((45, file.clone()));
         }
@@ -234,11 +207,7 @@ fn open_folder_sources(folder: &Path) -> Result<Loaded, String> {
     if let Some(log) = named("runtime.log").filter(|file| is_runtime_log_file(file)) {
         ranked.push((10, log));
     }
-    for file in files
-        .iter()
-        .filter(|file| file_name(file).ends_with(".log"))
-        .take(10)
-    {
+    for file in files.iter().filter(|file| file_name(file).ends_with(".log")).take(10) {
         if is_runtime_log_file(file) {
             ranked.push((5, file.clone()));
         }
@@ -270,23 +239,15 @@ fn open_folder_sources(folder: &Path) -> Result<Loaded, String> {
 /// A folder with no files of its own whose subfolders each open as an inference run is a set
 /// of repeats of one configuration. Needs at least two such runs.
 fn open_run_set(folder: &Path, label: &str) -> Option<Loaded> {
-    let mut entries: Vec<std::path::PathBuf> = fs::read_dir(folder)
-        .ok()?
-        .flatten()
-        .map(|entry| entry.path())
-        .collect();
+    let mut entries: Vec<std::path::PathBuf> = fs::read_dir(folder).ok()?.flatten().map(|entry| entry.path()).collect();
     if entries.iter().any(|path| path.is_file()) {
         return None;
     }
     entries.sort();
-    let mut runs =
-        entries
-            .iter()
-            .filter(|path| path.is_dir())
-            .filter_map(|path| match open_folder(path).ok()?.side {
-                Side::Inference(run) => Some(run),
-                Side::Training(_) | Side::Geometry(_) => None,
-            });
+    let mut runs = entries.iter().filter(|path| path.is_dir()).filter_map(|path| match open_folder(path).ok()?.side {
+        Side::Inference(run) => Some(run),
+        Side::Training(_) | Side::Geometry(_) => None,
+    });
     let mut first = runs.next()?;
     first.replicates = runs.collect();
     if first.replicates.is_empty() {
@@ -300,10 +261,7 @@ fn open_run_set(folder: &Path, label: &str) -> Option<Loaded> {
 }
 
 fn file_name(path: &Path) -> String {
-    path.file_name()
-        .and_then(|name| name.to_str())
-        .unwrap_or("")
-        .to_ascii_lowercase()
+    path.file_name().and_then(|name| name.to_str()).unwrap_or("").to_ascii_lowercase()
 }
 
 fn folder_files(folder: &Path) -> Vec<std::path::PathBuf> {
@@ -332,28 +290,20 @@ fn folder_files(folder: &Path) -> Vec<std::path::PathBuf> {
 fn config_warmup(folder: &Path) -> Option<i64> {
     let text = fs::read_to_string(folder.join("config.json")).ok()?;
     let value: Value = serde_json::from_str(&text).ok()?;
-    value
-        .get("warmup_steps")
-        .or_else(|| value.get("warmup_iterations"))?
-        .as_i64()
+    value.get("warmup_steps").or_else(|| value.get("warmup_iterations"))?.as_i64()
 }
 
 /// A CSV the .NET connector would take: its header names latency, throughput or memory.
 fn prefix(path: &Path) -> std::io::Result<String> {
     let mut bytes = Vec::new();
-    fs::File::open(path)?
-        .take(64 * 1024)
-        .read_to_end(&mut bytes)?;
+    fs::File::open(path)?.take(64 * 1024).read_to_end(&mut bytes)?;
     Ok(String::from_utf8_lossy(&bytes).into_owned())
 }
 
 fn is_latency_csv(path: &Path) -> bool {
-    prefix(path)
-        .ok()
-        .and_then(|text| text.lines().next().map(str::to_ascii_lowercase))
-        .is_some_and(|header| {
-            header.contains("latency") || header.contains("throughput") || header.contains("memory")
-        })
+    prefix(path).ok().and_then(|text| text.lines().next().map(str::to_ascii_lowercase)).is_some_and(|header| {
+        header.contains("latency") || header.contains("throughput") || header.contains("memory")
+    })
 }
 
 fn is_runtime_log_file(path: &Path) -> bool {
@@ -364,9 +314,7 @@ fn is_runtime_log_file(path: &Path) -> bool {
 pub fn is_runtime_log(text: &str) -> bool {
     text.lines().take(20).any(|line| {
         let line = line.to_ascii_lowercase();
-        ["tensorrt", "latency_ms", "tf-trt", "batch size"]
-            .iter()
-            .any(|word| line.contains(word))
+        ["tensorrt", "latency_ms", "tf-trt", "batch size"].iter().any(|word| line.contains(word))
     })
 }
 
@@ -387,9 +335,7 @@ fn log_value(line: &str, keyword: &str, decimal: bool) -> Option<String> {
             at
         };
         at = skip_separators(at);
-        if lower[at..].starts_with("ms")
-            && !lower[at + 2..].starts_with(|c: char| c.is_ascii_alphabetic())
-        {
+        if lower[at..].starts_with("ms") && !lower[at + 2..].starts_with(|c: char| c.is_ascii_alphabetic()) {
             at = skip_separators(at + 2);
         }
         if at < bytes.len() && (bytes[at] == b':' || bytes[at] == b'=') {
@@ -425,11 +371,7 @@ pub fn open_log(text: &str, label: &str) -> Result<Side, String> {
         // `memory_mb` is already MiB; a bare `memory` number is bytes, as the .NET reader took it.
         let mebibytes = log_value(line, "memory_mb", true)
             .and_then(|value| value.parse::<f64>().ok())
-            .or_else(|| {
-                log_value(line, "memory", false)
-                    .and_then(|value| value.parse::<f64>().ok())
-                    .map(|bytes| bytes / 1_048_576.0)
-            });
+            .or_else(|| log_value(line, "memory", false).and_then(|value| value.parse::<f64>().ok()).map(|bytes| bytes / 1_048_576.0));
         if step.is_none() && sample.is_none() && rate.is_none() && mebibytes.is_none() {
             continue;
         }
@@ -466,8 +408,7 @@ pub fn open_log(text: &str, label: &str) -> Result<Side, String> {
 pub fn open_text(text: &str, label: &str) -> Result<Side, String> {
     let trimmed = text.trim();
     if trimmed.starts_with('{') || trimmed.starts_with('[') {
-        let value: Value = serde_json::from_str(trimmed)
-            .map_err(|error| format!("The JSON did not parse. {error}"))?;
+        let value: Value = serde_json::from_str(trimmed).map_err(|error| format!("The JSON did not parse. {error}"))?;
         return open_json(value, label);
     }
     open_csv(trimmed, label)
@@ -478,23 +419,14 @@ fn open_json(value: Value, label: &str) -> Result<Side, String> {
         Value::Object(map) if map.contains_key("traceEvents") => open_trace(map, label),
         Value::Object(map) if runtrace::looks_like_runtrace(map) => open_runtrace(map, label),
         Value::Object(_) if crate::geometry::looks_like_geometry(&value) => {
-            crate::geometry::read(&value).map(|opened| {
-                Side::Geometry(GeometrySide {
-                    run: opened.run,
-                    warnings: opened.warnings,
-                })
-            })
+            crate::geometry::read(&value).map(|opened| Side::Geometry(GeometrySide { run: opened.run, warnings: opened.warnings }))
         }
         Value::Object(map) if bench_array(map).is_some() => open_benchmark(&value, label),
         _ if is_training(&value) => open_training(&value, label),
         Value::Object(_) => Err(
-            "This JSON is not a profiler trace, a benchmark, or a backpropagate run history."
-                .to_string(),
+            "This JSON is not a profiler trace, a benchmark, or a backpropagate run history.".to_string(),
         ),
-        _ => Err(
-            "This JSON is not a profiler trace, a benchmark, or a backpropagate run history."
-                .to_string(),
-        ),
+        _ => Err("This JSON is not a profiler trace, a benchmark, or a backpropagate run history.".to_string()),
     }
 }
 
@@ -507,26 +439,13 @@ fn open_trace(map: &serde_json::Map<String, Value>, label: &str) -> Result<Side,
     // TensorRT event inside that step, are not more samples. A trace with
     // no such step still uses the TensorRT or inference name filter.
     let steps = step_events(events);
-    let chosen = if steps.is_empty() {
-        named_inference_events(events)
-    } else {
-        steps
-    };
-    let latency: Vec<f64> = chosen
-        .iter()
-        .filter_map(|event| duration_ms(event))
-        .collect();
+    let chosen = if steps.is_empty() { named_inference_events(events) } else { steps };
+    let latency: Vec<f64> = chosen.iter().filter_map(|event| duration_ms(event)).collect();
     // Each step's start, in seconds from the first, when every chosen event has a timestamp.
     let mut elapsed_s: Vec<f64> = chosen
         .iter()
         .filter(|event| duration_ms(event).is_some())
-        .map(|event| {
-            event
-                .get("ts")
-                .and_then(Value::as_f64)
-                .filter(|ts| ts.is_finite())
-                .map(|ts| ts / 1_000_000.0)
-        })
+        .map(|event| event.get("ts").and_then(Value::as_f64).filter(|ts| ts.is_finite()).map(|ts| ts / 1_000_000.0))
         .collect::<Option<Vec<f64>>>()
         .unwrap_or_default();
     from_start(&mut elapsed_s);
@@ -538,11 +457,7 @@ fn open_trace(map: &serde_json::Map<String, Value>, label: &str) -> Result<Side,
     }
     let run = series(label, latency, Vec::new());
     Ok(Side::Inference(InferenceRun {
-        elapsed_s: if elapsed_s.len() == run.latency_ms.len() {
-            elapsed_s
-        } else {
-            Vec::new()
-        },
+        elapsed_s: if elapsed_s.len() == run.latency_ms.len() { elapsed_s } else { Vec::new() },
         ..run
     }))
 }
@@ -649,24 +564,9 @@ fn open_csv(text: &str, label: &str) -> Result<Side, String> {
         .ok_or_else(|| "The CSV has no latency column.".to_string())?;
     let step_at = column(&header, &["step", "iteration", "batch"]);
     let throughput_at = column(&header, &["throughput", "items_per_sec", "samples_per_sec"]);
-    let elapsed_at = column(
-        &header,
-        &["elapsed_s", "wall_time_s", "time_s", "timestamp_s"],
-    );
-    let cpu_at = column(
-        &header,
-        &["cpu_percent", "cpu_utilization", "cpu_usage", "cpu"],
-    );
-    let gpu_at = column(
-        &header,
-        &[
-            "gpu_percent",
-            "gpu_utilization",
-            "gpu_usage",
-            "gpu_util",
-            "gpu",
-        ],
-    );
+    let elapsed_at = column(&header, &["elapsed_s", "wall_time_s", "time_s", "timestamp_s"]);
+    let cpu_at = column(&header, &["cpu_percent", "cpu_utilization", "cpu_usage", "cpu"]);
+    let gpu_at = column(&header, &["gpu_percent", "gpu_utilization", "gpu_usage", "gpu_util", "gpu"]);
     let (mut elapsed, mut cpu, mut gpu) = (Vec::new(), Vec::new(), Vec::new());
     let mut steps = Vec::new();
     let mut latency = Vec::new();
@@ -691,24 +591,12 @@ fn open_csv(text: &str, label: &str) -> Result<Side, String> {
         steps.push(step);
         latency.push(sample);
         if let Some(index) = throughput_at {
-            if let Some(rate) = cells
-                .get(index)
-                .and_then(|cell| cell.parse::<f64>().ok())
-                .filter(|rate| rate.is_finite())
-            {
+            if let Some(rate) = cells.get(index).and_then(|cell| cell.parse::<f64>().ok()).filter(|rate| rate.is_finite()) {
                 throughput.push(rate);
             }
         }
-        for (at, values) in [
-            (elapsed_at, &mut elapsed),
-            (cpu_at, &mut cpu),
-            (gpu_at, &mut gpu),
-        ] {
-            if let Some(value) = at
-                .and_then(|index| cells.get(index))
-                .and_then(|cell| cell.parse::<f64>().ok())
-                .filter(|value| value.is_finite())
-            {
+        for (at, values) in [(elapsed_at, &mut elapsed), (cpu_at, &mut cpu), (gpu_at, &mut gpu)] {
+            if let Some(value) = at.and_then(|index| cells.get(index)).and_then(|cell| cell.parse::<f64>().ok()).filter(|value| value.is_finite()) {
                 values.push(value);
             }
         }
@@ -744,10 +632,7 @@ fn open_csv(text: &str, label: &str) -> Result<Side, String> {
 
 fn open_training(value: &Value, label: &str) -> Result<Side, String> {
     let entries: Vec<&Value> = match value {
-        Value::Array(items) => items
-            .iter()
-            .filter(|item| item.as_object().is_some_and(is_entry))
-            .collect(),
+        Value::Array(items) => items.iter().filter(|item| item.as_object().is_some_and(is_entry)).collect(),
         Value::Object(_) => vec![value],
         _ => Vec::new(),
     };
@@ -760,10 +645,7 @@ fn open_training(value: &Value, label: &str) -> Result<Side, String> {
         .rposition(|entry| entry.get("status").and_then(Value::as_str) == Some("completed"))
         .map(|index| (index, "the last completed row in this file"))
         .or_else(|| {
-            entries
-                .iter()
-                .rposition(has_loss)
-                .map(|index| (index, "the last row in this file with a loss"))
+            entries.iter().rposition(has_loss).map(|index| (index, "the last row in this file with a loss"))
         })
         .ok_or_else(|| "This run history has no loss to draw.".to_string())?;
     let entry = entries[chosen.0];
@@ -788,16 +670,9 @@ fn open_training(value: &Value, label: &str) -> Result<Side, String> {
             .filter(|text| !text.is_empty())
             .unwrap_or(label)
             .to_string(),
-        model_name: entry
-            .get("model_name")
-            .and_then(Value::as_str)
-            .unwrap_or("")
-            .to_string(),
+        model_name: entry.get("model_name").and_then(Value::as_str).unwrap_or("").to_string(),
         loss,
-        final_loss: entry
-            .get("final_loss")
-            .and_then(Value::as_f64)
-            .filter(|value| value.is_finite()),
+        final_loss: entry.get("final_loss").and_then(Value::as_f64).filter(|value| value.is_finite()),
         train_steps: entry.get("steps").and_then(Value::as_u64),
         held_out_loss: eval
             .and_then(|item| item.get("held_out_loss"))
@@ -807,9 +682,7 @@ fn open_training(value: &Value, label: &str) -> Result<Side, String> {
             .and_then(|item| item.get("perplexity"))
             .and_then(Value::as_f64)
             .filter(|value| value.is_finite()),
-        eval_n: eval
-            .and_then(|item| item.get("eval_n"))
-            .and_then(Value::as_u64),
+        eval_n: eval.and_then(|item| item.get("eval_n")).and_then(Value::as_u64),
         task_metrics,
         metric_ci,
         entry_count: count,
@@ -858,17 +731,8 @@ fn open_runtrace(map: &serde_json::Map<String, Value>, label: &str) -> Result<Si
     let memory = runtrace::series(&trace, &runtrace::MEMORY_NAMES);
     let cpu = runtrace::series(&trace, &runtrace::CPU_NAMES);
     let gpu = runtrace::series(&trace, &runtrace::GPU_NAMES);
-    let wall = trace
-        .wall_seconds
-        .as_ref()
-        .filter(|wall| wall.len() == trace.steps.len());
-    let memory_scale = memory.map_or(1.0, |series| {
-        if series.name.ends_with("_bytes") {
-            1.0 / 1_048_576.0
-        } else {
-            1.0
-        }
-    });
+    let wall = trace.wall_seconds.as_ref().filter(|wall| wall.len() == trace.steps.len());
+    let memory_scale = memory.map_or(1.0, |series| if series.name.ends_with("_bytes") { 1.0 / 1_048_576.0 } else { 1.0 });
     let mut steps = Vec::new();
     let mut latency_ms = Vec::new();
     let mut rates = Vec::new();
@@ -881,9 +745,7 @@ fn open_runtrace(map: &serde_json::Map<String, Value>, label: &str) -> Result<Si
         steps.push(trace.steps.get(index).copied().unwrap_or(index as i64));
         latency_ms.push(sample);
         let at = |series: Option<&runtrace::Scalar>| {
-            series
-                .and_then(|series| series.values.get(index).copied().flatten())
-                .filter(|value| value.is_finite())
+            series.and_then(|series| series.values.get(index).copied().flatten()).filter(|value| value.is_finite())
         };
         if let Some(rate) = at(throughput) {
             rates.push(rate);
@@ -897,10 +759,7 @@ fn open_runtrace(map: &serde_json::Map<String, Value>, label: &str) -> Result<Si
         if let Some(value) = at(gpu) {
             gpu_percent.push(value);
         }
-        if let Some(seconds) = wall
-            .and_then(|wall| wall.get(index))
-            .filter(|value| value.is_finite())
-        {
+        if let Some(seconds) = wall.and_then(|wall| wall.get(index)).filter(|value| value.is_finite()) {
             elapsed_s.push(*seconds);
         }
     }
@@ -910,12 +769,7 @@ fn open_runtrace(map: &serde_json::Map<String, Value>, label: &str) -> Result<Si
     if rates.len() != latency_ms.len() {
         rates.clear();
     }
-    for values in [
-        &mut memory_mb,
-        &mut cpu_percent,
-        &mut gpu_percent,
-        &mut elapsed_s,
-    ] {
+    for values in [&mut memory_mb, &mut cpu_percent, &mut gpu_percent, &mut elapsed_s] {
         if values.len() != latency_ms.len() {
             values.clear();
         }
@@ -925,11 +779,7 @@ fn open_runtrace(map: &serde_json::Map<String, Value>, label: &str) -> Result<Si
     let stored_steady = runtrace::milestone(&trace, "steady_state_start");
     let stored = stored_warmup.is_some() || stored_steady.is_some();
     let run = InferenceRun {
-        label: if trace.label.trim().is_empty() {
-            label.to_string()
-        } else {
-            trace.label.clone()
-        },
+        label: if trace.label.trim().is_empty() { label.to_string() } else { trace.label.clone() },
         steps,
         latency_ms,
         throughput: rates,
@@ -968,9 +818,7 @@ fn bench_array(map: &serde_json::Map<String, Value>) -> Option<&Vec<Value>> {
 
 fn is_training(value: &Value) -> bool {
     match value {
-        Value::Array(items) => items
-            .iter()
-            .any(|item| item.as_object().is_some_and(is_entry)),
+        Value::Array(items) => items.iter().any(|item| item.as_object().is_some_and(is_entry)),
         Value::Object(map) => is_entry(map),
         _ => false,
     }
@@ -978,39 +826,25 @@ fn is_training(value: &Value) -> bool {
 
 fn is_entry(map: &serde_json::Map<String, Value>) -> bool {
     map.get("loss_history").and_then(Value::as_array).is_some()
-        || (map.contains_key("run_id")
-            && (map.contains_key("final_loss") || map.contains_key("loss_history")))
+        || (map.contains_key("run_id") && (map.contains_key("final_loss") || map.contains_key("loss_history")))
 }
 
 fn has_loss(entry: &&Value) -> bool {
-    entry
-        .get("loss_history")
-        .and_then(Value::as_array)
-        .is_some_and(|samples| !samples.is_empty())
+    entry.get("loss_history").and_then(Value::as_array).is_some_and(|samples| !samples.is_empty())
         || entry.get("final_loss").and_then(Value::as_f64).is_some()
 }
 
 fn column(header: &[String], names: &[&str]) -> Option<usize> {
-    header
-        .iter()
-        .position(|cell| names.iter().any(|name| cell == name))
+    header.iter().position(|cell| names.iter().any(|name| cell == name))
 }
 
 fn metric_pairs(eval: Option<&Value>, name: &str) -> Vec<(String, f64)> {
-    let Some(object) = eval
-        .and_then(|item| item.get(name))
-        .and_then(Value::as_object)
-    else {
+    let Some(object) = eval.and_then(|item| item.get(name)).and_then(Value::as_object) else {
         return Vec::new();
     };
     let mut pairs: Vec<(String, f64)> = object
         .iter()
-        .filter_map(|(key, value)| {
-            value
-                .as_f64()
-                .filter(|number| number.is_finite())
-                .map(|number| (key.clone(), number))
-        })
+        .filter_map(|(key, value)| value.as_f64().filter(|number| number.is_finite()).map(|number| (key.clone(), number)))
         .collect();
     pairs.sort_by(|left, right| left.0.cmp(&right.0));
     pairs

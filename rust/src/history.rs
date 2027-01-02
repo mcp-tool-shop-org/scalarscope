@@ -111,9 +111,7 @@ pub fn record(incoming: LogEntry, directory: &Path) -> Result<LogEntry, String> 
         return Err("The history folder is missing.".to_string());
     }
     let mut entries = read(directory);
-    let match_index = entries
-        .iter()
-        .position(|existing| same_sitting(existing, &incoming));
+    let match_index = entries.iter().position(|existing| same_sitting(existing, &incoming));
     let mut saved = incoming;
     saved.id = match match_index.and_then(|index| entries.get(index)) {
         Some(existing) if !existing.id.trim().is_empty() => existing.id.clone(),
@@ -139,11 +137,7 @@ pub fn record(incoming: LogEntry, directory: &Path) -> Result<LogEntry, String> 
     Ok(saved)
 }
 
-pub fn attach_bundle(
-    bundle_path: &str,
-    bundle_hash: Option<&str>,
-    directory: &Path,
-) -> Result<LogEntry, String> {
+pub fn attach_bundle(bundle_path: &str, bundle_hash: Option<&str>, directory: &Path) -> Result<LogEntry, String> {
     if bundle_path.trim().is_empty() {
         return Err("The bundle path is missing.".to_string());
     }
@@ -157,9 +151,7 @@ pub fn attach_bundle(
             write(directory, &entries)?;
             return Ok(saved);
         }
-        if top.kind == "bundle"
-            && paths_equal(top.bundle_path.as_deref().unwrap_or(""), bundle_path)
-        {
+        if top.kind == "bundle" && paths_equal(top.bundle_path.as_deref().unwrap_or(""), bundle_path) {
             top.bundle_hash = bundle_hash.map(str::to_string);
             top.finished_at = utc_now();
             let saved = top.clone();
@@ -218,47 +210,27 @@ pub fn package_local_state() -> Option<PathBuf> {
 fn same_sitting(existing: &LogEntry, incoming: &LogEntry) -> bool {
     if incoming.kind == "bundle" {
         return existing.kind == "bundle"
-            && incoming
-                .bundle_path
-                .as_deref()
-                .is_some_and(|path| !path.trim().is_empty())
+            && incoming.bundle_path.as_deref().is_some_and(|path| !path.trim().is_empty())
             && paths_equal(
                 existing.bundle_path.as_deref().unwrap_or(""),
                 incoming.bundle_path.as_deref().unwrap_or(""),
             );
     }
-    if incoming
-        .left_path
-        .as_deref()
-        .is_some_and(|path| !path.trim().is_empty())
-        && incoming
-            .right_path
-            .as_deref()
-            .is_some_and(|path| !path.trim().is_empty())
+    if incoming.left_path.as_deref().is_some_and(|path| !path.trim().is_empty())
+        && incoming.right_path.as_deref().is_some_and(|path| !path.trim().is_empty())
     {
-        return paths_equal(
-            existing.left_path.as_deref().unwrap_or(""),
-            incoming.left_path.as_deref().unwrap_or(""),
-        ) && paths_equal(
-            existing.right_path.as_deref().unwrap_or(""),
-            incoming.right_path.as_deref().unwrap_or(""),
-        ) && existing.kind != "bundle";
+        return paths_equal(existing.left_path.as_deref().unwrap_or(""), incoming.left_path.as_deref().unwrap_or(""))
+            && paths_equal(
+                existing.right_path.as_deref().unwrap_or(""),
+                incoming.right_path.as_deref().unwrap_or(""),
+            )
+            && existing.kind != "bundle";
     }
     existing.kind == incoming.kind
         && existing.left_name == incoming.left_name
         && existing.right_name == incoming.right_name
-        && existing
-            .left_path
-            .as_deref()
-            .unwrap_or("")
-            .trim()
-            .is_empty()
-        && incoming
-            .left_path
-            .as_deref()
-            .unwrap_or("")
-            .trim()
-            .is_empty()
+        && existing.left_path.as_deref().unwrap_or("").trim().is_empty()
+        && incoming.left_path.as_deref().unwrap_or("").trim().is_empty()
 }
 
 fn paths_equal(left: &str, right: &str) -> bool {
@@ -266,20 +238,14 @@ fn paths_equal(left: &str, right: &str) -> bool {
 }
 
 fn write(directory: &Path, entries: &[LogEntry]) -> Result<(), String> {
-    fs::create_dir_all(directory)
-        .map_err(|error| format!("Could not create the history folder. {error}"))?;
-    let mut bytes = serde_json::to_vec_pretty(entries)
-        .map_err(|error| format!("Could not write the history. {error}"))?;
+    fs::create_dir_all(directory).map_err(|error| format!("Could not create the history folder. {error}"))?;
+    let mut bytes = serde_json::to_vec_pretty(entries).map_err(|error| format!("Could not write the history. {error}"))?;
     bytes.push(b'\n');
-    fs::write(file_path(directory), bytes)
-        .map_err(|error| format!("Could not write the history. {error}"))
+    fs::write(file_path(directory), bytes).map_err(|error| format!("Could not write the history. {error}"))
 }
 
 fn new_id(entry: &LogEntry) -> String {
-    let nanos = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|duration| duration.as_nanos())
-        .unwrap_or(0);
+    let nanos = SystemTime::now().duration_since(UNIX_EPOCH).map(|duration| duration.as_nanos()).unwrap_or(0);
     let basis = format!(
         "{}\n{}\n{}\n{}\n{nanos}",
         entry.kind,
@@ -319,10 +285,7 @@ fn package_family_name() -> Option<String> {
         if second != 0 {
             return None;
         }
-        let end = buffer
-            .iter()
-            .position(|unit| *unit == 0)
-            .unwrap_or(buffer.len());
+        let end = buffer.iter().position(|unit| *unit == 0).unwrap_or(buffer.len());
         String::from_utf16(&buffer[..end]).ok()
     }
 }
@@ -342,9 +305,7 @@ pub fn documents_folder() -> Option<PathBuf> {
 /// The user's profile folder, the last place a file dialog starts.
 pub fn home_folder() -> Option<PathBuf> {
     let name = if cfg!(windows) { "USERPROFILE" } else { "HOME" };
-    std::env::var_os(name)
-        .filter(|home| !home.is_empty())
-        .map(PathBuf::from)
+    std::env::var_os(name).filter(|home| !home.is_empty()).map(PathBuf::from)
 }
 
 #[cfg(windows)]
@@ -383,12 +344,7 @@ fn known_folder(id: &Guid) -> Option<PathBuf> {
     use std::ptr;
     #[link(name = "shell32")]
     unsafe extern "system" {
-        fn SHGetKnownFolderPath(
-            id: *const Guid,
-            flags: u32,
-            token: *mut c_void,
-            path: *mut *mut u16,
-        ) -> i32;
+        fn SHGetKnownFolderPath(id: *const Guid, flags: u32, token: *mut c_void, path: *mut *mut u16) -> i32;
     }
     #[link(name = "ole32")]
     unsafe extern "system" {

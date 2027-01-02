@@ -6,9 +6,8 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use scalarscope::bundle::{
-    bundle_hash, document_from_pair, open_bytes, open_file, pack, seal, sha256_hex, stored_pair,
-    unpack, utc_now, verify, write_file, BundleDocument, StoredBand, StoredReview, StoredSeries,
-    StoredTraining,
+    bundle_hash, document_from_pair, open_bytes, open_file, pack, seal, sha256_hex, stored_pair, unpack, utc_now, verify, write_file,
+    BundleDocument, StoredBand, StoredReview, StoredSeries, StoredTraining,
 };
 use scalarscope::history::{self, LogEntry};
 use scalarscope::milestones::{detect_steady_start, detect_warmup_end};
@@ -22,25 +21,13 @@ const STAMP: &str = "2026-10-03T12:00:00Z";
 fn directory() -> PathBuf {
     static NEXT: AtomicU64 = AtomicU64::new(0);
     let id = NEXT.fetch_add(1, Ordering::Relaxed);
-    let nanos = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|duration| duration.as_nanos())
-        .unwrap_or(0);
-    let path = std::env::temp_dir().join(format!(
-        "scalarscope-edge-{}-{nanos}-{id}",
-        std::process::id()
-    ));
+    let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|duration| duration.as_nanos()).unwrap_or(0);
+    let path = std::env::temp_dir().join(format!("scalarscope-edge-{}-{nanos}-{id}", std::process::id()));
     fs::create_dir_all(&path).unwrap();
     path
 }
 
-fn inference(
-    label: &str,
-    latency: Vec<f64>,
-    steady: Option<i64>,
-    warmup: Option<i64>,
-    throughput: Vec<f64>,
-) -> Side {
+fn inference(label: &str, latency: Vec<f64>, steady: Option<i64>, warmup: Option<i64>, throughput: Vec<f64>) -> Side {
     Side::Inference(InferenceRun {
         label: label.to_string(),
         steps: (0..latency.len() as i64).collect(),
@@ -98,18 +85,12 @@ fn open_path_uses_the_file_stem_and_refuses_a_missing_file() {
     fs::write(&path, "step,latency_ms\n0,10\n1,11\n").unwrap();
     let loaded = open_path(&path).unwrap();
     assert_eq!(loaded.path, path.display().to_string());
-    let Side::Inference(run) = loaded.side else {
-        panic!("csv")
-    };
+    let Side::Inference(run) = loaded.side else { panic!("csv") };
     assert_eq!(run.label, "baseline");
-    assert!(open_path(Path::new(r"D:\no\such\scalarscope.csv"))
-        .unwrap_err()
-        .contains("Could not read"));
+    assert!(open_path(Path::new(r"D:\no\such\scalarscope.csv")).unwrap_err().contains("Could not read"));
     // A folder is a source too: it opens its best file under the folder's name.
     let folder = open_path(&dir).unwrap();
-    let Side::Inference(run) = folder.side else {
-        panic!("csv")
-    };
+    let Side::Inference(run) = folder.side else { panic!("csv") };
     assert_eq!(run.latency_ms, vec![10.0, 11.0]);
     assert_eq!(run.label, dir.file_name().unwrap().to_str().unwrap());
 }
@@ -117,21 +98,11 @@ fn open_path_uses_the_file_stem_and_refuses_a_missing_file() {
 #[test]
 fn a_malformed_geometry_export_and_a_json_that_is_not_a_run_are_refused() {
     let geometry = r#"{"trajectory":{"timesteps":[0]}}"#;
-    assert!(open_text(geometry, "path")
-        .unwrap_err()
-        .contains("geometry"));
-    assert!(open_text(r#"{"hello":1}"#, "notes")
-        .unwrap_err()
-        .contains("not a profiler trace"));
-    assert!(open_text("[42]", "number")
-        .unwrap_err()
-        .contains("not a profiler trace"));
-    assert!(open_text("42", "number")
-        .unwrap_err()
-        .contains("no latency column"));
-    assert!(open_text("{}", "empty")
-        .unwrap_err()
-        .contains("not a profiler trace"));
+    assert!(open_text(geometry, "path").unwrap_err().contains("geometry"));
+    assert!(open_text(r#"{"hello":1}"#, "notes").unwrap_err().contains("not a profiler trace"));
+    assert!(open_text("[42]", "number").unwrap_err().contains("not a profiler trace"));
+    assert!(open_text("42", "number").unwrap_err().contains("no latency column"));
+    assert!(open_text("{}", "empty").unwrap_err().contains("not a profiler trace"));
 }
 
 #[test]
@@ -140,9 +111,7 @@ fn a_phase_that_is_not_text_does_not_count_as_a_complete_step() {
         {"name":"ProfilerStep#0","ph":1,"dur":5000},
         {"name":"inference","ph":"X","dur":4000}
     ]}"#;
-    let Side::Inference(run) = open_text(trace, "capture").unwrap() else {
-        panic!("named event")
-    };
+    let Side::Inference(run) = open_text(trace, "capture").unwrap() else { panic!("named event") };
     assert_eq!(run.latency_ms, vec![4.0]);
 }
 
@@ -153,35 +122,21 @@ fn a_benchmark_keeps_items_per_sec_and_skips_a_row_without_latency() {
         {"latency_ms":1.5,"items_per_sec":3.0},
         {"latency":2.5,"throughput":4.0}
     ]}"#;
-    let Side::Inference(run) = open_text(text, "bench").unwrap() else {
-        panic!("benchmark")
-    };
+    let Side::Inference(run) = open_text(text, "bench").unwrap() else { panic!("benchmark") };
     assert_eq!(run.latency_ms, vec![1.5, 2.5]);
     assert_eq!(run.throughput, vec![3.0, 4.0]);
-    assert!(open_text(r#"{"iterations":[{"name":"x"}]}"#, "bench")
-        .unwrap_err()
-        .contains("no numeric latency"));
-    assert!(open_text(r#"{"benchmarks":[]}"#, "bench")
-        .unwrap_err()
-        .contains("no numeric latency"));
+    assert!(open_text(r#"{"iterations":[{"name":"x"}]}"#, "bench").unwrap_err().contains("no numeric latency"));
+    assert!(open_text(r#"{"benchmarks":[]}"#, "bench").unwrap_err().contains("no numeric latency"));
 }
 
 #[test]
 fn a_csv_skips_a_short_row_and_refuses_a_non_finite_or_empty_series() {
     let skipped = "step,latency_ms\n0\n1,2.5\n";
-    let Side::Inference(run) = open_text(skipped, "rows").unwrap() else {
-        panic!("csv")
-    };
+    let Side::Inference(run) = open_text(skipped, "rows").unwrap() else { panic!("csv") };
     assert_eq!(run.latency_ms, vec![2.5]);
-    assert!(open_text("latency_ms\nNaN\n", "bad")
-        .unwrap_err()
-        .contains("no numeric latency"));
-    assert!(open_text("latency_ms\ninf\n", "bad")
-        .unwrap_err()
-        .contains("no numeric latency"));
-    assert!(open_text("latency_ms\n", "empty")
-        .unwrap_err()
-        .contains("no numeric latency"));
+    assert!(open_text("latency_ms\nNaN\n", "bad").unwrap_err().contains("no numeric latency"));
+    assert!(open_text("latency_ms\ninf\n", "bad").unwrap_err().contains("no numeric latency"));
+    assert!(open_text("latency_ms\n", "empty").unwrap_err().contains("no numeric latency"));
     assert!(open_text("", "empty").unwrap_err().contains("no header"));
 }
 
@@ -191,31 +146,21 @@ fn a_run_history_uses_the_last_row_with_a_loss_when_none_completed() {
         {"run_id":"running","status":"running","loss_history":[3.0]},
         {"run_id":"failed","status":"failed","final_loss":1.5}
     ]"#;
-    let Side::Training(entry) = open_text(text, "history").unwrap() else {
-        panic!("training")
-    };
+    let Side::Training(entry) = open_text(text, "history").unwrap() else { panic!("training") };
     assert_eq!(entry.run_id, "failed");
     assert!(entry.loss.is_empty());
     assert_eq!(entry.final_loss, Some(1.5));
     assert!(entry.selection.contains("last row"));
 
     let object = r#"{"run_id":"","loss_history":[1.0,0.5],"eval":{"task_metrics":{"acc":"no","ok":0.5},"metric_ci":{"ok":1.0,"bad":null}}}"#;
-    let Side::Training(entry) = open_text(object, "label").unwrap() else {
-        panic!("object")
-    };
+    let Side::Training(entry) = open_text(object, "label").unwrap() else { panic!("object") };
     assert_eq!(entry.run_id, "label");
     assert_eq!(entry.task_metrics, vec![("ok".to_string(), 0.5)]);
     assert_eq!(entry.metric_ci, vec![("ok".to_string(), 1.0)]);
 
-    assert!(open_text(r#"[{"run_id":"x"}]"#, "none")
-        .unwrap_err()
-        .contains("not a profiler trace"));
-    assert!(open_text(r#"[{"loss_history":[]}]"#, "empty")
-        .unwrap_err()
-        .contains("no loss"));
-    assert!(open_text("[1, 2]", "numbers")
-        .unwrap_err()
-        .contains("not a profiler trace"));
+    assert!(open_text(r#"[{"run_id":"x"}]"#, "none").unwrap_err().contains("not a profiler trace"));
+    assert!(open_text(r#"[{"loss_history":[]}]"#, "empty").unwrap_err().contains("no loss"));
+    assert!(open_text("[1, 2]", "numbers").unwrap_err().contains("not a profiler trace"));
 }
 
 #[test]
@@ -285,17 +230,9 @@ fn a_step_list_that_does_not_match_the_samples_is_not_a_stabilization_time() {
         replicates: Vec::new(),
         knobs: Default::default(),
     };
-    let Pair::Inference(review) =
-        pair(&Side::Inference(left.clone()), &Side::Inference(right)).unwrap()
-    else {
-        panic!("inference")
-    };
+    let Pair::Inference(review) = pair(&Side::Inference(left.clone()), &Side::Inference(right)).unwrap() else { panic!("inference") };
     // Two and three samples are too short to tell where a run settles.
-    assert!(
-        review.verdict.contains("ΔTc is withheld") && review.verdict.contains("too short to tell"),
-        "{}",
-        review.verdict
-    );
+    assert!(review.verdict.contains("ΔTc is withheld") && review.verdict.contains("too short to tell"), "{}", review.verdict);
     assert!(!review.verdict.contains("Stabilizes"));
     assert!(review.left_throughput.is_empty());
 
@@ -317,10 +254,7 @@ fn a_step_list_that_does_not_match_the_samples_is_not_a_stabilization_time() {
         replicates: Vec::new(),
         knobs: Default::default(),
     };
-    let Pair::Inference(review) = pair(&Side::Inference(left), &Side::Inference(right)).unwrap()
-    else {
-        panic!("inference")
-    };
+    let Pair::Inference(review) = pair(&Side::Inference(left), &Side::Inference(right)).unwrap() else { panic!("inference") };
     assert!(!review.fired.iter().any(|symbol| symbol == "ΔO"));
 }
 
@@ -328,52 +262,34 @@ fn a_step_list_that_does_not_match_the_samples_is_not_a_stabilization_time() {
 fn alignment_uses_warmup_when_steady_state_is_missing_and_the_first_step_otherwise() {
     let left = inference("left", vec![10.0; 8], None, Some(2), vec![1.0; 8]);
     let right = inference("right", vec![12.0; 8], None, Some(4), vec![2.0; 8]);
-    let Pair::Inference(review) = pair(&left, &right).unwrap() else {
-        panic!("inference")
-    };
+    let Pair::Inference(review) = pair(&left, &right).unwrap() else { panic!("inference") };
     assert!(review.caption.contains("warmup milestone"));
     assert!(!review.caption.contains("vertical line"));
     assert_eq!(review.left_throughput.len(), review.right_throughput.len());
 
     let left = inference("left", vec![10.0, 11.0], None, None, Vec::new());
     let right = inference("right", vec![12.0, 13.0], None, None, Vec::new());
-    let Pair::Inference(review) = pair(&left, &right).unwrap() else {
-        panic!("inference")
-    };
+    let Pair::Inference(review) = pair(&left, &right).unwrap() else { panic!("inference") };
     assert!(review.caption.contains("first step"));
 
     let left = inference("left", vec![10.0; 8], Some(1), Some(0), Vec::new());
     let right = inference("right", vec![12.0; 8], Some(4), Some(0), Vec::new());
-    let Pair::Inference(review) = pair(&left, &right).unwrap() else {
-        panic!("inference")
-    };
+    let Pair::Inference(review) = pair(&left, &right).unwrap() else { panic!("inference") };
     // Steps set by hand are not stated in a file, and eight samples are too short to tell.
-    assert!(
-        review.verdict.contains("ΔTc is withheld"),
-        "{}",
-        review.verdict
-    );
+    assert!(review.verdict.contains("ΔTc is withheld"), "{}", review.verdict);
     assert!(review.caption.contains("vertical line"));
 
     let left = inference("left", vec![10.0; 8], Some(6), None, Vec::new());
     let right = inference("right", vec![12.0; 8], Some(1), None, Vec::new());
-    let Pair::Inference(review) = pair(&left, &right).unwrap() else {
-        panic!("inference")
-    };
-    assert!(
-        review.verdict.contains("ΔTc is withheld"),
-        "{}",
-        review.verdict
-    );
+    let Pair::Inference(review) = pair(&left, &right).unwrap() else { panic!("inference") };
+    assert!(review.verdict.contains("ΔTc is withheld"), "{}", review.verdict);
 }
 
 #[test]
 fn an_empty_pair_does_not_invent_throughput() {
     let left = inference("left", Vec::new(), None, None, Vec::new());
     let right = inference("right", Vec::new(), None, None, Vec::new());
-    let Pair::Inference(review) = pair(&left, &right).unwrap() else {
-        panic!("inference")
-    };
+    let Pair::Inference(review) = pair(&left, &right).unwrap() else { panic!("inference") };
     assert!(review.left_throughput.is_empty());
     assert!(review.right_throughput.is_empty());
 }
@@ -387,12 +303,8 @@ fn the_seal_refuses_a_bad_stamp_a_non_finite_delta_and_keeps_a_negative_magnitud
     .unwrap();
     let document = document_from_pair(&built);
     assert!(seal(&document, "").unwrap_err().contains("timestamp"));
-    assert!(seal(&document, "2026-10-03T12:00:00Z\n")
-        .unwrap_err()
-        .contains("timestamp"));
-    assert!(seal(&document, "2026-10-03T12:00:00Zé")
-        .unwrap_err()
-        .contains("timestamp"));
+    assert!(seal(&document, "2026-10-03T12:00:00Z\n").unwrap_err().contains("timestamp"));
+    assert!(seal(&document, "2026-10-03T12:00:00Zé").unwrap_err().contains("timestamp"));
 
     let mut nan = document.clone();
     nan.review.findings.push(Finding {
@@ -407,19 +319,8 @@ fn the_seal_refuses_a_bad_stamp_a_non_finite_delta_and_keeps_a_negative_magnitud
         units: "count".to_string(),
     });
     let sealed = seal(&nan, STAMP).unwrap();
-    let nan_text = String::from_utf8(
-        unpack(&sealed.bytes)
-            .unwrap()
-            .into_iter()
-            .find(|(path, _)| path == "findings/deltas.json")
-            .unwrap()
-            .1,
-    )
-    .unwrap();
-    assert!(
-        nan_text.contains("\"magnitude\": 0.0") || nan_text.contains("\"magnitude\": 0"),
-        "{nan_text}"
-    );
+    let nan_text = String::from_utf8(unpack(&sealed.bytes).unwrap().into_iter().find(|(path, _)| path == "findings/deltas.json").unwrap().1).unwrap();
+    assert!(nan_text.contains("\"magnitude\": 0.0") || nan_text.contains("\"magnitude\": 0"), "{nan_text}");
     assert!(!nan_text.contains("NaN"), "{nan_text}");
 
     let mut negative = document.clone();
@@ -436,63 +337,29 @@ fn the_seal_refuses_a_bad_stamp_a_non_finite_delta_and_keeps_a_negative_magnitud
     });
     let sealed = seal(&negative, STAMP).unwrap();
     let entries = unpack(&sealed.bytes).unwrap();
-    let deltas = entries
-        .iter()
-        .find(|(path, _)| path == "findings/deltas.json")
-        .unwrap()
-        .1
-        .clone();
+    let deltas = entries.iter().find(|(path, _)| path == "findings/deltas.json").unwrap().1.clone();
     let text = String::from_utf8(deltas).unwrap();
-    assert!(
-        text.contains("\"magnitude\": 3.0") || text.contains("\"magnitude\": 3"),
-        "{text}"
-    );
-    assert!(
-        text.contains("\"delta\": -3.0") || text.contains("\"delta\": -3"),
-        "{text}"
-    );
+    assert!(text.contains("\"magnitude\": 3.0") || text.contains("\"magnitude\": 3"), "{text}");
+    assert!(text.contains("\"delta\": -3.0") || text.contains("\"delta\": -3"), "{text}");
 }
 
 #[test]
 fn stored_drawings_come_back_and_an_unknown_kind_does_not_become_a_chart() {
     let inference_pair = pair(
-        &inference(
-            "desk/baseline",
-            vec![10.0, 11.0, 12.0, 13.0],
-            Some(1),
-            None,
-            vec![1.0, 1.0, 1.0, 1.0],
-        ),
-        &inference(
-            "other/candidate",
-            vec![8.0, 9.0, 10.0, 11.0],
-            Some(1),
-            None,
-            vec![2.0, 2.0, 2.0, 2.0],
-        ),
+        &inference("desk/baseline", vec![10.0, 11.0, 12.0, 13.0], Some(1), None, vec![1.0, 1.0, 1.0, 1.0]),
+        &inference("other/candidate", vec![8.0, 9.0, 10.0, 11.0], Some(1), None, vec![2.0, 2.0, 2.0, 2.0]),
     )
     .unwrap();
     let sealed = seal(&document_from_pair(&inference_pair), STAMP).unwrap();
     let opened = open_bytes(&sealed.bytes).unwrap();
-    let Pair::Inference(restored) = stored_pair(&opened.review).unwrap() else {
-        panic!("inference")
-    };
+    let Pair::Inference(restored) = stored_pair(&opened.review).unwrap() else { panic!("inference") };
     assert!(!restored.left.is_empty());
-    assert_eq!(
-        restored.left_cdf.len(),
-        restored.left.iter().flatten().count()
-    );
+    assert_eq!(restored.left_cdf.len(), restored.left.iter().flatten().count());
 
-    let training_pair = pair(
-        &training(r"folder\alpha", vec![1.0, 0.5]),
-        &training("/", vec![0.4]),
-    )
-    .unwrap();
+    let training_pair = pair(&training(r"folder\alpha", vec![1.0, 0.5]), &training("/", vec![0.4])).unwrap();
     let sealed = seal(&document_from_pair(&training_pair), STAMP).unwrap();
     let opened = open_bytes(&sealed.bytes).unwrap();
-    let Pair::Training(restored) = stored_pair(&opened.review).unwrap() else {
-        panic!("training")
-    };
+    let Pair::Training(restored) = stored_pair(&opened.review).unwrap() else { panic!("training") };
     assert_eq!(restored.left.run_id, "alpha");
     assert_eq!(restored.right.run_id, "run");
 
@@ -525,13 +392,7 @@ fn stored_drawings_come_back_and_an_unknown_kind_does_not_become_a_chart() {
             unit: "ms".to_string(),
             left: vec![Some(1.0), None],
             right: vec![Some(2.0)],
-            left_band: vec![
-                Some(StoredBand {
-                    low: 0.0,
-                    high: 2.0,
-                }),
-                None,
-            ],
+            left_band: vec![Some(StoredBand { low: 0.0, high: 2.0 }), None],
             right_band: vec![None],
             left_marks: vec![0],
             right_marks: Vec::new(),
@@ -570,9 +431,7 @@ fn stored_drawings_come_back_and_an_unknown_kind_does_not_become_a_chart() {
             right_loss: Vec::new(),
         }),
     };
-    let Pair::Inference(restored) = stored_pair(&hand).unwrap() else {
-        panic!("inference")
-    };
+    let Pair::Inference(restored) = stored_pair(&hand).unwrap() else { panic!("inference") };
     assert!(restored.left_band[1].is_none());
     assert_eq!(restored.left_cdf, vec![(1.0, 1.0)]);
 }
@@ -606,13 +465,8 @@ fn a_findings_bundle_keeps_only_the_sentences_that_were_stored() {
     let readme = pack(&[("README.md".to_string(), b"hi".to_vec())]).unwrap();
     let verification = verify(&readme).unwrap();
     assert!(!verification.valid);
-    assert!(verification
-        .codes
-        .iter()
-        .any(|code| code == "MissingIntegrity"));
-    assert!(open_bytes(&readme)
-        .unwrap_err()
-        .contains("MissingIntegrity"));
+    assert!(verification.codes.iter().any(|code| code == "MissingIntegrity"));
+    assert!(open_bytes(&readme).unwrap_err().contains("MissingIntegrity"));
 
     let broken = pack(&[
         ("README.md".to_string(), b"hi".to_vec()),
@@ -620,10 +474,7 @@ fn a_findings_bundle_keeps_only_the_sentences_that_were_stored() {
     ])
     .unwrap();
     let verification = verify(&broken).unwrap();
-    assert!(verification
-        .codes
-        .iter()
-        .any(|code| code == "InvalidIntegrity"));
+    assert!(verification.codes.iter().any(|code| code == "InvalidIntegrity"));
 
     let bad_path = format!(
         r#"{{"fileHashes":{{"../secret":"abc","integrity.json":"def","./README.md":"{}"}},"bundleHash":"nope","computedAt":"{STAMP}"}}"#,
@@ -636,10 +487,7 @@ fn a_findings_bundle_keeps_only_the_sentences_that_were_stored() {
     .unwrap();
     let verification = verify(&bytes).unwrap();
     assert!(verification.codes.iter().any(|code| code == "BadPath"));
-    assert!(verification
-        .codes
-        .iter()
-        .any(|code| code == "SealedFileListed"));
+    assert!(verification.codes.iter().any(|code| code == "SealedFileListed"));
 }
 
 #[test]
@@ -647,18 +495,10 @@ fn pack_strips_a_dot_slash_and_refuses_a_path_that_leaves_the_archive() {
     let bytes = pack(&[("././notes.txt".to_string(), b"hi".to_vec())]).unwrap();
     let entries = unpack(&bytes).unwrap();
     assert_eq!(entries[0].0, "notes.txt");
-    assert!(pack(&[("../secret.txt".to_string(), b"hi".to_vec())])
-        .unwrap_err()
-        .contains("cannot leave"));
-    assert!(pack(&[("/secret.txt".to_string(), b"hi".to_vec())])
-        .unwrap_err()
-        .contains("cannot leave"));
-    assert!(pack(&[("folder/".to_string(), b"hi".to_vec())])
-        .unwrap_err()
-        .contains("name a file"));
-    assert!(pack(&[("".to_string(), b"hi".to_vec())])
-        .unwrap_err()
-        .contains("name a file"));
+    assert!(pack(&[("../secret.txt".to_string(), b"hi".to_vec())]).unwrap_err().contains("cannot leave"));
+    assert!(pack(&[("/secret.txt".to_string(), b"hi".to_vec())]).unwrap_err().contains("cannot leave"));
+    assert!(pack(&[("folder/".to_string(), b"hi".to_vec())]).unwrap_err().contains("name a file"));
+    assert!(pack(&[("".to_string(), b"hi".to_vec())]).unwrap_err().contains("name a file"));
     assert!(pack(&[
         ("notes.txt".to_string(), b"a".to_vec()),
         ("notes.txt".to_string(), b"b".to_vec()),
@@ -681,12 +521,8 @@ fn write_file_and_open_file_round_trip_and_report_a_missing_path() {
     write_file(&path, &sealed).unwrap();
     let opened = open_file(&path).unwrap();
     assert_eq!(opened.bundle_hash, sealed.bundle_hash);
-    assert!(write_file(&dir, &sealed)
-        .unwrap_err()
-        .contains("Could not write"));
-    assert!(open_file(&dir.join("missing.scbundle"))
-        .unwrap_err()
-        .contains("Could not read"));
+    assert!(write_file(&dir, &sealed).unwrap_err().contains("Could not write"));
+    assert!(open_file(&dir.join("missing.scbundle")).unwrap_err().contains("Could not read"));
     let now = utc_now();
     assert!(now.ends_with('Z'));
     assert_eq!(now.len(), 20);
@@ -713,12 +549,7 @@ fn write_file_and_open_file_round_trip_and_report_a_missing_path() {
     assert_eq!(opened.review.kind, "findings");
     assert!(opened.review.verdict.is_empty());
     assert!(stored_pair(&opened.review).is_none());
-    let summary = unpack(&sealed.bytes)
-        .unwrap()
-        .into_iter()
-        .find(|(path, _)| path == "findings/summary.md")
-        .unwrap()
-        .1;
+    let summary = unpack(&sealed.bytes).unwrap().into_iter().find(|(path, _)| path == "findings/summary.md").unwrap().1;
     let summary = String::from_utf8(summary).unwrap();
     assert!(summary.contains("No finding was stored on this page."));
 }
@@ -726,12 +557,8 @@ fn write_file_and_open_file_round_trip_and_report_a_missing_path() {
 #[test]
 fn history_fills_an_empty_kind_updates_the_same_bundle_and_matches_a_name_only_sitting() {
     let dir = directory();
-    assert!(history::record(named("Alpha", "Beta"), Path::new(""))
-        .unwrap_err()
-        .contains("missing"));
-    assert!(history::attach_bundle("  ", None, &dir)
-        .unwrap_err()
-        .contains("missing"));
+    assert!(history::record(named("Alpha", "Beta"), Path::new("")).unwrap_err().contains("missing"));
+    assert!(history::attach_bundle("  ", None, &dir).unwrap_err().contains("missing"));
     history::clear(&dir).unwrap();
     assert!(!history::file_path(&dir).exists());
 
@@ -761,32 +588,21 @@ fn history_fills_an_empty_kind_updates_the_same_bundle_and_matches_a_name_only_s
 
     let blocked = dir.join("blocked");
     fs::write(&blocked, "x").unwrap();
-    assert!(history::record(named("Alpha", "Beta"), &blocked)
-        .unwrap_err()
-        .contains("Could not"));
+    assert!(history::record(named("Alpha", "Beta"), &blocked).unwrap_err().contains("Could not"));
 }
 
 #[test]
 fn preferences_skip_empty_paths_unreadable_gallery_files_and_non_string_fields() {
-    assert!(prefs::remember_file(Path::new(""), "trace.csv", "trace")
-        .unwrap_err()
-        .contains("missing"));
+    assert!(prefs::remember_file(Path::new(""), "trace.csv", "trace").unwrap_err().contains("missing"));
     let dir = directory();
-    assert!(prefs::remember_file(&dir, "  ", "trace")
-        .unwrap_err()
-        .contains("missing"));
+    assert!(prefs::remember_file(&dir, "  ", "trace").unwrap_err().contains("missing"));
     prefs::remember_file(&dir, r"D:\reviews\trace.csv", "  ").unwrap();
     let saved = prefs::read(&dir);
     assert_eq!(saved.recent[0].name, "trace");
 
     fs::write(dir.join(prefs::FILE_NAME), "[1, 2]").unwrap();
-    assert!(prefs::remember_file(&dir, "trace.csv", "trace")
-        .unwrap_err()
-        .contains("left unchanged"));
-    assert_eq!(
-        fs::read_to_string(dir.join(prefs::FILE_NAME)).unwrap(),
-        "[1, 2]"
-    );
+    assert!(prefs::remember_file(&dir, "trace.csv", "trace").unwrap_err().contains("left unchanged"));
+    assert_eq!(fs::read_to_string(dir.join(prefs::FILE_NAME)).unwrap(), "[1, 2]");
 
     fs::write(
         dir.join(prefs::FILE_NAME),

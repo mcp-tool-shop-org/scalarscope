@@ -22,31 +22,11 @@ pub const MEMORY_FILE: &str = "workbench.json";
 /// No `means` carries a digit: the model reads them in the tool schema and echoes them, and
 /// the wording fence refuses a digit it writes (live runs 1 and 2, docs/receipts).
 pub const MEASURES: &[Measure] = &[
-    Measure {
-        name: "p50",
-        args: "",
-        means: "the median latency of the steady samples, in ms",
-    },
-    Measure {
-        name: "p90",
-        args: "",
-        means: "the upper tail of the steady samples, in ms",
-    },
-    Measure {
-        name: "p99",
-        args: "",
-        means: "the far tail of the steady samples, in ms",
-    },
-    Measure {
-        name: "p99_over_p50",
-        args: "",
-        means: "the far tail divided by the median: how heavy the tail is",
-    },
-    Measure {
-        name: "steady_mean",
-        args: "",
-        means: "the mean latency of the steady samples, in ms",
-    },
+    Measure { name: "p50", args: "", means: "the median latency of the steady samples, in ms" },
+    Measure { name: "p90", args: "", means: "the upper tail of the steady samples, in ms" },
+    Measure { name: "p99", args: "", means: "the far tail of the steady samples, in ms" },
+    Measure { name: "p99_over_p50", args: "", means: "the far tail divided by the median: how heavy the tail is" },
+    Measure { name: "steady_mean", args: "", means: "the mean latency of the steady samples, in ms" },
     Measure {
         name: "warmup_cost",
         args: "",
@@ -57,31 +37,15 @@ pub const MEASURES: &[Measure] = &[
         args: "",
         means: "the share of steady samples the anomaly rule marks, from none to all",
     },
-    Measure {
-        name: "throughput_p50",
-        args: "",
-        means: "the median throughput of the steady samples",
-    },
-    Measure {
-        name: "memory_peak",
-        args: "",
-        means: "the highest memory sample, in MiB",
-    },
-    Measure {
-        name: "samples",
-        args: "",
-        means: "how many samples the run has",
-    },
+    Measure { name: "throughput_p50", args: "", means: "the median throughput of the steady samples" },
+    Measure { name: "memory_peak", args: "", means: "the highest memory sample, in MiB" },
+    Measure { name: "samples", args: "", means: "how many samples the run has" },
     Measure {
         name: "quantile_between",
         args: "a, b, q",
         means: "the latency at quantile q (a fraction, such as a half) at steps a to b",
     },
-    Measure {
-        name: "mean_between",
-        args: "a, b",
-        means: "the mean latency at steps a to b",
-    },
+    Measure { name: "mean_between", args: "a, b", means: "the mean latency at steps a to b" },
 ];
 
 /// Open inference runs, as the workbench measures them.
@@ -148,9 +112,7 @@ impl Host for LatencyHost {
                 values.sort_by(f64::total_cmp);
                 workbench::quantile(&values, *q).ok_or_else(|| empty_span(run, *a, *b))
             }
-            ("mean_between", [a, b]) => {
-                mean(&between(run, *a, *b)).ok_or_else(|| empty_span(run, *a, *b))
-            }
+            ("mean_between", [a, b]) => mean(&between(run, *a, *b)).ok_or_else(|| empty_span(run, *a, *b)),
             (other, _) => Err(format!("{other} is not a measure this program knows.")),
         }
     }
@@ -187,11 +149,7 @@ fn empty_span(run: &InferenceRun, a: f64, b: f64) -> String {
 /// The index of the first steady sample: the stored or detected steady step, else 0.
 fn steady_start(run: &InferenceRun) -> usize {
     match run.steady_step {
-        Some(step) => run
-            .steps
-            .iter()
-            .position(|at| *at >= step)
-            .unwrap_or(run.latency_ms.len()),
+        Some(step) => run.steps.iter().position(|at| *at >= step).unwrap_or(run.latency_ms.len()),
         None => 0,
     }
 }
@@ -244,9 +202,7 @@ fn between(run: &InferenceRun, a: f64, b: f64) -> Vec<f64> {
     run.steps
         .iter()
         .zip(&run.latency_ms)
-        .filter(|(step, value)| {
-            (**step as f64) >= from && (**step as f64) <= to && value.is_finite()
-        })
+        .filter(|(step, value)| (**step as f64) >= from && (**step as f64) <= to && value.is_finite())
         .map(|(_, value)| *value)
         .collect()
 }
@@ -281,10 +237,7 @@ pub fn runs_of(sides: &[&InferenceRun]) -> Vec<InferenceRun> {
         for run in side.runs() {
             let mut run = run.clone();
             run.replicates.clear();
-            if !out
-                .iter()
-                .any(|seen| run_identity(seen) == run_identity(&run))
-            {
+            if !out.iter().any(|seen| run_identity(seen) == run_identity(&run)) {
                 out.push(run);
             }
         }
@@ -308,11 +261,7 @@ pub fn board(runs: Vec<InferenceRun>, rule: AnomalyRule) -> Board {
     ids.sort_unstable();
     let method = runs
         .iter()
-        .find_map(|run| {
-            run.trace
-                .as_ref()
-                .map(|trace| trace.framework.trim().to_string())
-        })
+        .find_map(|run| run.trace.as_ref().map(|trace| trace.framework.trim().to_string()))
         .filter(|framework| !framework.is_empty())
         .unwrap_or_else(|| "inference".to_string());
     Board {
@@ -428,12 +377,6 @@ fn strings(memory: &serde_json::Map<String, Value>, key: &str) -> Vec<String> {
     memory
         .get(key)
         .and_then(Value::as_array)
-        .map(|items| {
-            items
-                .iter()
-                .filter_map(Value::as_str)
-                .map(str::to_string)
-                .collect()
-        })
+        .map(|items| items.iter().filter_map(Value::as_str).map(str::to_string).collect())
         .unwrap_or_default()
 }

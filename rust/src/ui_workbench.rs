@@ -78,10 +78,7 @@ pub fn open_runs(paths: &[std::path::PathBuf]) -> Result<Vec<InferenceRun>, Stri
                 .map(|entry| entry.path())
                 .filter(|entry| {
                     entry.is_dir()
-                        || entry
-                            .extension()
-                            .and_then(|ext| ext.to_str())
-                            .is_some_and(|ext| ["json", "csv", "log", "gz"].contains(&ext))
+                        || entry.extension().and_then(|ext| ext.to_str()).is_some_and(|ext| ["json", "csv", "log", "gz"].contains(&ext))
                 })
                 .collect();
             entries.sort();
@@ -127,12 +124,7 @@ impl ScalarScopeApp {
         } else {
             self.bench.runs.clone()
         };
-        (!runs.is_empty()).then(|| {
-            host::board(
-                runs,
-                crate::stats::AnomalyRule::from_code(self.settings.anomaly_rule),
-            )
-        })
+        (!runs.is_empty()).then(|| host::board(runs, crate::stats::AnomalyRule::from_code(self.settings.anomaly_rule)))
     }
 
     fn load_bench_memory(&mut self) {
@@ -155,14 +147,10 @@ impl ScalarScopeApp {
         }
         self.bench.retested = board.key.clone();
         let date = today();
-        let indexes: Vec<usize> = (0..self.bench.hypotheses.len())
-            .filter(|index| self.bench.hypotheses[*index].method == board.method)
-            .collect();
+        let indexes: Vec<usize> =
+            (0..self.bench.hypotheses.len()).filter(|index| self.bench.hypotheses[*index].method == board.method).collect();
         if !indexes.is_empty() {
-            let batch: Vec<Hypothesis> = indexes
-                .iter()
-                .map(|index| self.bench.hypotheses[*index].clone())
-                .collect();
+            let batch: Vec<Hypothesis> = indexes.iter().map(|index| self.bench.hypotheses[*index].clone()).collect();
             let results = workbench::test_all(board, &batch, &self.bench.tools, &date);
             for (index, evaluation) in indexes.into_iter().zip(results) {
                 workbench::record(&mut self.bench.hypotheses[index], evaluation);
@@ -171,15 +159,11 @@ impl ScalarScopeApp {
         let Some(file) = self.memory() else {
             return;
         };
-        let kept = workbench::write_hypotheses(&file, &self.bench.hypotheses)
-            .and_then(|()| host::note_board(&file, board));
+        let kept = workbench::write_hypotheses(&file, &self.bench.hypotheses).and_then(|()| host::note_board(&file, board));
         match kept {
             Ok(true) => {
-                if let Some(checkpoint) =
-                    workbench::note_new_folder(&mut self.bench.book, &self.bench.hypotheses, &date)
-                {
-                    self.bench.status =
-                        format!("Checkpoint {} judged the bench.", checkpoint.number);
+                if let Some(checkpoint) = workbench::note_new_folder(&mut self.bench.book, &self.bench.hypotheses, &date) {
+                    self.bench.status = format!("Checkpoint {} judged the bench.", checkpoint.number);
                 }
                 if let Err(error) = workbench::write_book(&file, &self.bench.book) {
                     self.bench.status = format!("Could not keep the checkpoints. {error}");
@@ -194,17 +178,8 @@ impl ScalarScopeApp {
         let Some(board) = self.bench_board() else {
             return;
         };
-        let known = self
-            .memory()
-            .map(|file| host::known_runs(&file))
-            .unwrap_or_default();
-        let bench = Workbench::new(
-            board,
-            self.bench.tools.clone(),
-            self.bench.hypotheses.clone(),
-            &today(),
-        )
-        .knowing(known);
+        let known = self.memory().map(|file| host::known_runs(&file)).unwrap_or_default();
+        let bench = Workbench::new(board, self.bench.tools.clone(), self.bench.hypotheses.clone(), &today()).knowing(known);
         self.bench.status = "The workbench is running on the local model.".to_string();
         self.bench.ask = Some(start(bench));
     }
@@ -214,12 +189,7 @@ impl ScalarScopeApp {
             return;
         };
         match rx.try_recv() {
-            Ok(BenchReply::Done {
-                model,
-                digest,
-                bench,
-                stopped,
-            }) => {
+            Ok(BenchReply::Done { model, digest, bench, stopped }) => {
                 self.bench.ask = None;
                 self.keep_session(&model, digest, &bench, &stopped);
             }
@@ -236,13 +206,7 @@ impl ScalarScopeApp {
     }
 
     /// Keep what a finished session learned and proposed, and show it.
-    pub(super) fn keep_session(
-        &mut self,
-        model: &str,
-        digest: Option<String>,
-        bench: &Workbench,
-        stopped: &str,
-    ) {
+    pub(super) fn keep_session(&mut self, model: &str, digest: Option<String>, bench: &Workbench, stopped: &str) {
         let board = bench.board();
         let mut tools = bench.learned.clone();
         tools.extend(self.bench.tools.iter().cloned());
@@ -273,31 +237,13 @@ impl ScalarScopeApp {
                 .proposed
                 .iter()
                 .map(|hypothesis| {
-                    let state = hypothesis
-                        .state()
-                        .map(|state| state.word().to_string())
-                        .unwrap_or_default();
+                    let state = hypothesis.state().map(|state| state.word().to_string()).unwrap_or_default();
                     (hypothesis.statement_on(board), state)
                 })
                 .collect(),
-            learned: bench
-                .learned
-                .iter()
-                .map(|tool| {
-                    (
-                        format!("{} = {}", tool.name, tool.formula),
-                        tool.meaning.clone(),
-                    )
-                })
-                .collect(),
+            learned: bench.learned.iter().map(|tool| (format!("{} = {}", tool.name, tool.formula), tool.meaning.clone())).collect(),
             not_used: host::measures_not_used(bench),
-            record: host::session_record(
-                model,
-                digest.as_deref(),
-                stopped,
-                &self.bench.your_call,
-                bench,
-            ),
+            record: host::session_record(model, digest.as_deref(), stopped, &self.bench.your_call, bench),
         });
     }
 
@@ -321,11 +267,7 @@ impl ScalarScopeApp {
         };
         let path = match take_save() {
             Some(queued) => queued,
-            None => self
-                .dialog()
-                .add_filter("Session record", &["json"])
-                .set_file_name("workbench-session.json")
-                .save_file(),
+            None => self.dialog().add_filter("Session record", &["json"]).set_file_name("workbench-session.json").save_file(),
         };
         let Some(path) = path else {
             return;
@@ -343,8 +285,7 @@ impl ScalarScopeApp {
         self.load_bench_memory();
         self.poll_workbench();
         if self.bench.ask.is_some() {
-            ui.ctx()
-                .request_repaint_after(std::time::Duration::from_millis(250));
+            ui.ctx().request_repaint_after(std::time::Duration::from_millis(250));
         }
         ui.heading(RichText::new("Workbench").color(paint.text));
         ui.label(
@@ -356,11 +297,7 @@ ScalarScope computes every number and sets every verdict. The model talks only t
         );
         ui.add_space(6.0);
         ui.horizontal(|ui| {
-            if ui
-                .button("Open runs…")
-                .on_hover_text("Pick run files, or a folder of runs, to weigh together")
-                .clicked()
-            {
+            if ui.button("Open runs…").on_hover_text("Pick run files, or a folder of runs, to weigh together").clicked() {
                 self.open_bench_runs();
             }
             if !self.bench.runs.is_empty() && ui.button("Use the compared runs").clicked() {
@@ -376,37 +313,15 @@ ScalarScope computes every number and sets every verdict. The model talks only t
         ui.separator();
         self.draw_bench_verdicts(ui, &board);
         ui.separator();
-        let your_call_label = ui.label(
-            RichText::new("Your call first (optional)")
-                .strong()
-                .color(paint.text),
-        );
-        ui.label(
-            RichText::new(
-                "Write what you expect before you ask. It is kept with the session record.",
-            )
-            .color(paint.note),
-        );
-        ui.add(
-            egui::TextEdit::multiline(&mut self.bench.your_call)
-                .desired_rows(2)
-                .desired_width(f32::INFINITY),
-        )
-        .labelled_by(your_call_label.id);
+        let your_call_label = ui.label(RichText::new("Your call first (optional)").strong().color(paint.text));
+        ui.label(RichText::new("Write what you expect before you ask. It is kept with the session record.").color(paint.note));
+        ui.add(egui::TextEdit::multiline(&mut self.bench.your_call).desired_rows(2).desired_width(f32::INFINITY))
+            .labelled_by(your_call_label.id);
         let running = self.bench.ask.is_some();
         let reviewing = self.opened.is_some();
         ui.horizontal(|ui| {
-            let ask = ui.add_enabled(
-                !running && !reviewing,
-                egui::Button::new(RichText::new("Ask").strong()),
-            );
-            let ask = if reviewing {
-                ask.on_disabled_hover_text(
-                    "A stored review is open. Close it to use the workbench.",
-                )
-            } else {
-                ask
-            };
+            let ask = ui.add_enabled(!running && !reviewing, egui::Button::new(RichText::new("Ask").strong()));
+            let ask = if reviewing { ask.on_disabled_hover_text("A stored review is open. Close it to use the workbench.") } else { ask };
             if ask.clicked() {
                 self.ask_workbench();
             }
@@ -421,18 +336,13 @@ ScalarScope computes every number and sets every verdict. The model talks only t
         ui.separator();
         let formula_label = ui.label(RichText::new("Try a formula").strong().color(paint.text));
         ui.horizontal(|ui| {
-            ui.add(
-                egui::TextEdit::singleline(&mut self.bench.formula)
-                    .hint_text("p99 / p50")
-                    .desired_width(320.0),
-            )
-            .labelled_by(formula_label.id);
+            ui.add(egui::TextEdit::singleline(&mut self.bench.formula).hint_text("p99 / p50").desired_width(320.0))
+                .labelled_by(formula_label.id);
             if ui.button("Evaluate").clicked() {
-                self.bench.formula_lines =
-                    match workbench::evaluate(&board, &self.bench.formula, &self.bench.tools) {
-                        Ok(column) => column.lines(),
-                        Err(reason) => vec![reason],
-                    };
+                self.bench.formula_lines = match workbench::evaluate(&board, &self.bench.formula, &self.bench.tools) {
+                    Ok(column) => column.lines(),
+                    Err(reason) => vec![reason],
+                };
             }
         });
         for line in &self.bench.formula_lines {
@@ -440,11 +350,7 @@ ScalarScope computes every number and sets every verdict. The model talks only t
         }
         egui::CollapsingHeader::new("Measures").show(ui, |ui| {
             for measure in workbench::catalogue(host::MEASURES) {
-                let name = if measure.args.is_empty() {
-                    measure.name.to_string()
-                } else {
-                    format!("{}({})", measure.name, measure.args)
-                };
+                let name = if measure.args.is_empty() { measure.name.to_string() } else { format!("{}({})", measure.name, measure.args) };
                 ui.label(RichText::new(format!("{name}: {}", measure.means)).color(paint.note));
             }
         });
@@ -452,99 +358,40 @@ ScalarScope computes every number and sets every verdict. The model talks only t
 
     fn draw_bench_runs(&self, ui: &mut egui::Ui, board: &Board) {
         let paint = self.paint;
-        let source = if self.bench.runs.is_empty() {
-            "the compared runs"
-        } else {
-            "runs opened here"
-        };
-        ui.label(
-            RichText::new(format!(
-                "{} runs, from {source}. Hypotheses are filed under {}.",
-                board.runs.len(),
-                board.method
-            ))
-            .color(paint.text),
-        );
+        let source = if self.bench.runs.is_empty() { "the compared runs" } else { "runs opened here" };
+        ui.label(RichText::new(format!("{} runs, from {source}. Hypotheses are filed under {}.", board.runs.len(), board.method)).color(paint.text));
         let runs: Vec<&InferenceRun> = if self.bench.runs.is_empty() {
             Vec::new()
         } else {
             self.bench.runs.iter().collect()
         };
         if board.varying.is_empty() {
-            ui.label(
-                RichText::new(
-                    "No knob differs between these runs, so no knob can be weighed here.",
-                )
-                .color(paint.note),
-            );
+            ui.label(RichText::new("No knob differs between these runs, so no knob can be weighed here.").color(paint.note));
         } else {
             for key in &board.varying {
                 let values: Vec<String> = board
                     .runs
                     .iter()
-                    .map(|run| {
-                        run.knobs
-                            .get(key)
-                            .map(workbench::knob_text)
-                            .unwrap_or_else(|| "none".to_string())
-                    })
+                    .map(|run| run.knobs.get(key).map(workbench::knob_text).unwrap_or_else(|| "none".to_string()))
                     .collect();
-                let from = runs
-                    .iter()
-                    .find_map(|run| run.knobs.sources.get(key))
-                    .map(|source| format!(" (from {})", source.label()))
-                    .unwrap_or_default();
-                ui.label(
-                    RichText::new(format!(
-                        "Varies: {}: {}{from}",
-                        board.label(key),
-                        values.join(", ")
-                    ))
-                    .color(paint.text),
-                );
+                let from = runs.iter().find_map(|run| run.knobs.sources.get(key)).map(|source| format!(" (from {})", source.label())).unwrap_or_default();
+                ui.label(RichText::new(format!("Varies: {}: {}{from}", board.label(key), values.join(", "))).color(paint.text));
             }
         }
         if !board.shared.is_empty() {
-            let shared: Vec<String> = board
-                .shared
-                .iter()
-                .map(|(key, value)| format!("{} {}", board.label(key), workbench::knob_text(value)))
-                .collect();
-            ui.label(
-                RichText::new(format!(
-                    "Shared by every run, so not tested here: {}.",
-                    shared.join(", ")
-                ))
-                .color(paint.note),
-            );
+            let shared: Vec<String> = board.shared.iter().map(|(key, value)| format!("{} {}", board.label(key), workbench::knob_text(value))).collect();
+            ui.label(RichText::new(format!("Shared by every run, so not tested here: {}.", shared.join(", "))).color(paint.note));
         }
     }
 
     fn draw_bench_verdicts(&self, ui: &mut egui::Ui, board: &Board) {
         let paint = self.paint;
-        let mine: Vec<&Hypothesis> = self
-            .bench
-            .hypotheses
-            .iter()
-            .filter(|hypothesis| hypothesis.method == board.method)
-            .collect();
+        let mine: Vec<&Hypothesis> = self.bench.hypotheses.iter().filter(|hypothesis| hypothesis.method == board.method).collect();
         let hold = mine
             .iter()
-            .filter(|hypothesis| {
-                matches!(
-                    self.bench.book.latest_for(&hypothesis.id),
-                    Some((_, (_, Verdict::Supported, _, _)))
-                )
-            })
+            .filter(|hypothesis| matches!(self.bench.book.latest_for(&hypothesis.id), Some((_, (_, Verdict::Supported, _, _)))))
             .count();
-        ui.label(
-            RichText::new(format!(
-                "The program's verdicts: {} tried, {hold} hold",
-                mine.len()
-            ))
-            .strong()
-            .color(paint.text),
-        );
+        ui.label(RichText::new(format!("The program's verdicts: {} tried, {hold} hold", mine.len())).strong().color(paint.text));
         ui.label(
             RichText::new(format!(
                 "A verdict is issued only at a checkpoint, one every {} new sets of runs, by e-BH at a 5% false discovery rate. The next checkpoint is {} sets away.",
@@ -558,19 +405,11 @@ ScalarScope computes every number and sets every verdict. The model talks only t
                 .evaluations
                 .iter()
                 .find(|evaluation| evaluation.board == board.key)
-                .map(|evaluation| {
-                    format!(
-                        "On these runs alone: {}. {}",
-                        evaluation.state.word(),
-                        evaluation.detail
-                    )
-                })
+                .map(|evaluation| format!("On these runs alone: {}. {}", evaluation.state.word(), evaluation.detail))
                 .unwrap_or_else(|| "Not tested on these runs.".to_string());
             let so_far = workbench::evidence(hypothesis);
             let verdict = match self.bench.book.latest_for(&hypothesis.id) {
-                Some((checkpoint, (_, verdict, _, _))) => {
-                    format!("Checkpoint {}: {}.", checkpoint.number, verdict.word())
-                }
+                Some((checkpoint, (_, verdict, _, _))) => format!("Checkpoint {}: {}.", checkpoint.number, verdict.word()),
                 None => "No checkpoint has judged it yet.".to_string(),
             };
             egui::Frame::group(ui.style()).show(ui, |ui| {
@@ -595,75 +434,36 @@ ScalarScope computes every number and sets every verdict. The model talks only t
         let mut save = false;
         if let Some(last) = &self.bench.last {
             ui.add_space(6.0);
-            let digest = last
-                .digest
-                .as_deref()
-                .map(|digest| format!(", digest {}", &digest[..digest.len().min(12)]))
-                .unwrap_or_default();
-            ui.label(
-                RichText::new(format!(
-                    "Last session: {}{digest}. {}",
-                    last.model, last.stopped
-                ))
-                .color(paint.text),
-            );
+            let digest = last.digest.as_deref().map(|digest| format!(", digest {}", &digest[..digest.len().min(12)])).unwrap_or_default();
+            ui.label(RichText::new(format!("Last session: {}{digest}. {}", last.model, last.stopped)).color(paint.text));
             for (statement, state) in &last.proposed {
-                ui.label(
-                    RichText::new(format!("Proposed: {statement} On these runs: {state}."))
-                        .color(paint.text),
-                );
+                ui.label(RichText::new(format!("Proposed: {statement} On these runs: {state}.")).color(paint.text));
             }
             for (formula, meaning) in &last.learned {
-                ui.label(
-                    RichText::new(format!("Learned: {formula} ({meaning})")).color(paint.text),
-                );
+                ui.label(RichText::new(format!("Learned: {formula} ({meaning})")).color(paint.text));
             }
-            ui.label(
-                RichText::new("The model's words, a proposal and not a measurement:")
-                    .italics()
-                    .color(paint.note),
-            );
+            ui.label(RichText::new("The model's words, a proposal and not a measurement:").italics().color(paint.note));
             match (&last.note, last.note_dropped) {
                 (Some(note), _) => {
                     ui.label(RichText::new(note).color(paint.text));
                 }
                 (None, true) => {
-                    ui.label(
-                        RichText::new(
-                            "Its note was dropped: it carried a number or a verdict word.",
-                        )
-                        .color(paint.note),
-                    );
+                    ui.label(RichText::new("Its note was dropped: it carried a number or a verdict word.").color(paint.note));
                 }
                 (None, false) => {
                     ui.label(RichText::new("It left no note.").color(paint.note));
                 }
             }
             if !last.not_used.is_empty() {
-                ui.label(
-                    RichText::new(format!(
-                        "Measures it did not look at: {}.",
-                        last.not_used.join(", ")
-                    ))
-                    .color(paint.note),
-                );
+                ui.label(RichText::new(format!("Measures it did not look at: {}.", last.not_used.join(", "))).color(paint.note));
             }
             egui::CollapsingHeader::new(format!("Its {} calls", last.steps.len())).show(ui, |ui| {
                 for step in &last.steps {
-                    ui.label(
-                        RichText::new(format!("{} {}", step.tool, step.args))
-                            .monospace()
-                            .color(paint.mark),
-                    );
+                    ui.label(RichText::new(format!("{} {}", step.tool, step.args)).monospace().color(paint.mark));
                     ui.label(RichText::new(&step.result).color(paint.text));
                 }
             });
-            save = ui
-                .button("Save session record")
-                .on_hover_text(
-                    "The record holds the model, its digest, every call and answer, and no paths",
-                )
-                .clicked();
+            save = ui.button("Save session record").on_hover_text("The record holds the model, its digest, every call and answer, and no paths").clicked();
         }
         if save {
             self.save_session_record();
