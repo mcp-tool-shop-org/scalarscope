@@ -185,20 +185,92 @@ pub fn pair_with(left: &Side, right: &Side, options: Options) -> Result<Pair, St
     }
 }
 
-fn inference(left: &InferenceRun, right: &InferenceRun, rule: stats::AnomalyRule) -> InferenceReview {
+fn inference(
+    left: &InferenceRun,
+    right: &InferenceRun,
+    rule: stats::AnomalyRule,
+) -> InferenceReview {
     let (skip_left, skip_right, count, summary) = align(left, right);
     let left_values = window(&left.latency_ms, skip_left, count);
     let right_values = window(&right.latency_ms, skip_right, count);
     let left_finite = readings::finite_sorted(&left_values);
     let right_finite = readings::finite_sorted(&right_values);
-    let (left_throughput, right_throughput) = beside(&left.throughput, &right.throughput, left, right, skip_left, skip_right, count);
-    let (left_memory, right_memory) = beside(&left.memory_mb, &right.memory_mb, left, right, skip_left, skip_right, count);
-    let (left_elapsed, right_elapsed) = beside(&left.elapsed_s, &right.elapsed_s, left, right, skip_left, skip_right, count);
-    let (left_cpu, right_cpu) = beside(&left.cpu_percent, &right.cpu_percent, left, right, skip_left, skip_right, count);
-    let (left_gpu, right_gpu) = beside(&left.gpu_percent, &right.gpu_percent, left, right, skip_left, skip_right, count);
-    let shapes = (shape::run_shape(&left.latency_ms), shape::run_shape(&right.latency_ms));
-    let (findings, verdict) = inference_verdict(left, right, &shapes, rule);
-    let explanations = explain(left, right, &shapes, &findings, (skip_left, skip_right, count), rule);
+    let (left_throughput, right_throughput) = beside(
+        &left.throughput,
+        &right.throughput,
+        left,
+        right,
+        skip_left,
+        skip_right,
+        count,
+    );
+    let (left_memory, right_memory) = beside(
+        &left.memory_mb,
+        &right.memory_mb,
+        left,
+        right,
+        skip_left,
+        skip_right,
+        count,
+    );
+    let (left_elapsed, right_elapsed) = beside(
+        &left.elapsed_s,
+        &right.elapsed_s,
+        left,
+        right,
+        skip_left,
+        skip_right,
+        count,
+    );
+    let (left_cpu, right_cpu) = beside(
+        &left.cpu_percent,
+        &right.cpu_percent,
+        left,
+        right,
+        skip_left,
+        skip_right,
+        count,
+    );
+    let (left_gpu, right_gpu) = beside(
+        &left.gpu_percent,
+        &right.gpu_percent,
+        left,
+        right,
+        skip_left,
+        skip_right,
+        count,
+    );
+    let shapes = (
+        shape::run_shape(&left.latency_ms),
+        shape::run_shape(&right.latency_ms),
+    );
+    let (tail_left, tail_right) = (steady_tail(left), steady_tail(right));
+    let enough = tail_left.len() >= shape::MIN_SAMPLES && tail_right.len() >= shape::MIN_SAMPLES;
+    let spread_interval = if enough {
+        stats::spread_ratio_interval(&tail_left, &tail_right, stats::BOOTSTRAP_SEED)
+    } else {
+        None
+    };
+    let (findings, verdict) = inference_verdict(
+        left,
+        right,
+        &shapes,
+        rule,
+        &tail_left,
+        &tail_right,
+        spread_interval,
+    );
+    let explanations = explain(
+        left,
+        right,
+        &shapes,
+        &findings,
+        (skip_left, skip_right, count),
+        rule,
+        &tail_left,
+        &tail_right,
+        spread_interval,
+    );
     let fired = findings.iter().map(|row| row.symbol.clone()).collect();
     let mut caption = format!(
         "Preset tensorflowrt-runtime-v1 (inference runtime). latency_ms (ms). {summary} The band is the p10–p90 of an 11-sample centred window, the spread of the samples, not a confidence interval. Marks are samples {marks_rule} in this window. Ratios and their 95% intervals come from {replicates} moving-block bootstrap resamples (block length the cube root of the sample count, seed fixed); they cover the variation within each run, not between runs. A percentile is printed only when enough samples bound it. p50, p95, and p99 are nearest-rank. The distribution is the empirical CDF of these same samples. ΔTd and ΔĀ stay off this page.",
@@ -216,8 +288,18 @@ fn inference(left: &InferenceRun, right: &InferenceRun, rule: stats::AnomalyRule
             let (a, b) = (steady_tails(left), steady_tails(right));
             views::difference(&slices(&a), &slices(&b))
         },
-        left_segments: views::window_segments(&left.latency_ms, &shapes.0.segments, skip_left, count),
-        right_segments: views::window_segments(&right.latency_ms, &shapes.1.segments, skip_right, count),
+        left_segments: views::window_segments(
+            &left.latency_ms,
+            &shapes.0.segments,
+            skip_left,
+            count,
+        ),
+        right_segments: views::window_segments(
+            &right.latency_ms,
+            &shapes.1.segments,
+            skip_right,
+            count,
+        ),
         left_label: left.label.clone(),
         right_label: right.label.clone(),
         signal: "latency_ms".to_string(),
@@ -226,8 +308,18 @@ fn inference(left: &InferenceRun, right: &InferenceRun, rule: stats::AnomalyRule
         right_band: stats::quantile_band(&right_values),
         left_marks: stats::anomalies(rule, &left_values),
         right_marks: stats::anomalies(rule, &right_values),
-        left_steady: readings::steady_index(&left.steps, skip_left, count, left.steady_step.filter(|_| right.steady_step.is_some())),
-        right_steady: readings::steady_index(&right.steps, skip_right, count, right.steady_step.filter(|_| left.steady_step.is_some())),
+        left_steady: readings::steady_index(
+            &left.steps,
+            skip_left,
+            count,
+            left.steady_step.filter(|_| right.steady_step.is_some()),
+        ),
+        right_steady: readings::steady_index(
+            &right.steps,
+            skip_right,
+            count,
+            right.steady_step.filter(|_| left.steady_step.is_some()),
+        ),
         left_throughput,
         right_throughput,
         left_memory,
@@ -283,15 +375,23 @@ fn explain(
     findings: &[Finding],
     (_skip_left, skip_right, count): (usize, usize, usize),
     rule: stats::AnomalyRule,
+    tail_left: &[f64],
+    tail_right: &[f64],
+    spread_interval: Option<stats::Interval>,
 ) -> Vec<Explanation> {
     let fired = |symbol: &str| findings.iter().find(|row| row.symbol == symbol);
-    let (tail_left, tail_right) = (steady_tail(left), steady_tail(right));
     let enough = tail_left.len() >= shape::MIN_SAMPLES && tail_right.len() >= shape::MIN_SAMPLES;
     let mut tiles = Vec::new();
 
     // ΔF
-    let anomalies = |tail: &[f64]| stats::anomalies(rule, &tail.iter().map(|value| Some(*value)).collect::<Vec<_>>()).len();
-    let (a, b) = (anomalies(&tail_left), anomalies(&tail_right));
+    let anomalies = |tail: &[f64]| {
+        stats::anomalies(
+            rule,
+            &tail.iter().map(|value| Some(*value)).collect::<Vec<_>>(),
+        )
+        .len()
+    };
+    let (a, b) = (anomalies(tail_left), anomalies(tail_right));
     let (na, nb) = (tail_left.len(), tail_right.len());
     let p_value = stats::more_anomalies(a, na, b, nb);
     let (status, why) = match (fired("ΔF"), enough, p_value) {
@@ -311,8 +411,14 @@ fn explain(
         symbol: "ΔF".to_string(),
         caveat: None,
         status: status.to_string(),
-        headline: fired("ΔF").map_or_else(|| "No new runtime anomalies beyond chance".to_string(), |row| row.sentence.clone()),
-        why: format!("{why} An anomaly is a sample {}. Warmup samples are not counted.", rule.describe()),
+        headline: fired("ΔF").map_or_else(
+            || "No new runtime anomalies beyond chance".to_string(),
+            |row| row.sentence.clone(),
+        ),
+        why: format!(
+            "{why} An anomaly is a sample {}. Warmup samples are not counted.",
+            rule.describe()
+        ),
         parameters: vec![
             param("Rule", rule.describe()),
             param("Samples", "steady samples only"),
@@ -321,7 +427,12 @@ fn explain(
             param("B", format!("{b} in {nb}")),
         ],
         anchor: match (right_marks.first(), right_marks.last()) {
-            (Some(from), Some(to)) => Some(Anchor { view: "series".to_string(), from: *from, to: *to + 1, time: None }),
+            (Some(from), Some(to)) => Some(Anchor {
+                view: "series".to_string(),
+                from: *from,
+                to: *to + 1,
+                time: None,
+            }),
             _ => None,
         },
     });
@@ -329,7 +440,12 @@ fn explain(
     // ΔTc
     let tc = delta_tc(left, right, shapes);
     let range_text = |run: &InferenceRun, shape: &RunShape| match shape.steady_range {
-        Some((low, high)) => format!("{}, steps {}–{}", shape.shape.label(), step_at(run, low), step_at(run, high)),
+        Some((low, high)) => format!(
+            "{}, steps {}–{}",
+            shape.shape.label(),
+            step_at(run, low),
+            step_at(run, high)
+        ),
         None => shape.shape.label().to_string(),
     };
     let stated = stored_milestones(left) && stored_milestones(right);
@@ -348,11 +464,14 @@ fn explain(
             "The two steady-start ranges overlap, so a difference between them could be where a segment was cut rather than a change in warmup.".to_string(),
         ),
     };
-    let starts: Vec<usize> = [settle_range(left, &shapes.0), settle_range(right, &shapes.1)]
-        .into_iter()
-        .flatten()
-        .flat_map(|(low, high)| [low, high])
-        .collect();
+    let starts: Vec<usize> = [
+        settle_range(left, &shapes.0),
+        settle_range(right, &shapes.1),
+    ]
+    .into_iter()
+    .flatten()
+    .flat_map(|(low, high)| [low, high])
+    .collect();
     tiles.push(Explanation {
         symbol: "ΔTc".to_string(),
         caveat: None,
@@ -362,22 +481,30 @@ fn explain(
         parameters: vec![
             param("A", range_text(left, &shapes.0)),
             param("B", range_text(right, &shapes.1)),
-            param("Detector", "PELT on log-latency, normal mean and variance cost"),
+            param(
+                "Detector",
+                "PELT on log-latency, normal mean and variance cost",
+            ),
             param("Penalties", "3, 4 and 6 × ln n"),
         ],
         anchor: match (starts.iter().min(), starts.iter().max()) {
-            (Some(from), Some(to)) => Some(Anchor { view: "warmup".to_string(), from: *from, to: *to + 1, time: None }),
+            (Some(from), Some(to)) => Some(Anchor {
+                view: "warmup".to_string(),
+                from: *from,
+                to: *to + 1,
+                time: None,
+            }),
             _ => None,
         },
     });
 
     // ΔO
     let spread = |tail: &[f64]| stats::relative_spread(&mut tail.to_vec());
-    let interval = stats::spread_ratio_interval(&tail_left, &tail_right, stats::BOOTSTRAP_SEED).filter(|_| enough);
+    let interval = spread_interval;
     let spreads = format!(
         "Relative spread, (p90 − p10) / p50 of the steady samples: A {}, B {}.",
-        spread(&tail_left).map_or("none".to_string(), |value| format!("{value:.3}")),
-        spread(&tail_right).map_or("none".to_string(), |value| format!("{value:.3}"))
+        spread(tail_left).map_or("none".to_string(), |value| format!("{value:.3}")),
+        spread(tail_right).map_or("none".to_string(), |value| format!("{value:.3}"))
     );
     let (status, why) = match (fired("ΔO"), interval) {
         (Some(_), Some(interval)) => ("fired", format!("{spreads} B/A is {} and its 95% interval from {} block-bootstrap resamples excludes 1.", interval_text(&interval), stats::BOOTSTRAP_REPLICATES)),
@@ -389,14 +516,28 @@ fn explain(
         symbol: "ΔO".to_string(),
         caveat: None,
         status: status.to_string(),
-        headline: fired("ΔO").map_or_else(|| "Runtime variability unchanged".to_string(), |row| row.sentence.clone()),
+        headline: fired("ΔO").map_or_else(
+            || "Runtime variability unchanged".to_string(),
+            |row| row.sentence.clone(),
+        ),
         why,
         parameters: vec![
             param("Measure", "(p90 − p10) / p50, steady samples"),
-            param("Interval", format!("95%, {} moving-block resamples, seed fixed", stats::BOOTSTRAP_REPLICATES)),
+            param(
+                "Interval",
+                format!(
+                    "95%, {} moving-block resamples, seed fixed",
+                    stats::BOOTSTRAP_REPLICATES
+                ),
+            ),
             param("Fires when", "the interval excludes 1"),
         ],
-        anchor: Some(Anchor { view: "distribution".to_string(), from: 0, to: count, time: None }),
+        anchor: Some(Anchor {
+            view: "distribution".to_string(),
+            from: 0,
+            to: count,
+            time: None,
+        }),
     });
     tiles
 }
@@ -404,7 +545,11 @@ fn explain(
 /// The samples from the steady-state step on, or the whole run when it has none.
 fn steady_tail(run: &InferenceRun) -> Vec<f64> {
     let start = index_of_step(run, run.steady_step);
-    run.latency_ms[start.min(run.latency_ms.len())..].iter().copied().filter(|value| value.is_finite()).collect()
+    run.latency_ms[start.min(run.latency_ms.len())..]
+        .iter()
+        .copied()
+        .filter(|value| value.is_finite())
+        .collect()
 }
 
 /// The steady samples of a run and of each of its replicates.
@@ -426,7 +571,10 @@ fn seconds_at(run: &InferenceRun, low: usize, high: usize) -> String {
 }
 
 fn interval_text(interval: &Interval) -> String {
-    format!("{:.2} ({:.2}–{:.2})", interval.estimate, interval.low, interval.high)
+    format!(
+        "{:.2} ({:.2}–{:.2})",
+        interval.estimate, interval.low, interval.high
+    )
 }
 
 /// B/A at p50, p90 and p99 with intervals, and which percentiles have too few samples.
@@ -434,7 +582,10 @@ fn headline(left: &InferenceRun, right: &InferenceRun) -> String {
     let (tails_a, tails_b) = (steady_tails(left), steady_tails(right));
     let (a, b) = (slices(&tails_a), slices(&tails_b));
     if a.iter().chain(&b).any(|run| run.len() < shape::MIN_SAMPLES) {
-        return format!("B/A: a ratio needs {} steady samples in every run.", shape::MIN_SAMPLES);
+        return format!(
+            "B/A: a ratio needs {} steady samples in every run.",
+            shape::MIN_SAMPLES
+        );
     }
     let (runs_a, runs_b) = (a.len(), b.len());
     let pooled = |runs: &[&[f64]]| runs.iter().map(|run| run.len()).sum::<usize>();
@@ -453,14 +604,21 @@ fn headline(left: &InferenceRun, right: &InferenceRun) -> String {
             short.push(format!("{name} needs {needed} steady samples per side"));
             continue;
         }
-        if let Some(interval) = stats::runs_interval(&a, &b, probability, stats::Contrast::Ratio, stats::BOOTSTRAP_SEED) {
+        if let Some(interval) = stats::runs_interval(
+            &a,
+            &b,
+            probability,
+            stats::Contrast::Ratio,
+            stats::BOOTSTRAP_SEED,
+        ) {
             parts.push(format!("{name} {}", interval_text(&interval)));
         }
     }
     // Run-to-run variation is often larger than the variation within a run (C1, C6), so the
     // headline says which one its interval covers.
     let scope = if runs_a == 1 && runs_b == 1 {
-        "within one run per side; indicative, since run-to-run variation is not measured".to_string()
+        "within one run per side; indicative, since run-to-run variation is not measured"
+            .to_string()
     } else if runs_a.min(runs_b) < stats::MIN_RUNS {
         format!(
             "across {runs_a} and {runs_b} runs; indicative below {} runs per side",
@@ -484,11 +642,16 @@ fn headline(left: &InferenceRun, right: &InferenceRun) -> String {
 /// with the message the .NET app showed.
 fn blocked(left: &InferenceRun, right: &InferenceRun) -> Result<(), String> {
     let (Some(left_trace), Some(right_trace)) = (&left.trace, &right.trace) else {
-        let broken = [left, right]
-            .into_iter()
-            .find(|run| run.trace.as_ref().is_some_and(|trace| trace.validation.timeline_rejects()));
+        let broken = [left, right].into_iter().find(|run| {
+            run.trace
+                .as_ref()
+                .is_some_and(|trace| trace.validation.timeline_rejects())
+        });
         return match broken {
-            Some(run) => Err(runtrace::blocked_side_message(&run.label, run.trace.as_ref().map(|trace| &trace.validation))),
+            Some(run) => Err(runtrace::blocked_side_message(
+                &run.label,
+                run.trace.as_ref().map(|trace| &trace.validation),
+            )),
             None => Ok(()),
         };
     };
@@ -501,7 +664,11 @@ fn blocked(left: &InferenceRun, right: &InferenceRun) -> Result<(), String> {
     ))
 }
 
-fn notices(left: &InferenceRun, right: &InferenceRun, shapes: &(RunShape, RunShape)) -> Vec<String> {
+fn notices(
+    left: &InferenceRun,
+    right: &InferenceRun,
+    shapes: &(RunShape, RunShape),
+) -> Vec<String> {
     let mut lines = Vec::new();
     // ΔTc counts steps. When step times differ, settling can compare differently in seconds, so
     // when both runs have elapsed time and the seconds tell a different story from the steps, the
@@ -513,10 +680,18 @@ fn notices(left: &InferenceRun, right: &InferenceRun, shapes: &(RunShape, RunSha
         }
         shape.steady_range
     };
-    if let (Some((left_low, left_high)), Some((right_low, right_high))) = (settle(left, &shapes.0), settle(right, &shapes.1)) {
-        let seconds = |run: &InferenceRun, low: usize, high: usize| Some((*run.elapsed_s.get(low)?, *run.elapsed_s.get(high)?));
-        let steps_apart = step_at(left, left_high) < step_at(right, right_low) || step_at(right, right_high) < step_at(left, left_low);
-        if let (Some((a_low, a_high)), Some((b_low, b_high))) = (seconds(left, left_low, left_high), seconds(right, right_low, right_high)) {
+    if let (Some((left_low, left_high)), Some((right_low, right_high))) =
+        (settle(left, &shapes.0), settle(right, &shapes.1))
+    {
+        let seconds = |run: &InferenceRun, low: usize, high: usize| {
+            Some((*run.elapsed_s.get(low)?, *run.elapsed_s.get(high)?))
+        };
+        let steps_apart = step_at(left, left_high) < step_at(right, right_low)
+            || step_at(right, right_high) < step_at(left, left_low);
+        if let (Some((a_low, a_high)), Some((b_low, b_high))) = (
+            seconds(left, left_low, left_high),
+            seconds(right, right_low, right_high),
+        ) {
             let apart = a_high < b_low || b_high < a_low;
             if apart == steps_apart {
                 return notices_rest(left, right, shapes, lines);
@@ -533,9 +708,18 @@ fn notices(left: &InferenceRun, right: &InferenceRun, shapes: &(RunShape, RunSha
     notices_rest(left, right, shapes, lines)
 }
 
-fn notices_rest(left: &InferenceRun, right: &InferenceRun, shapes: &(RunShape, RunShape), mut lines: Vec<String>) -> Vec<String> {
+fn notices_rest(
+    left: &InferenceRun,
+    right: &InferenceRun,
+    shapes: &(RunShape, RunShape),
+    mut lines: Vec<String>,
+) -> Vec<String> {
     for (run, shape) in [(left, &shapes.0), (right, &shapes.1)] {
-        if run.trace.as_ref().is_some_and(|trace| trace.stored_milestones) {
+        if run
+            .trace
+            .as_ref()
+            .is_some_and(|trace| trace.stored_milestones)
+        {
             continue;
         }
         let Some((low, high)) = shape.steady_range else {
@@ -554,7 +738,9 @@ fn notices_rest(left: &InferenceRun, right: &InferenceRun, shapes: &(RunShape, R
         }
     }
     if let (Some(left_trace), Some(right_trace)) = (&left.trace, &right.trace) {
-        for note in runtrace::compare_fingerprints(&left_trace.fingerprints, &right_trace.fingerprints) {
+        for note in
+            runtrace::compare_fingerprints(&left_trace.fingerprints, &right_trace.fingerprints)
+        {
             lines.push(match note.code {
                 Some(code) => format!("{} ({code})", note.message),
                 None => note.message,
@@ -565,7 +751,12 @@ fn notices_rest(left: &InferenceRun, right: &InferenceRun, shapes: &(RunShape, R
         let Some(trace) = &run.trace else {
             continue;
         };
-        for issue in trace.validation.errors.iter().chain(&trace.validation.warnings) {
+        for issue in trace
+            .validation
+            .errors
+            .iter()
+            .chain(&trace.validation.warnings)
+        {
             lines.push(format!("{}: {} ({})", run.label, issue.message, issue.code));
         }
         for note in &trace.guardrails {
@@ -578,18 +769,38 @@ fn notices_rest(left: &InferenceRun, right: &InferenceRun, shapes: &(RunShape, R
 /// The one-sided level at which ΔF calls an excess of anomalies more than chance.
 pub const ANOMALY_LEVEL: f64 = 0.05;
 
-fn inference_verdict(left: &InferenceRun, right: &InferenceRun, shapes: &(RunShape, RunShape), rule: stats::AnomalyRule) -> (Vec<Finding>, String) {
+fn inference_verdict(
+    left: &InferenceRun,
+    right: &InferenceRun,
+    shapes: &(RunShape, RunShape),
+    rule: stats::AnomalyRule,
+    tail_left: &[f64],
+    tail_right: &[f64],
+    spread_interval: Option<stats::Interval>,
+) -> (Vec<Finding>, String) {
     let mut findings = Vec::new();
     let mut withheld = Vec::new();
-    let (tail_left, tail_right) = (steady_tail(left), steady_tail(right));
     // A resample of a handful of samples is the same handful, so an interval from it is a point.
     let enough = tail_left.len() >= shape::MIN_SAMPLES && tail_right.len() >= shape::MIN_SAMPLES;
 
     // ΔF counts anomalies in the steady samples only: a warmup sample is startup cost, not a
     // runtime anomaly (C3). It fires when B's excess is beyond chance given both sample counts.
-    let anomalies = |tail: &[f64]| stats::anomalies(rule, &tail.iter().map(|value| Some(*value)).collect::<Vec<_>>()).len();
-    let (outliers_left, outliers_right) = (anomalies(&tail_left), anomalies(&tail_right));
-    if let Some(p_value) = stats::more_anomalies(outliers_left, tail_left.len(), outliers_right, tail_right.len()).filter(|_| enough) {
+    let anomalies = |tail: &[f64]| {
+        stats::anomalies(
+            rule,
+            &tail.iter().map(|value| Some(*value)).collect::<Vec<_>>(),
+        )
+        .len()
+    };
+    let (outliers_left, outliers_right) = (anomalies(tail_left), anomalies(tail_right));
+    if let Some(p_value) = stats::more_anomalies(
+        outliers_left,
+        tail_left.len(),
+        outliers_right,
+        tail_right.len(),
+    )
+    .filter(|_| enough)
+    {
         if p_value < ANOMALY_LEVEL {
             let introduced = outliers_right.saturating_sub(outliers_left);
             let sentence = if introduced == 1 {
@@ -612,7 +823,11 @@ fn inference_verdict(left: &InferenceRun, right: &InferenceRun, shapes: &(RunSha
     }
 
     match delta_tc(left, right, shapes) {
-        Tc::Fired { text, left_step, right_step } => findings.push(finding(
+        Tc::Fired {
+            text,
+            left_step,
+            right_step,
+        } => findings.push(finding(
             "ΔTc",
             text,
             left_step as f64,
@@ -626,23 +841,38 @@ fn inference_verdict(left: &InferenceRun, right: &InferenceRun, shapes: &(RunSha
     // ΔO compares the relative spread of the steady samples, (p90 − p10) / p50, and fires only
     // when the interval on B's over A's excludes 1. Relative, so a faster run with the same
     // proportional jitter is not called steadier.
-    if let Some(interval) = stats::spread_ratio_interval(&tail_left, &tail_right, stats::BOOTSTRAP_SEED).filter(|_| enough) {
+    if let Some(interval) = spread_interval {
         if interval.excludes(1.0) {
-            let text = if interval.estimate < 1.0 { "Reduced runtime variability" } else { "Increased runtime variability" };
+            let text = if interval.estimate < 1.0 {
+                "Reduced runtime variability"
+            } else {
+                "Increased runtime variability"
+            };
             let width = |tail: &[f64]| stats::relative_spread(&mut tail.to_vec()).unwrap_or(0.0);
             findings.push(finding(
                 "ΔO",
-                format!("{text}: relative spread (p10–p90 / p50) × {}", interval_text(&interval)),
-                width(&tail_left),
-                width(&tail_right),
+                format!(
+                    "{text}: relative spread (p10–p90 / p50) × {}",
+                    interval_text(&interval)
+                ),
+                width(tail_left),
+                width(tail_right),
                 "ratio",
             ));
         }
     }
 
     let order = ["ΔF", "ΔTc", "ΔO"];
-    findings.sort_by_key(|row| order.iter().position(|item| *item == row.symbol).unwrap_or(order.len()));
-    let mut parts: Vec<String> = findings.iter().map(|row| format!("{} {}", row.symbol, row.sentence)).collect();
+    findings.sort_by_key(|row| {
+        order
+            .iter()
+            .position(|item| *item == row.symbol)
+            .unwrap_or(order.len())
+    });
+    let mut parts: Vec<String> = findings
+        .iter()
+        .map(|row| format!("{} {}", row.symbol, row.sentence))
+        .collect();
     if parts.is_empty() {
         parts.push("No delta fired on latency_ms.".to_string());
     }
@@ -683,7 +913,11 @@ fn stored_number(value: f64) -> f64 {
 }
 
 enum Tc {
-    Fired { text: String, left_step: i64, right_step: i64 },
+    Fired {
+        text: String,
+        left_step: i64,
+        right_step: i64,
+    },
     Withheld(String),
     Quiet,
 }
@@ -697,7 +931,10 @@ fn steps_text(count: i64) -> String {
 }
 
 fn stored_milestones(run: &InferenceRun) -> bool {
-    run.trace.as_ref().is_some_and(|trace| trace.stored_milestones) && run.steady_step.is_some()
+    run.trace
+        .as_ref()
+        .is_some_and(|trace| trace.stored_milestones)
+        && run.steady_step.is_some()
 }
 
 /// The step at a sample index.
@@ -711,20 +948,35 @@ fn step_at(run: &InferenceRun, index: usize) -> i64 {
 /// (W3), so the difference is not an artifact of where a segment was cut.
 fn delta_tc(left: &InferenceRun, right: &InferenceRun, shapes: &(RunShape, RunShape)) -> Tc {
     if stored_milestones(left) && stored_milestones(right) {
-        let (left_step, right_step) = (left.steady_step.unwrap_or(0), right.steady_step.unwrap_or(0));
+        let (left_step, right_step) = (
+            left.steady_step.unwrap_or(0),
+            right.steady_step.unwrap_or(0),
+        );
         let difference = right_step - left_step;
         if difference == 0 {
             return Tc::Quiet;
         }
         let text = if difference < 0 {
-            format!("Stabilizes {} earlier (steps stated in the files)", steps_text(difference.abs()))
+            format!(
+                "Stabilizes {} earlier (steps stated in the files)",
+                steps_text(difference.abs())
+            )
         } else {
-            format!("Stabilizes {} later (steps stated in the files)", steps_text(difference))
+            format!(
+                "Stabilizes {} later (steps stated in the files)",
+                steps_text(difference)
+            )
         };
-        return Tc::Fired { text, left_step, right_step };
+        return Tc::Fired {
+            text,
+            left_step,
+            right_step,
+        };
     }
     let (left_shape, right_shape) = shapes;
-    let (Some((left_low, left_high)), Some((right_low, right_high))) = (left_shape.steady_range, right_shape.steady_range) else {
+    let (Some((left_low, left_high)), Some((right_low, right_high))) =
+        (left_shape.steady_range, right_shape.steady_range)
+    else {
         return Tc::Withheld(format!(
             "ΔTc is withheld. {} is {} and {} is {}; only a flat run or one that warms up has a stabilization time.",
             left.label,
@@ -745,7 +997,11 @@ fn delta_tc(left: &InferenceRun, right: &InferenceRun, shapes: &(RunShape, RunSh
     } else {
         (right_low - left_high, right_high - left_low)
     };
-    let direction = if right_high < left_low { "earlier" } else { "later" };
+    let direction = if right_high < left_low {
+        "earlier"
+    } else {
+        "later"
+    };
     let text = format!(
         "Stabilizes {}–{} {direction} ({} settles at step {left_low}–{left_high}, {} at {right_low}–{right_high})",
         nearest,
@@ -753,24 +1009,46 @@ fn delta_tc(left: &InferenceRun, right: &InferenceRun, shapes: &(RunShape, RunSh
         left.label,
         right.label
     );
-    Tc::Fired { text, left_step, right_step }
+    Tc::Fired {
+        text,
+        left_step,
+        right_step,
+    }
 }
 
 /// The first sample at or after `step`, or the start when there is no milestone.
 fn index_of_step(run: &InferenceRun, step: Option<i64>) -> usize {
-    step.map_or(0, |step| run.steps.iter().position(|value| *value >= step).unwrap_or(run.steps.len()))
+    step.map_or(0, |step| {
+        run.steps
+            .iter()
+            .position(|value| *value >= step)
+            .unwrap_or(run.steps.len())
+    })
 }
 
-
-fn geometry_review(left: &crate::open::GeometrySide, right: &crate::open::GeometrySide) -> GeometryReview {
+fn geometry_review(
+    left: &crate::open::GeometrySide,
+    right: &crate::open::GeometrySide,
+) -> GeometryReview {
     let (left_label, right_label) = (left.run.name(), right.run.name());
     let warnings = left
         .warnings
         .iter()
         .map(|warning| format!("{left_label}: {warning}"))
-        .chain(right.warnings.iter().map(|warning| format!("{right_label}: {warning}")))
+        .chain(
+            right
+                .warnings
+                .iter()
+                .map(|warning| format!("{right_label}: {warning}")),
+        )
         .collect();
-    geometry_with_deltas(left_label, right_label, left.run.clone(), right.run.clone(), warnings)
+    geometry_with_deltas(
+        left_label,
+        right_label,
+        left.run.clone(),
+        right.run.clone(),
+        warnings,
+    )
 }
 
 /// The caveat on ΔĀ and ΔO for a pair of per-step geometry exports (ruled 2026-10-07).
@@ -786,13 +1064,21 @@ pub fn geometry_with_deltas(
     warnings: Vec<String>,
 ) -> GeometryReview {
     use crate::geometry_deltas::{self as deltas, DeltaStatus};
-    let mut result = deltas::compute_with_summary(&left, &right, deltas::Alignment::ByStep, 1.0, &deltas::DeltaConfig::default());
+    let mut result = deltas::compute_with_summary(
+        &left,
+        &right,
+        deltas::Alignment::ByStep,
+        1.0,
+        &deltas::DeltaConfig::default(),
+    );
     // The export contract: withhold what the runs' layout invalidates, then speak only from what stands.
     deltas::withhold_by_layout(&mut result.deltas, &left.metadata, &right.metadata);
     result.comparative_summary = deltas::auto_summary(&result.deltas);
     // Both runs say their steps are training steps: a per-step export, one training order over
     // sampled dialogues.
-    let per_step = [&left, &right].iter().all(|run| run.metadata.step_axis.as_deref() == Some("training_step"));
+    let per_step = [&left, &right]
+        .iter()
+        .all(|run| run.metadata.step_axis.as_deref() == Some("training_step"));
     let explanations = result
         .deltas
         .iter()
@@ -891,12 +1177,26 @@ fn align(left: &InferenceRun, right: &InferenceRun) -> (usize, usize, usize, Str
         let after_left = left_steps.iter().filter(|step| **step >= left_at).count();
         let after_right = right_steps.iter().filter(|step| **step >= right_at).count();
         let count = after_left.min(after_right);
-        let kind = if both_steady { "steady-state milestone" } else { "warmup milestone" };
+        let kind = if both_steady {
+            "steady-state milestone"
+        } else {
+            "warmup milestone"
+        };
         let summary = format!("Aligned {count} steps from the {kind}.");
-        return (left_steps.len() - after_left, right_steps.len() - after_right, count, summary);
+        return (
+            left_steps.len() - after_left,
+            right_steps.len() - after_right,
+            count,
+            summary,
+        );
     }
     let count = left_steps.len().min(right_steps.len());
-    (0, 0, count, format!("Aligned {count} steps from the first step."))
+    (
+        0,
+        0,
+        count,
+        format!("Aligned {count} steps from the first step."),
+    )
 }
 
 fn steps_of(run: &InferenceRun) -> Vec<i64> {
@@ -908,7 +1208,13 @@ fn steps_of(run: &InferenceRun) -> Vec<i64> {
 }
 
 fn window(values: &[f64], skip: usize, count: usize) -> Vec<Option<f64>> {
-    values.iter().skip(skip).take(count).copied().map(Some).collect()
+    values
+        .iter()
+        .skip(skip)
+        .take(count)
+        .copied()
+        .map(Some)
+        .collect()
 }
 
 /// A series recorded beside latency (throughput, memory), cut to the same aligned window.
@@ -929,25 +1235,50 @@ fn beside(
         return (Vec::new(), Vec::new());
     }
     (
-        left_values.iter().skip(skip_left).take(count).copied().collect(),
-        right_values.iter().skip(skip_right).take(count).copied().collect(),
+        left_values
+            .iter()
+            .skip(skip_left)
+            .take(count)
+            .copied()
+            .collect(),
+        right_values
+            .iter()
+            .skip(skip_right)
+            .take(count)
+            .copied()
+            .collect(),
     )
 }
 
-fn describe(run: &InferenceRun, values: &[Option<f64>], sorted: &[f64], shape: &RunShape, rule: stats::AnomalyRule) -> String {
+fn describe(
+    run: &InferenceRun,
+    values: &[Option<f64>],
+    sorted: &[f64],
+    shape: &RunShape,
+    rule: stats::AnomalyRule,
+) -> String {
     let marks = stats::anomalies(rule, values).len();
     let percentile = |probability: f64| match stats::quantile_support(sorted.len(), probability) {
         Support::Ranks { .. } => format!("{} ms", fmt(readings::percentile(sorted, probability))),
         Support::TooFew { needed } => format!("needs {needed} samples"),
     };
-    let settles = if run.trace.as_ref().is_some_and(|trace| trace.stored_milestones) {
+    let settles = if run
+        .trace
+        .as_ref()
+        .is_some_and(|trace| trace.stored_milestones)
+    {
         match run.steady_step {
             Some(step) => format!("steady from step {step} (stated in the file)"),
             None => "no steady step stated in the file".to_string(),
         }
     } else {
         match shape.steady_range {
-            Some((low, high)) if low == high => format!("{}, settles at step {}{}", shape.shape.label(), step_at(run, low), seconds_at(run, low, low)),
+            Some((low, high)) if low == high => format!(
+                "{}, settles at step {}{}",
+                shape.shape.label(),
+                step_at(run, low),
+                seconds_at(run, low, low)
+            ),
             Some((low, high)) => format!(
                 "{}, settles between steps {} and {}{}",
                 shape.shape.label(),
@@ -961,7 +1292,11 @@ fn describe(run: &InferenceRun, values: &[Option<f64>], sorted: &[f64], shape: &
     let label = if run.replicates.is_empty() {
         run.label.clone()
     } else {
-        format!("{} (first of {} runs; the deltas and this plot use it)", run.label, run.replicates.len() + 1)
+        format!(
+            "{} (first of {} runs; the deltas and this plot use it)",
+            run.label,
+            run.replicates.len() + 1
+        )
     };
     format!(
         "{} · latency_ms · {} samples · p50 {} · p95 {} · p99 {} · {marks} anomaly marks · {settles}",
