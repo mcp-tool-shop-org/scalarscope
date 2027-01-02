@@ -211,7 +211,10 @@ pub fn bundle_hash(files: &BTreeMap<String, String>) -> String {
 }
 
 pub fn seal(document: &BundleDocument, created_at: &str) -> Result<Sealed, String> {
-    if created_at.is_empty() || !created_at.is_ascii() || created_at.chars().any(|character| character.is_control()) {
+    if created_at.is_empty()
+        || !created_at.is_ascii()
+        || created_at.chars().any(|character| character.is_control())
+    {
         return Err("The bundle timestamp has to be a plain UTC stamp.".to_string());
     }
     let review_bytes = to_json(&document.review)?;
@@ -277,7 +280,9 @@ pub fn seal(document: &BundleDocument, created_at: &str) -> Result<Sealed, Strin
         delta_spec_version: SPEC,
         privacy: Privacy {
             // Every kind 3.x saves stores its runs: the series, the loss curves, or both geometry runs in full.
-            includes_raw_data: document.review.inference.is_some() || document.review.training.is_some() || document.review.geometry.is_some(),
+            includes_raw_data: document.review.inference.is_some()
+                || document.review.training.is_some()
+                || document.review.geometry.is_some(),
             includes_file_paths: false,
             includes_machine_name: false,
             data_classification: "local-review",
@@ -300,7 +305,10 @@ pub fn seal(document: &BundleDocument, created_at: &str) -> Result<Sealed, Strin
     files.insert("findings/why.json".to_string(), why_bytes);
     files.insert("findings/summary.md".to_string(), summary.into_bytes());
     files.insert("repro/repro.json".to_string(), repro_bytes);
-    files.insert("environment/environment.json".to_string(), environment_bytes);
+    files.insert(
+        "environment/environment.json".to_string(),
+        environment_bytes,
+    );
     files.insert("README.md".to_string(), readme.into_bytes());
     files.insert(REVIEW_PATH.to_string(), review_bytes);
     let mut hashes = BTreeMap::new();
@@ -331,7 +339,11 @@ fn verify_entries(entries: &[(String, Vec<u8>)]) -> Result<Verification, String>
         stated_bundle_hash: String::new(),
         codes: Vec::new(),
     };
-    let Some(integrity_bytes) = entries.iter().find(|(path, _)| path.eq_ignore_ascii_case("integrity.json")).map(|(_, data)| data) else {
+    let Some(integrity_bytes) = entries
+        .iter()
+        .find(|(path, _)| path.eq_ignore_ascii_case("integrity.json"))
+        .map(|(_, data)| data)
+    else {
         verification.codes.push("MissingIntegrity".to_string());
         return Ok(verification);
     };
@@ -398,7 +410,10 @@ fn verify_entries(entries: &[(String, Vec<u8>)]) -> Result<Verification, String>
         verification.codes.push("UndeclaredFile".to_string());
     }
     verification.actual_bundle_hash = bundle_hash(&actual);
-    if !verification.actual_bundle_hash.eq_ignore_ascii_case(&integrity.bundle_hash) {
+    if !verification
+        .actual_bundle_hash
+        .eq_ignore_ascii_case(&integrity.bundle_hash)
+    {
         verification.codes.push("BundleHashMismatch".to_string());
     }
     verification.valid = verification.codes.is_empty();
@@ -437,7 +452,11 @@ pub fn open_bytes(bytes: &[u8]) -> Result<OpenedBundle, String> {
 /// without integrity.json nothing checks its bytes. None when the archive is not that.
 /// A run's label, or the side's letter when the file has none.
 fn or_side(label: &str, side: &str) -> String {
-    if label.trim().is_empty() { side.to_string() } else { label.to_string() }
+    if label.trim().is_empty() {
+        side.to_string()
+    } else {
+        label.to_string()
+    }
 }
 
 fn dotnet_review(entries: &[(String, Vec<u8>)]) -> Option<Result<OpenedBundle, String>> {
@@ -450,26 +469,46 @@ fn dotnet_review(entries: &[(String, Vec<u8>)]) -> Option<Result<OpenedBundle, S
     let value: Value = serde_json::from_slice(data).ok()?;
     let comparison = value.get("comparison")?;
     value.get("version")?;
-    let text = |item: &Value, key: &str| item.get(key).and_then(Value::as_str).unwrap_or("").to_string();
+    let text = |item: &Value, key: &str| {
+        item.get(key)
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string()
+    };
     let number = |item: &Value, key: &str| item.get(key).and_then(Value::as_f64);
     let intent = comparison.get("intent").cloned().unwrap_or(Value::Null);
     let (label_a, label_b) = (text(&intent, "labelA"), text(&intent, "labelB"));
     let mut explanations = Vec::new();
     let mut fired = Vec::new();
     let mut sentences = Vec::new();
-    for delta in comparison.get("deltas").and_then(Value::as_array).into_iter().flatten() {
+    for delta in comparison
+        .get("deltas")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
         let symbol = text(delta, "deltaType");
         let is_fired = delta.get("fired").and_then(Value::as_bool).unwrap_or(false);
-        let suppressed = delta.get("isSuppressed").and_then(Value::as_bool).unwrap_or(false);
+        let suppressed = delta
+            .get("isSuppressed")
+            .and_then(Value::as_bool)
+            .unwrap_or(false);
         let headline = Some(text(delta, "interpretation"))
             .filter(|line| !line.is_empty())
             .or_else(|| Some(text(delta, "suppressionReason")).filter(|line| !line.is_empty()))
-            .unwrap_or_else(|| if suppressed { "Suppressed".to_string() } else { "Did not fire".to_string() });
+            .unwrap_or_else(|| {
+                if suppressed {
+                    "Suppressed".to_string()
+                } else {
+                    "Did not fire".to_string()
+                }
+            });
         if is_fired {
             fired.push(symbol.clone());
             sentences.push(format!("{symbol} {headline}"));
         }
-        let shown = |value: Option<f64>| value.map_or("none".to_string(), |value| format!("{value}"));
+        let shown =
+            |value: Option<f64>| value.map_or("none".to_string(), |value| format!("{value}"));
         explanations.push(crate::review::Explanation {
             symbol: symbol.clone(),
             caveat: None,
@@ -517,7 +556,8 @@ pub fn write_file(path: &Path, sealed: &Sealed) -> Result<(), String> {
 
 pub fn open_file(path: &Path) -> Result<OpenedBundle, String> {
     let mut bytes = Vec::new();
-    fs::File::open(path).and_then(|file| file.take(MAX_BUNDLE + 1).read_to_end(&mut bytes))
+    fs::File::open(path)
+        .and_then(|file| file.take(MAX_BUNDLE + 1).read_to_end(&mut bytes))
         .map_err(|error| format!("Could not read the bundle. {error}"))?;
     open_bytes(&bytes)
 }
@@ -590,7 +630,10 @@ pub fn stored_pair(review: &StoredReview) -> Option<Pair> {
                 review.notices.clone(),
             );
             if current.verdict != review.verdict {
-                current.current_verdict = Some(std::mem::replace(&mut current.verdict, review.verdict.clone()));
+                current.current_verdict = Some(std::mem::replace(
+                    &mut current.verdict,
+                    review.verdict.clone(),
+                ));
             }
             if review.explanations.is_empty() {
                 current.tiles_are_current = true;
@@ -632,7 +675,9 @@ pub fn pack(entries: &[(String, Vec<u8>)]) -> Result<Vec<u8>, String> {
             .write_all(bytes)
             .map_err(|error| format!("Could not write the bundle entry. {error}"))?;
     }
-    let cursor = writer.finish().map_err(|error| format!("Could not finish the bundle. {error}"))?;
+    let cursor = writer
+        .finish()
+        .map_err(|error| format!("Could not finish the bundle. {error}"))?;
     Ok(cursor.into_inner())
 }
 
@@ -646,8 +691,14 @@ pub fn unpack(bytes: &[u8]) -> Result<Vec<(String, Vec<u8>)>, String> {
     unpack_limited(bytes, 1024, MAX_ENTRY, MAX_BUNDLE)
 }
 
-fn unpack_limited(bytes: &[u8], count: usize, per_file: u64, mut remaining: u64) -> Result<Vec<(String, Vec<u8>)>, String> {
-    let mut archive = ZipArchive::new(Cursor::new(bytes)).map_err(|error| format!("This is not a bundle archive. {error}"))?;
+fn unpack_limited(
+    bytes: &[u8],
+    count: usize,
+    per_file: u64,
+    mut remaining: u64,
+) -> Result<Vec<(String, Vec<u8>)>, String> {
+    let mut archive = ZipArchive::new(Cursor::new(bytes))
+        .map_err(|error| format!("This is not a bundle archive. {error}"))?;
     let mut entries = Vec::new();
     if archive.len() > count {
         return Err("Too many bundle entries.".into());
@@ -665,7 +716,8 @@ fn unpack_limited(bytes: &[u8], count: usize, per_file: u64, mut remaining: u64)
         }
         let mut data = Vec::new();
         let limit = remaining.min(per_file);
-        file.take(limit + 1).read_to_end(&mut data)
+        file.take(limit + 1)
+            .read_to_end(&mut data)
             .map_err(|error| format!("Could not read a bundle entry. {error}"))?;
         if data.len() as u64 > limit {
             return Err("Expanded bundle exceeds its size limit.".into());
@@ -685,12 +737,17 @@ pub fn utc_stamp(unix_seconds: u64) -> String {
     let z = days + 719_468;
     let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
     let day_of_era = (z - era * 146_097) as u64;
-    let year_of_era = (day_of_era - day_of_era / 1_460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;
+    let year_of_era =
+        (day_of_era - day_of_era / 1_460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;
     let year = year_of_era as i64 + era * 400;
     let day_of_year = day_of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
     let month_part = (5 * day_of_year + 2) / 153;
     let day = day_of_year - (153 * month_part + 2) / 5 + 1;
-    let month = if month_part < 10 { month_part + 3 } else { month_part - 9 };
+    let month = if month_part < 10 {
+        month_part + 3
+    } else {
+        month_part - 9
+    };
     let year = if month <= 2 { year + 1 } else { year };
     format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}Z")
 }
@@ -708,7 +765,11 @@ fn inference_review(review: &InferenceReview) -> StoredReview {
     StoredReview {
         kind: "inference".to_string(),
         geometry: None,
-        notices: review.notices.iter().map(|line| scrub(line, &labels)).collect(),
+        notices: review
+            .notices
+            .iter()
+            .map(|line| scrub(line, &labels))
+            .collect(),
         headline: review.headline.clone(),
         // A tile's text can name the runs, and a run's label can carry a folder.
         explanations: review
@@ -717,7 +778,11 @@ fn inference_review(review: &InferenceReview) -> StoredReview {
             .map(|tile| crate::review::Explanation {
                 headline: scrub(&tile.headline, &labels),
                 why: scrub(&tile.why, &labels),
-                parameters: tile.parameters.iter().map(|[name, value]| [name.clone(), scrub(value, &labels)]).collect(),
+                parameters: tile
+                    .parameters
+                    .iter()
+                    .map(|[name, value]| [name.clone(), scrub(value, &labels)])
+                    .collect(),
                 ..tile.clone()
             })
             .collect(),
@@ -772,12 +837,17 @@ fn inference_review(review: &InferenceReview) -> StoredReview {
 
 fn geometry_document(review: &crate::review::GeometryReview) -> StoredReview {
     use crate::geometry_deltas::DeltaStatus;
-    let present: Vec<&crate::geometry_deltas::GeometryDelta> = review.deltas.iter().filter(|delta| delta.status == DeltaStatus::Present).collect();
+    let present: Vec<&crate::geometry_deltas::GeometryDelta> = review
+        .deltas
+        .iter()
+        .filter(|delta| delta.status == DeltaStatus::Present)
+        .collect();
     StoredReview {
         kind: "geometry".to_string(),
         verdict: review.verdict.clone(),
         fired: present.iter().map(|delta| delta.symbol.clone()).collect(),
-        caption: "Two ASPIRE training-dynamics runs, stored in full so the review redraws exactly.".to_string(),
+        caption: "Two ASPIRE training-dynamics runs, stored in full so the review redraws exactly."
+            .to_string(),
         left_text: review.left_label.clone(),
         right_text: review.right_label.clone(),
         // 2.0's deltas.json rows, so a 2.0 reader sees the same findings.
@@ -788,7 +858,11 @@ fn geometry_document(review: &crate::review::GeometryReview) -> StoredReview {
                 id: delta.id.clone(),
                 name: delta.name.clone(),
                 kind: format!("{:?}", delta.delta_type),
-                sentence: delta.summary_sentence.clone().filter(|line| !line.is_empty()).unwrap_or_else(|| delta.explanation.clone()),
+                sentence: delta
+                    .summary_sentence
+                    .clone()
+                    .filter(|line| !line.is_empty())
+                    .unwrap_or_else(|| delta.explanation.clone()),
                 left: delta.left_value,
                 right: delta.right_value,
                 delta: delta.delta,
@@ -800,7 +874,10 @@ fn geometry_document(review: &crate::review::GeometryReview) -> StoredReview {
         notices: review.warnings.clone(),
         headline: String::new(),
         explanations: review.explanations.clone(),
-        geometry: Some(StoredGeometry { left: review.left.clone(), right: review.right.clone() }),
+        geometry: Some(StoredGeometry {
+            left: review.left.clone(),
+            right: review.right.clone(),
+        }),
     }
 }
 
@@ -829,10 +906,14 @@ fn training_review(review: &TrainingReview) -> StoredReview {
 }
 
 fn findings_only(entries: &[(String, Vec<u8>)]) -> Result<StoredReview, String> {
-    let Some((_, data)) = entries.iter().find(|(path, _)| path == "findings/deltas.json") else {
+    let Some((_, data)) = entries
+        .iter()
+        .find(|(path, _)| path == "findings/deltas.json")
+    else {
         return Err("This bundle has no stored review.".to_string());
     };
-    let deltas: Vec<Value> = serde_json::from_slice(data).map_err(|_| "The stored findings did not parse.".to_string())?;
+    let deltas: Vec<Value> = serde_json::from_slice(data)
+        .map_err(|_| "The stored findings did not parse.".to_string())?;
     let whys: Vec<Value> = entries
         .iter()
         .find(|(path, _)| path == "findings/why.json")
@@ -844,16 +925,35 @@ fn findings_only(entries: &[(String, Vec<u8>)]) -> Result<StoredReview, String> 
     for delta in &deltas {
         let id = delta.get("id").and_then(Value::as_str).unwrap_or("");
         let status = delta.get("status").and_then(Value::as_str).unwrap_or("");
-        let why = whys.iter().find(|row| row.get("deltaId").and_then(Value::as_str).is_some_and(|key| key.eq_ignore_ascii_case(id)));
-        let line = |item: Option<&Value>, key: &str| item.and_then(|item| item.get(key)).and_then(Value::as_str).unwrap_or("").to_string();
-        let headline = [line(Some(delta), "summarySentence"), line(Some(delta), "explanation"), line(Some(delta), "name")]
-            .into_iter()
-            .find(|text| !text.is_empty())
-            .unwrap_or_else(|| id.to_string());
+        let why = whys.iter().find(|row| {
+            row.get("deltaId")
+                .and_then(Value::as_str)
+                .is_some_and(|key| key.eq_ignore_ascii_case(id))
+        });
+        let line = |item: Option<&Value>, key: &str| {
+            item.and_then(|item| item.get(key))
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string()
+        };
+        let headline = [
+            line(Some(delta), "summarySentence"),
+            line(Some(delta), "explanation"),
+            line(Some(delta), "name"),
+        ]
+        .into_iter()
+        .find(|text| !text.is_empty())
+        .unwrap_or_else(|| id.to_string());
         let mut parameters: Vec<[String; 2]> = why
             .and_then(|row| row.get("parameters"))
             .and_then(Value::as_object)
-            .map(|map| map.iter().map(|(key, value)| [key.clone(), value.to_string().trim_matches('"').to_string()]).collect())
+            .map(|map| {
+                map.iter()
+                    .map(|(key, value)| {
+                        [key.clone(), value.to_string().trim_matches('"').to_string()]
+                    })
+                    .collect()
+            })
             .unwrap_or_default();
         if let Some(confidence) = delta.get("confidence").and_then(Value::as_f64) {
             parameters.push(["2.0 confidence".to_string(), format!("{confidence:.2}")]);
@@ -868,11 +968,14 @@ fn findings_only(entries: &[(String, Vec<u8>)]) -> Result<StoredReview, String> 
             }
             .to_string(),
             headline,
-            why: [line(why, "explanation"), "This is the finding 2.0 stored; 3.0 does not recompute it.".to_string()]
-                .into_iter()
-                .filter(|text| !text.is_empty())
-                .collect::<Vec<_>>()
-                .join(" "),
+            why: [
+                line(why, "explanation"),
+                "This is the finding 2.0 stored; 3.0 does not recompute it.".to_string(),
+            ]
+            .into_iter()
+            .filter(|text| !text.is_empty())
+            .collect::<Vec<_>>()
+            .join(" "),
             parameters,
             anchor: None,
         });
@@ -933,9 +1036,11 @@ fn symbol_for(id: &str) -> Option<&'static str> {
 }
 
 fn to_json(value: &impl Serialize) -> Result<Vec<u8>, String> {
-    let mut value = serde_json::to_value(value).map_err(|error| format!("Could not write the bundle JSON. {error}"))?;
+    let mut value = serde_json::to_value(value)
+        .map_err(|error| format!("Could not write the bundle JSON. {error}"))?;
     canon_json(&mut value)?;
-    let mut bytes = serde_json::to_vec_pretty(&value).map_err(|error| format!("Could not write the bundle JSON. {error}"))?;
+    let mut bytes = serde_json::to_vec_pretty(&value)
+        .map_err(|error| format!("Could not write the bundle JSON. {error}"))?;
     if bytes.first() == Some(&0xef) {
         return Err("Bundle JSON must not start with a byte-order mark.".to_string());
     }
@@ -1084,18 +1189,31 @@ fn ordinal_cmp(left: &str, right: &str) -> std::cmp::Ordering {
 fn store_bands(bands: &[Option<Band>]) -> Vec<Option<StoredBand>> {
     bands
         .iter()
-        .map(|band| band.map(|point| StoredBand { low: point.low, high: point.high }))
+        .map(|band| {
+            band.map(|point| StoredBand {
+                low: point.low,
+                high: point.high,
+            })
+        })
         .collect()
 }
 
 fn store_pairs(points: &[(f64, f64)]) -> Vec<[f64; 2]> {
-    points.iter().map(|(value, probability)| [*value, *probability]).collect()
+    points
+        .iter()
+        .map(|(value, probability)| [*value, *probability])
+        .collect()
 }
 
 fn bands(stored: &[Option<StoredBand>]) -> Vec<Option<Band>> {
     stored
         .iter()
-        .map(|band| band.map(|point| Band { low: point.low, high: point.high }))
+        .map(|band| {
+            band.map(|point| Band {
+                low: point.low,
+                high: point.high,
+            })
+        })
         .collect()
 }
 
@@ -1201,7 +1319,6 @@ struct Environment<'a> {
     is64_bit_process: bool,
     processor_count: i32,
 }
-
 
 #[test]
 fn archive_limits_apply_to_real_zip_entries() {

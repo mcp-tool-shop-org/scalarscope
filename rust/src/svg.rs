@@ -29,7 +29,10 @@ fn hex(color: [u8; 3]) -> String {
 
 /// Text for an SVG text node or attribute.
 pub fn escape(text: &str) -> String {
-    text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
+    text.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
 }
 
 /// `text` in lines of at most `width` characters, broken at spaces.
@@ -54,11 +57,19 @@ pub fn ticks(low: f64, high: f64) -> Vec<f64> {
     }
     let rough = (high - low) / 5.0;
     let power = 10f64.powf(rough.log10().floor());
-    let step = [1.0, 2.0, 5.0, 10.0].iter().map(|factor| factor * power).find(|step| *step >= rough).unwrap_or(10.0 * power);
+    let step = [1.0, 2.0, 5.0, 10.0]
+        .iter()
+        .map(|factor| factor * power)
+        .find(|step| *step >= rough)
+        .unwrap_or(10.0 * power);
     let mut value = (low / step).ceil() * step;
     let mut marks = Vec::new();
     while value <= high + step * 1e-9 {
-        marks.push(if value.abs() < step * 1e-9 { 0.0 } else { value });
+        marks.push(if value.abs() < step * 1e-9 {
+            0.0
+        } else {
+            value
+        });
         value += step;
     }
     marks
@@ -77,7 +88,10 @@ struct Frame {
 
 impl Frame {
     fn new(points: impl Iterator<Item = [f64; 2]>) -> Option<Frame> {
-        let (mut x, mut y) = ((f64::INFINITY, f64::NEG_INFINITY), (f64::INFINITY, f64::NEG_INFINITY));
+        let (mut x, mut y) = (
+            (f64::INFINITY, f64::NEG_INFINITY),
+            (f64::INFINITY, f64::NEG_INFINITY),
+        );
         for [px, py] in points.filter(|[px, py]| px.is_finite() && py.is_finite()) {
             x = (x.0.min(px), x.1.max(px));
             y = (y.0.min(py), y.1.max(py));
@@ -85,10 +99,19 @@ impl Frame {
         if !x.0.is_finite() {
             return None;
         }
-        let pad = |(low, high): (f64, f64)| if high > low { (low, high) } else { (low - 1.0, high + 1.0) };
+        let pad = |(low, high): (f64, f64)| {
+            if high > low {
+                (low, high)
+            } else {
+                (low - 1.0, high + 1.0)
+            }
+        };
         let (y_low, y_high) = pad(y);
         let margin = (y_high - y_low) * 0.05;
-        Some(Frame { x: pad(x), y: (y_low - margin, y_high + margin) })
+        Some(Frame {
+            x: pad(x),
+            y: (y_low - margin, y_high + margin),
+        })
     }
 
     fn px(&self, x: f64) -> f64 {
@@ -152,7 +175,13 @@ impl Chart {
             escape(title),
         );
         for (row, line) in wrap(subtitle, 130).iter().take(2).enumerate() {
-            let _ = write!(body, r#"<text x="{LEFT}" y="{}" font-size="12" fill="{}">{}</text>"#, 44.0 + 15.0 * row as f64, hex(colors.note), escape(line));
+            let _ = write!(
+                body,
+                r#"<text x="{LEFT}" y="{}" font-size="12" fill="{}">{}</text>"#,
+                44.0 + 15.0 * row as f64,
+                hex(colors.note),
+                escape(line)
+            );
         }
         Chart { body, colors }
     }
@@ -160,20 +189,43 @@ impl Chart {
     fn axes(&mut self, frame: &Frame, x_label: &str, y_label: &str, x_ticks: &[(f64, String)]) {
         let note = hex(self.colors.note);
         let (x0, x1, y0, y1) = (LEFT, WIDTH - RIGHT, TOP, HEIGHT - BOTTOM);
-        let _ = write!(self.body, r#"<g stroke="{note}" stroke-opacity="0.35" stroke-width="1">"#);
+        let _ = write!(
+            self.body,
+            r#"<g stroke="{note}" stroke-opacity="0.35" stroke-width="1">"#
+        );
         for y in ticks(frame.y.0, frame.y.1) {
-            let _ = write!(self.body, r#"<line x1="{x0}" x2="{x1}" y1="{0:.1}" y2="{0:.1}"/>"#, frame.py(y));
+            let _ = write!(
+                self.body,
+                r#"<line x1="{x0}" x2="{x1}" y1="{0:.1}" y2="{0:.1}"/>"#,
+                frame.py(y)
+            );
         }
         for (x, _) in x_ticks {
-            let _ = write!(self.body, r#"<line y1="{y0}" y2="{y1}" x1="{0:.1}" x2="{0:.1}"/>"#, frame.px(*x));
+            let _ = write!(
+                self.body,
+                r#"<line y1="{y0}" y2="{y1}" x1="{0:.1}" x2="{0:.1}"/>"#,
+                frame.px(*x)
+            );
         }
         let _ = write!(self.body, "</g>");
         let _ = write!(self.body, r#"<g font-size="11" fill="{note}">"#);
         for y in ticks(frame.y.0, frame.y.1) {
-            let _ = write!(self.body, r#"<text x="{}" y="{:.1}" text-anchor="end">{}</text>"#, x0 - 6.0, frame.py(y) + 4.0, tick_text(y));
+            let _ = write!(
+                self.body,
+                r#"<text x="{}" y="{:.1}" text-anchor="end">{}</text>"#,
+                x0 - 6.0,
+                frame.py(y) + 4.0,
+                tick_text(y)
+            );
         }
         for (x, label) in x_ticks {
-            let _ = write!(self.body, r#"<text x="{:.1}" y="{}" text-anchor="middle">{}</text>"#, frame.px(*x), y1 + 16.0, escape(label));
+            let _ = write!(
+                self.body,
+                r#"<text x="{:.1}" y="{}" text-anchor="middle">{}</text>"#,
+                frame.px(*x),
+                y1 + 16.0,
+                escape(label)
+            );
         }
         let _ = write!(
             self.body,
@@ -187,16 +239,36 @@ impl Chart {
     }
 
     fn line(&mut self, frame: &Frame, points: &[[f64; 2]], color: [u8; 3], width: f64, dash: Dash) {
-        let _ = write!(self.body, r#"<polyline fill="none" stroke="{}" stroke-width="{width}"{} points="{}"/>"#, hex(color), dash.attr(), frame.path(points));
+        let _ = write!(
+            self.body,
+            r#"<polyline fill="none" stroke="{}" stroke-width="{width}"{} points="{}"/>"#,
+            hex(color),
+            dash.attr(),
+            frame.path(points)
+        );
     }
 
     fn polygon(&mut self, frame: &Frame, points: &[[f64; 2]], color: [u8; 3], opacity: f64) {
-        let _ = write!(self.body, r#"<polygon fill="{}" fill-opacity="{opacity:.2}" points="{}"/>"#, hex(color), frame.path(points));
+        let _ = write!(
+            self.body,
+            r#"<polygon fill="{}" fill-opacity="{opacity:.2}" points="{}"/>"#,
+            hex(color),
+            frame.path(points)
+        );
     }
 
     fn dots(&mut self, frame: &Frame, points: &[[f64; 2]], color: [u8; 3], radius: f64) {
-        for [x, y] in points.iter().filter(|[x, y]| x.is_finite() && y.is_finite()) {
-            let _ = write!(self.body, r#"<circle cx="{:.1}" cy="{:.1}" r="{radius}" fill="{}"/>"#, frame.px(*x), frame.py(*y), hex(color));
+        for [x, y] in points
+            .iter()
+            .filter(|[x, y]| x.is_finite() && y.is_finite())
+        {
+            let _ = write!(
+                self.body,
+                r#"<circle cx="{:.1}" cy="{:.1}" r="{radius}" fill="{}"/>"#,
+                frame.px(*x),
+                frame.py(*y),
+                hex(color)
+            );
         }
     }
 
@@ -208,10 +280,22 @@ impl Chart {
             match swatch {
                 Swatch::Line(dash) => {
                     let y = TOP - 13.0;
-                    let _ = write!(self.body, r#"<line x1="{x:.1}" y1="{y}" x2="{:.1}" y2="{y}" stroke="{}" stroke-width="2"{}/>"#, x + 18.0, hex(*color), dash.attr());
+                    let _ = write!(
+                        self.body,
+                        r#"<line x1="{x:.1}" y1="{y}" x2="{:.1}" y2="{y}" stroke="{}" stroke-width="2"{}/>"#,
+                        x + 18.0,
+                        hex(*color),
+                        dash.attr()
+                    );
                 }
                 Swatch::Dot => {
-                    let _ = write!(self.body, r#"<circle cx="{:.1}" cy="{}" r="3.5" fill="{}"/>"#, x + 9.0, TOP - 13.0, hex(*color));
+                    let _ = write!(
+                        self.body,
+                        r#"<circle cx="{:.1}" cy="{}" r="3.5" fill="{}"/>"#,
+                        x + 9.0,
+                        TOP - 13.0,
+                        hex(*color)
+                    );
                 }
             }
             let _ = write!(
@@ -226,17 +310,30 @@ impl Chart {
     }
 
     fn finish(mut self, caption: &str) -> String {
-        let _ = write!(self.body, r#"<text x="{LEFT}" y="{}" font-size="10" fill="{}">{}</text></svg>"#, HEIGHT - 12.0, hex(self.colors.note), escape(caption));
+        let _ = write!(
+            self.body,
+            r#"<text x="{LEFT}" y="{}" font-size="10" fill="{}">{}</text></svg>"#,
+            HEIGHT - 12.0,
+            hex(self.colors.note),
+            escape(caption)
+        );
         self.body
     }
 }
 
 fn indexed(values: &[Option<f64>]) -> Vec<[f64; 2]> {
-    values.iter().enumerate().filter_map(|(index, value)| value.map(|value| [index as f64, value])).collect()
+    values
+        .iter()
+        .enumerate()
+        .filter_map(|(index, value)| value.map(|value| [index as f64, value]))
+        .collect()
 }
 
 fn step_ticks(frame: &Frame) -> Vec<(f64, String)> {
-    ticks(frame.x.0, frame.x.1).into_iter().map(|x| (x, tick_text(x))).collect()
+    ticks(frame.x.0, frame.x.1)
+        .into_iter()
+        .map(|x| (x, tick_text(x)))
+        .collect()
 }
 
 fn percentile_ticks(frame: &Frame) -> Vec<(f64, String)> {
@@ -254,44 +351,118 @@ pub fn series(review: &InferenceReview, colors: Colors) -> String {
     let Some(frame) = Frame::new(left.iter().chain(&right).copied()) else {
         return empty(colors, "No samples to draw.");
     };
-    let mut chart = Chart::new(colors, &format!("{} vs {}", review.left_label, review.right_label), &review.headline);
+    let mut chart = Chart::new(
+        colors,
+        &format!("{} vs {}", review.left_label, review.right_label),
+        &review.headline,
+    );
     chart.axes(&frame, "step", "latency, ms", &step_ticks(&frame));
-    for (band, color) in [(&review.left_band, colors.left), (&review.right_band, colors.right)] {
+    for (band, color) in [
+        (&review.left_band, colors.left),
+        (&review.right_band, colors.right),
+    ] {
         for (index, pair) in band.windows(2).enumerate() {
             if let (Some(here), Some(next)) = (pair[0], pair[1]) {
                 let (x, x1) = (index as f64, (index + 1) as f64);
-                chart.polygon(&frame, &[[x, here.low], [x1, next.low], [x1, next.high], [x, here.high]], color, 0.25);
+                chart.polygon(
+                    &frame,
+                    &[
+                        [x, here.low],
+                        [x1, next.low],
+                        [x1, next.high],
+                        [x, here.high],
+                    ],
+                    color,
+                    0.25,
+                );
             }
         }
     }
     chart.line(&frame, &left, colors.left, 1.5, Dash::Solid);
     chart.line(&frame, &right, colors.right, 1.5, Dash::Dashed);
-    for (values, marks) in [(&review.left, &review.left_marks), (&review.right, &review.right_marks)] {
-        let points: Vec<[f64; 2]> = marks.iter().filter_map(|index| values.get(*index).copied().flatten().map(|value| [*index as f64, value])).collect();
+    for (values, marks) in [
+        (&review.left, &review.left_marks),
+        (&review.right, &review.right_marks),
+    ] {
+        let points: Vec<[f64; 2]> = marks
+            .iter()
+            .filter_map(|index| {
+                values
+                    .get(*index)
+                    .copied()
+                    .flatten()
+                    .map(|value| [*index as f64, value])
+            })
+            .collect();
         chart.dots(&frame, &points, colors.mark, 3.5);
     }
-    chart.legend(&[(&review.left_label, colors.left, Swatch::Line(Dash::Solid)), (&review.right_label, colors.right, Swatch::Line(Dash::Dashed)), ("anomaly", colors.mark, Swatch::Dot)]);
+    chart.legend(&[
+        (&review.left_label, colors.left, Swatch::Line(Dash::Solid)),
+        (
+            &review.right_label,
+            colors.right,
+            Swatch::Line(Dash::Dashed),
+        ),
+        ("anomaly", colors.mark, Swatch::Dot),
+    ]);
     chart.finish("The band is the p10–p90 of an 11-sample window, a spread of the samples, not a confidence interval.")
 }
 
 /// Each run from its first sample, with where it settles shaded.
 pub fn warmup(review: &InferenceReview, colors: Colors) -> String {
-    let full = |lead: &[f64], window: &[Option<f64>]| -> Vec<Option<f64>> { lead.iter().map(|value| Some(*value)).chain(window.iter().copied()).collect() };
-    let (left, right) = (indexed(&full(&review.left_lead, &review.left)), indexed(&full(&review.right_lead, &review.right)));
+    let full = |lead: &[f64], window: &[Option<f64>]| -> Vec<Option<f64>> {
+        lead.iter()
+            .map(|value| Some(*value))
+            .chain(window.iter().copied())
+            .collect()
+    };
+    let (left, right) = (
+        indexed(&full(&review.left_lead, &review.left)),
+        indexed(&full(&review.right_lead, &review.right)),
+    );
     let Some(frame) = Frame::new(left.iter().chain(&right).copied()) else {
         return empty(colors, "No samples to draw.");
     };
-    let mut chart = Chart::new(colors, &format!("Warmup: {} vs {}", review.left_label, review.right_label), "Shaded: where each run settles");
-    chart.axes(&frame, "sample from the run's first", "latency, ms", &step_ticks(&frame));
-    for (settle, color) in [(review.left_settle, colors.left), (review.right_settle, colors.right)] {
+    let mut chart = Chart::new(
+        colors,
+        &format!("Warmup: {} vs {}", review.left_label, review.right_label),
+        "Shaded: where each run settles",
+    );
+    chart.axes(
+        &frame,
+        "sample from the run's first",
+        "latency, ms",
+        &step_ticks(&frame),
+    );
+    for (settle, color) in [
+        (review.left_settle, colors.left),
+        (review.right_settle, colors.right),
+    ] {
         if let Some((low, high)) = settle {
             let (low, high) = (low as f64, high.max(low) as f64 + 0.5);
-            chart.polygon(&frame, &[[low, frame.y.0], [high, frame.y.0], [high, frame.y.1], [low, frame.y.1]], color, 0.18);
+            chart.polygon(
+                &frame,
+                &[
+                    [low, frame.y.0],
+                    [high, frame.y.0],
+                    [high, frame.y.1],
+                    [low, frame.y.1],
+                ],
+                color,
+                0.18,
+            );
         }
     }
     chart.line(&frame, &left, colors.left, 1.5, Dash::Solid);
     chart.line(&frame, &right, colors.right, 1.5, Dash::Dashed);
-    chart.legend(&[(&review.left_label, colors.left, Swatch::Line(Dash::Solid)), (&review.right_label, colors.right, Swatch::Line(Dash::Dashed))]);
+    chart.legend(&[
+        (&review.left_label, colors.left, Swatch::Line(Dash::Solid)),
+        (
+            &review.right_label,
+            colors.right,
+            Swatch::Line(Dash::Dashed),
+        ),
+    ]);
     chart.finish("A range when the steady start is detected; one step when the file states it.")
 }
 
@@ -302,17 +473,52 @@ pub fn distribution(review: &InferenceReview, colors: Colors, threshold: Option<
     let Some(frame) = Frame::new(left.iter().chain(&right).copied()) else {
         return empty(colors, "No samples to draw.");
     };
-    let mut chart = Chart::new(colors, &format!("Distribution: {} vs {}", review.left_label, review.right_label), &review.headline);
-    chart.axes(&frame, "latency, ms", "share of samples at or below", &step_ticks(&frame));
+    let mut chart = Chart::new(
+        colors,
+        &format!(
+            "Distribution: {} vs {}",
+            review.left_label, review.right_label
+        ),
+        &review.headline,
+    );
+    chart.axes(
+        &frame,
+        "latency, ms",
+        "share of samples at or below",
+        &step_ticks(&frame),
+    );
     chart.line(&frame, &left, colors.left, 1.8, Dash::Solid);
     chart.line(&frame, &right, colors.right, 1.8, Dash::Dashed);
-    let mut caption = "The empirical cumulative distribution of the samples in the window.".to_string();
+    let mut caption =
+        "The empirical cumulative distribution of the samples in the window.".to_string();
     if let Some(x) = threshold.filter(|x| x.is_finite()) {
-        chart.line(&frame, &[[x, frame.y.0], [x, frame.y.1]], colors.mark, 1.2, Dash::Dotted);
-        let share = |values: &[Option<f64>]| views::exceedance(values, x).map_or("none".to_string(), |share| format!("{:.1}%", share * 100.0));
-        caption = format!("P(latency > {x:.3} ms): {} {}, {} {}.", review.left_label, share(&review.left), review.right_label, share(&review.right));
+        chart.line(
+            &frame,
+            &[[x, frame.y.0], [x, frame.y.1]],
+            colors.mark,
+            1.2,
+            Dash::Dotted,
+        );
+        let share = |values: &[Option<f64>]| {
+            views::exceedance(values, x)
+                .map_or("none".to_string(), |share| format!("{:.1}%", share * 100.0))
+        };
+        caption = format!(
+            "P(latency > {x:.3} ms): {} {}, {} {}.",
+            review.left_label,
+            share(&review.left),
+            review.right_label,
+            share(&review.right)
+        );
     }
-    chart.legend(&[(&review.left_label, colors.left, Swatch::Line(Dash::Solid)), (&review.right_label, colors.right, Swatch::Line(Dash::Dashed))]);
+    chart.legend(&[
+        (&review.left_label, colors.left, Swatch::Line(Dash::Solid)),
+        (
+            &review.right_label,
+            colors.right,
+            Swatch::Line(Dash::Dashed),
+        ),
+    ]);
     chart.finish(&caption)
 }
 
@@ -321,35 +527,92 @@ pub fn difference(review: &InferenceReview, colors: Colors) -> String {
     let points: Vec<[f64; 2]> = review
         .difference
         .iter()
-        .flat_map(|point| [[views::nines(point.probability), point.low], [views::nines(point.probability), point.high]])
+        .flat_map(|point| {
+            [
+                [views::nines(point.probability), point.low],
+                [views::nines(point.probability), point.high],
+            ]
+        })
         .chain(std::iter::once([0.25, 0.0]))
         .collect();
     let Some(frame) = Frame::new(points.into_iter()) else {
         return empty(colors, "No percentile has enough samples on both sides.");
     };
-    let mut chart = Chart::new(colors, &format!("{} − {}, by percentile", review.right_label, review.left_label), &review.headline);
-    chart.axes(&frame, "percentile", "difference, ms", &percentile_ticks(&frame));
-    chart.line(&frame, &[[frame.x.0, 0.0], [frame.x.1, 0.0]], colors.note, 1.0, Dash::Dashed);
+    let mut chart = Chart::new(
+        colors,
+        &format!(
+            "{} − {}, by percentile",
+            review.right_label, review.left_label
+        ),
+        &review.headline,
+    );
+    chart.axes(
+        &frame,
+        "percentile",
+        "difference, ms",
+        &percentile_ticks(&frame),
+    );
+    chart.line(
+        &frame,
+        &[[frame.x.0, 0.0], [frame.x.1, 0.0]],
+        colors.note,
+        1.0,
+        Dash::Dashed,
+    );
     for point in &review.difference {
         let x = views::nines(point.probability);
-        chart.line(&frame, &[[x, point.low], [x, point.high]], colors.right, 3.0, Dash::Solid);
+        chart.line(
+            &frame,
+            &[[x, point.low], [x, point.high]],
+            colors.right,
+            3.0,
+            Dash::Solid,
+        );
     }
-    let estimates: Vec<[f64; 2]> = review.difference.iter().map(|point| [views::nines(point.probability), point.estimate]).collect();
+    let estimates: Vec<[f64; 2]> = review
+        .difference
+        .iter()
+        .map(|point| [views::nines(point.probability), point.estimate])
+        .collect();
     chart.dots(&frame, &estimates, colors.mark, 4.5);
-    chart.finish("Bars are 95% block-bootstrap intervals of the steady samples; below zero, B is faster.")
+    chart.finish(
+        "Bars are 95% block-bootstrap intervals of the steady samples; below zero, B is faster.",
+    )
 }
 
 /// Latency by percentile on a log tail axis.
 pub fn spectrum(review: &InferenceReview, colors: Colors) -> String {
-    let (left, right) = (views::spectrum(&review.left), views::spectrum(&review.right));
+    let (left, right) = (
+        views::spectrum(&review.left),
+        views::spectrum(&review.right),
+    );
     let Some(frame) = Frame::new(left.iter().chain(&right).copied()) else {
         return empty(colors, "No samples to draw.");
     };
-    let mut chart = Chart::new(colors, &format!("Latency spectrum: {} vs {}", review.left_label, review.right_label), &review.headline);
-    chart.axes(&frame, "percentile", "latency, ms", &percentile_ticks(&frame));
+    let mut chart = Chart::new(
+        colors,
+        &format!(
+            "Latency spectrum: {} vs {}",
+            review.left_label, review.right_label
+        ),
+        &review.headline,
+    );
+    chart.axes(
+        &frame,
+        "percentile",
+        "latency, ms",
+        &percentile_ticks(&frame),
+    );
     chart.line(&frame, &left, colors.left, 1.8, Dash::Solid);
     chart.line(&frame, &right, colors.right, 1.8, Dash::Dashed);
-    chart.legend(&[(&review.left_label, colors.left, Swatch::Line(Dash::Solid)), (&review.right_label, colors.right, Swatch::Line(Dash::Dashed))]);
+    chart.legend(&[
+        (&review.left_label, colors.left, Swatch::Line(Dash::Solid)),
+        (
+            &review.right_label,
+            colors.right,
+            Swatch::Line(Dash::Dashed),
+        ),
+    ]);
     chart.finish("Each line stops at the highest percentile its sample count bounds.")
 }
 

@@ -20,8 +20,14 @@ use super::{queue_pick, queue_save, Paint, ScalarScopeApp};
 fn directory() -> PathBuf {
     static NEXT: AtomicU64 = AtomicU64::new(0);
     let id = NEXT.fetch_add(1, Ordering::Relaxed);
-    let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|duration| duration.as_nanos()).unwrap_or(0);
-    let path = std::env::temp_dir().join(format!("scalarscope-ui-{}-{nanos}-{id}", std::process::id()));
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|duration| duration.as_nanos())
+        .unwrap_or(0);
+    let path = std::env::temp_dir().join(format!(
+        "scalarscope-ui-{}-{nanos}-{id}",
+        std::process::id()
+    ));
     fs::create_dir_all(&path).unwrap();
     path
 }
@@ -65,12 +71,16 @@ fn blank(history: Option<PathBuf>) -> ScalarScopeApp {
 fn show(app: &mut ScalarScopeApp) {
     let ctx = egui::Context::default();
     let raw = egui::RawInput {
-        screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::Vec2::new(1200.0, 900.0))),
+        screen_rect: Some(egui::Rect::from_min_size(
+            egui::Pos2::ZERO,
+            egui::Vec2::new(1200.0, 900.0),
+        )),
         time: Some(0.0),
         ..Default::default()
     };
     let mut frame = eframe::Frame::_new_kittest();
-    ctx.run_ui(raw, |ui| app.ui(ui, &mut frame)).drop_without_applying_deltas();
+    ctx.run_ui(raw, |ui| app.ui(ui, &mut frame))
+        .drop_without_applying_deltas();
 }
 
 fn latency_csv(spike: bool) -> String {
@@ -85,7 +95,14 @@ fn latency_csv(spike: bool) -> String {
 fn loaded(path: &str, text: &str) -> Loaded {
     Loaded {
         path: path.to_string(),
-        side: open_text(text, Path::new(path).file_stem().and_then(|stem| stem.to_str()).unwrap_or("run")).unwrap(),
+        side: open_text(
+            text,
+            Path::new(path)
+                .file_stem()
+                .and_then(|stem| stem.to_str())
+                .unwrap_or("run"),
+        )
+        .unwrap(),
     }
 }
 
@@ -100,7 +117,11 @@ fn entry(kind: &str, bundle: Option<&str>) -> LogEntry {
         id: "id".to_string(),
         finished_at: String::new(),
         left_name: "left".to_string(),
-        right_name: if kind == "bundle" { String::new() } else { "right".to_string() },
+        right_name: if kind == "bundle" {
+            String::new()
+        } else {
+            "right".to_string()
+        },
         left_path: None,
         right_path: None,
         left_run_id: None,
@@ -151,10 +172,15 @@ fn long_csv(level: f64, seed: u64) -> String {
     for step in 0..400 {
         let jitter = ((rng.next_u64() % 1000) as f64 / 1000.0 - 0.5) * 0.1;
         let spike = if step % 97 == 50 { 3.0 } else { 1.0 };
-        lines.push(format!("{step},{}", level * (1.0 + jitter) * spike + 20.0 * (-(step as f64) / 15.0).exp()));
+        lines.push(format!(
+            "{step},{}",
+            level * (1.0 + jitter) * spike + 20.0 * (-(step as f64) / 15.0).exp()
+        ));
     }
-    lines.join("
-")
+    lines.join(
+        "
+",
+    )
 }
 
 #[test]
@@ -177,10 +203,18 @@ fn the_series_draws_on_elapsed_seconds_with_utilization() {
     let timed = |level: f64| -> String {
         let mut lines = vec!["step,latency_ms,time_s,cpu_percent,gpu_percent".to_string()];
         for step in 0..120 {
-            lines.push(format!("{step},{},{},{},{}", level + (step % 5) as f64 * 0.1, step as f64 * 0.02, 30 + step % 7, 80));
+            lines.push(format!(
+                "{step},{},{},{},{}",
+                level + (step % 5) as f64 * 0.1,
+                step as f64 * 0.02,
+                30 + step % 7,
+                80
+            ));
         }
-        lines.join("
-")
+        lines.join(
+            "
+",
+        )
     };
     let mut app = blank(None);
     app.left = Some(loaded("a.csv", &timed(12.0)));
@@ -197,12 +231,25 @@ fn tiles_open_why_and_show_me_moves_to_the_anchor() {
     app.left = Some(loaded("baseline.csv", &long_csv(12.0, 1)));
     app.right = Some(loaded("optimized.csv", &long_csv(8.0, 2)));
     show(&mut app);
-    let Some((_, Ok(crate::review::Pair::Inference(review)))) = app.built.clone().map(|(k, v)| (k, v.map(|pair| (*pair).clone()))) else { panic!("built") };
-    let symbols: Vec<&str> = review.explanations.iter().map(|tile| tile.symbol.as_str()).collect();
+    let Some((_, Ok(crate::review::Pair::Inference(review)))) = app
+        .built
+        .clone()
+        .map(|(k, v)| (k, v.map(|pair| (*pair).clone())))
+    else {
+        panic!("built")
+    };
+    let symbols: Vec<&str> = review
+        .explanations
+        .iter()
+        .map(|tile| tile.symbol.as_str())
+        .collect();
     assert_eq!(symbols, vec!["ΔF", "ΔTc", "ΔO"]);
     app.why = Some("ΔTc".to_string());
     show(&mut app);
-    let anchor = review.explanations[1].anchor.clone().expect("ΔTc anchors on the series");
+    let anchor = review.explanations[1]
+        .anchor
+        .clone()
+        .expect("ΔTc anchors on the series");
     app.highlight = Some((anchor.from, anchor.to));
     show(&mut app);
 }
@@ -217,7 +264,10 @@ fn the_review_is_built_once_per_pair_of_inputs() {
     let cached = app.built.clone().unwrap().1.unwrap();
     show(&mut app);
     assert_eq!(app.built.clone().unwrap().0, first);
-    assert!(std::sync::Arc::ptr_eq(&cached, app.built.as_ref().unwrap().1.as_ref().unwrap()));
+    assert!(std::sync::Arc::ptr_eq(
+        &cached,
+        app.built.as_ref().unwrap().1.as_ref().unwrap()
+    ));
     app.right = Some(loaded("other.csv", &long_csv(9.0, 3)));
     show(&mut app);
     assert_ne!(app.built.clone().unwrap().0, first);
@@ -254,8 +304,14 @@ fn the_anomaly_setting_reaches_the_review_and_rebuilds_it() {
     show(&mut app);
     let sigma = app.built.clone().unwrap();
     assert_ne!(mad.0, sigma.0);
-    let Ok(crate::review::Pair::Inference(review)) = sigma.1.as_deref() else { panic!("inference") };
-    assert!(review.caption.contains("3 population standard deviations"), "{}", review.caption);
+    let Ok(crate::review::Pair::Inference(review)) = sigma.1.as_deref() else {
+        panic!("inference")
+    };
+    assert!(
+        review.caption.contains("3 population standard deviations"),
+        "{}",
+        review.caption
+    );
 }
 
 #[test]
@@ -266,10 +322,22 @@ fn welcome_loads_the_sample_and_guide_search_filters() {
     app.load_sample();
     assert_eq!(app.page, super::Page::Compare);
     show(&mut app);
-    let Some((_, Ok(crate::review::Pair::Inference(review)))) = app.built.clone().map(|(k, v)| (k, v.map(|pair| (*pair).clone()))) else { panic!("the sample builds: {}", app.note) };
-    assert!(review.headline.starts_with("B/A p50 0.6"), "{}", review.headline);
+    let Some((_, Ok(crate::review::Pair::Inference(review)))) = app
+        .built
+        .clone()
+        .map(|(k, v)| (k, v.map(|pair| (*pair).clone())))
+    else {
+        panic!("the sample builds: {}", app.note)
+    };
+    assert!(
+        review.headline.starts_with("B/A p50 0.6"),
+        "{}",
+        review.headline
+    );
     assert_eq!(super::pages::search("").len(), super::pages::GUIDE.len());
-    assert!(super::pages::search("ΔTc").iter().any(|section| section.title.starts_with("ΔTc")));
+    assert!(super::pages::search("ΔTc")
+        .iter()
+        .any(|section| section.title.starts_with("ΔTc")));
     assert!(super::pages::search("zzz-not-there").is_empty());
     app.page = super::Page::Guide;
     app.guide_query = "bundle".to_string();
@@ -278,18 +346,45 @@ fn welcome_loads_the_sample_and_guide_search_filters() {
 
 #[test]
 fn number_keys_choose_views() {
-    assert_eq!(super::pages::view_for_key(egui::Key::Num2), Some(super::View::Warmup));
-    assert_eq!(super::pages::view_for_key(egui::Key::Num6), Some(super::View::HeatMap));
+    assert_eq!(
+        super::pages::view_for_key(egui::Key::Num2),
+        Some(super::View::Warmup)
+    );
+    assert_eq!(
+        super::pages::view_for_key(egui::Key::Num6),
+        Some(super::View::HeatMap)
+    );
     assert_eq!(super::pages::view_for_key(egui::Key::A), None);
 
     let none = egui::Modifiers::NONE;
-    let cmd = egui::Modifiers { command: true, ..Default::default() };
-    let alt = egui::Modifiers { alt: true, ..Default::default() };
-    assert_eq!(super::pages::shortcut_view(egui::Key::Num3, none, true), Some(super::View::Distribution));
-    assert_eq!(super::pages::shortcut_view(egui::Key::Num3, none, false), None);
-    assert_eq!(super::pages::shortcut_view(egui::Key::Num3, cmd, false), Some(super::View::Distribution));
-    assert_eq!(super::pages::shortcut_view(egui::Key::Num3, cmd, true), Some(super::View::Distribution));
-    assert_eq!(super::pages::shortcut_view(egui::Key::Num3, alt, false), None);
+    let cmd = egui::Modifiers {
+        command: true,
+        ..Default::default()
+    };
+    let alt = egui::Modifiers {
+        alt: true,
+        ..Default::default()
+    };
+    assert_eq!(
+        super::pages::shortcut_view(egui::Key::Num3, none, true),
+        Some(super::View::Distribution)
+    );
+    assert_eq!(
+        super::pages::shortcut_view(egui::Key::Num3, none, false),
+        None
+    );
+    assert_eq!(
+        super::pages::shortcut_view(egui::Key::Num3, cmd, false),
+        Some(super::View::Distribution)
+    );
+    assert_eq!(
+        super::pages::shortcut_view(egui::Key::Num3, cmd, true),
+        Some(super::View::Distribution)
+    );
+    assert_eq!(
+        super::pages::shortcut_view(egui::Key::Num3, alt, false),
+        None
+    );
 }
 
 #[test]
@@ -298,7 +393,13 @@ fn each_view_exports_an_svg_and_a_png_round_trips() {
     app.left = Some(loaded("base<line>.csv", &long_csv(12.0, 1)));
     app.right = Some(loaded("optimized.csv", &long_csv(8.0, 2)));
     show(&mut app);
-    let Some((_, Ok(crate::review::Pair::Inference(review)))) = app.built.clone().map(|(k, v)| (k, v.map(|pair| (*pair).clone()))) else { panic!("built") };
+    let Some((_, Ok(crate::review::Pair::Inference(review)))) = app
+        .built
+        .clone()
+        .map(|(k, v)| (k, v.map(|pair| (*pair).clone())))
+    else {
+        panic!("built")
+    };
     let colors = app.svg_colors();
     for svg in [
         crate::svg::series(&review, colors),
@@ -310,9 +411,18 @@ fn each_view_exports_an_svg_and_a_png_round_trips() {
         assert!(svg.starts_with("<svg") && svg.ends_with("</svg>"));
         assert!(svg.contains("base&lt;line&gt;"), "labels are escaped");
         assert!(svg.contains(r#"role="img""#), "SVG must declare role=img");
-        assert!(svg.contains(r#"aria-labelledby="chart-title chart-desc""#), "SVG must reference title and desc");
-        assert!(svg.contains(r#"<title id="chart-title">"#), "SVG must include title");
-        assert!(svg.contains(r#"<desc id="chart-desc">"#), "SVG must include desc");
+        assert!(
+            svg.contains(r#"aria-labelledby="chart-title chart-desc""#),
+            "SVG must reference title and desc"
+        );
+        assert!(
+            svg.contains(r#"<title id="chart-title">"#),
+            "SVG must include title"
+        );
+        assert!(
+            svg.contains(r#"<desc id="chart-desc">"#),
+            "SVG must include desc"
+        );
         assert_eq!(svg.matches("<svg").count(), 1);
     }
     for svg in [
@@ -321,9 +431,15 @@ fn each_view_exports_an_svg_and_a_png_round_trips() {
         crate::svg::distribution(&review, colors, Some(10.0)),
         crate::svg::spectrum(&review, colors),
     ] {
-        assert!(svg.contains(r#"stroke-dasharray="6 4""#), "Path B must be dashed in SVG exports");
+        assert!(
+            svg.contains(r#"stroke-dasharray="6 4""#),
+            "Path B must be dashed in SVG exports"
+        );
     }
-    assert!(crate::svg::distribution(&review, colors, Some(10.0)).contains(r#"stroke-dasharray="2 3""#), "threshold must be dotted");
+    assert!(
+        crate::svg::distribution(&review, colors, Some(10.0)).contains(r#"stroke-dasharray="2 3""#),
+        "threshold must be dotted"
+    );
     let dir = std::env::temp_dir().join(format!("scalarscope-export-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
     let path = dir.join("view.svg");
@@ -345,15 +461,29 @@ fn each_view_exports_an_svg_and_a_png_round_trips() {
 #[test]
 fn a_geometry_pair_draws_and_the_scrub_moves() {
     let sample = |name: &str| {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../src/ScalarScope/Resources/Raw/Samples").join(name);
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../src/ScalarScope/Resources/Raw/Samples")
+            .join(name);
         fs::read_to_string(path).unwrap()
     };
     let mut app = blank(None);
-    app.left = Some(loaded("orthogonal.json", &sample("orthogonal_professors.json")));
-    app.right = Some(loaded("correlated.json", &sample("correlated_professors.json")));
+    app.left = Some(loaded(
+        "orthogonal.json",
+        &sample("orthogonal_professors.json"),
+    ));
+    app.right = Some(loaded(
+        "correlated.json",
+        &sample("correlated_professors.json"),
+    ));
     show(&mut app);
     assert!(app.note.is_empty(), "{}", app.note);
-    let Some((_, Ok(crate::review::Pair::Geometry(review)))) = app.built.clone().map(|(k, v)| (k, v.map(|pair| (*pair).clone()))) else { panic!("a geometry pair") };
+    let Some((_, Ok(crate::review::Pair::Geometry(review)))) = app
+        .built
+        .clone()
+        .map(|(k, v)| (k, v.map(|pair| (*pair).clone())))
+    else {
+        panic!("a geometry pair")
+    };
     assert_eq!(review.left_label, "sample_orthogonal_001");
     app.scrub = Some(0.0);
     show(&mut app);
@@ -407,7 +537,11 @@ fn a_stored_review_draws_inference_training_and_findings_text() {
         &open_text(&latency_csv(true), "optimized").unwrap(),
     )
     .unwrap();
-    let sealed = bundle::seal(&bundle::document_from_pair(&inference), "2026-10-03T12:00:00Z").unwrap();
+    let sealed = bundle::seal(
+        &bundle::document_from_pair(&inference),
+        "2026-10-03T12:00:00Z",
+    )
+    .unwrap();
     app.opened = Some(bundle::open_bytes(&sealed.bytes).unwrap());
     show(&mut app);
 
@@ -416,7 +550,11 @@ fn a_stored_review_draws_inference_training_and_findings_text() {
         &open_text(&training_json("right-run"), "right").unwrap(),
     )
     .unwrap();
-    let sealed = bundle::seal(&bundle::document_from_pair(&training), "2026-10-03T12:00:00Z").unwrap();
+    let sealed = bundle::seal(
+        &bundle::document_from_pair(&training),
+        "2026-10-03T12:00:00Z",
+    )
+    .unwrap();
     app.opened = Some(bundle::open_bytes(&sealed.bytes).unwrap());
     show(&mut app);
 
@@ -451,7 +589,10 @@ fn recent_files_and_views_are_listed_when_a_package_folder_is_set() {
     fs::write(&present, latency_csv(false)).unwrap();
     let mut app = blank(Some(dir));
     app.page = super::Page::Welcome;
-    app.recent = vec![entry("compare", None), entry("bundle", Some("missing.scbundle"))];
+    app.recent = vec![
+        entry("compare", None),
+        entry("bundle", Some("missing.scbundle")),
+    ];
     app.files = vec![
         RecentFile {
             path: present.display().to_string(),
@@ -494,7 +635,9 @@ fn a_pending_review_yields_the_frame_and_applies_once_ready() {
     let mut app = blank(None);
     let (send, receive) = std::sync::mpsc::channel();
     app.pending = Some(std::thread::spawn(move || -> super::ApplyReview {
-        receive.recv_timeout(std::time::Duration::from_secs(10)).unwrap();
+        receive
+            .recv_timeout(std::time::Duration::from_secs(10))
+            .unwrap();
         Box::new(|app| app.note = "complete".into())
     }));
     show(&mut app);
@@ -713,7 +856,11 @@ fn reopening_uses_the_bundle_or_the_two_paths() {
     let right = dir.join("right.csv");
     fs::write(&left, latency_csv(false)).unwrap();
     fs::write(&right, latency_csv(true)).unwrap();
-    let built = review::pair(&open_text(&latency_csv(false), "left").unwrap(), &open_text(&latency_csv(true), "right").unwrap()).unwrap();
+    let built = review::pair(
+        &open_text(&latency_csv(false), "left").unwrap(),
+        &open_text(&latency_csv(true), "right").unwrap(),
+    )
+    .unwrap();
     let sealed = bundle::seal(&bundle::document_from_pair(&built), "2026-10-03T12:00:00Z").unwrap();
     let bundle_path = dir.join("review.scbundle");
     bundle::write_file(&bundle_path, &sealed).unwrap();
@@ -760,10 +907,16 @@ fn a_saved_path_fills_the_empty_side_and_then_the_other() {
     let mut app = blank(Some(dir));
     app.open_saved_path(&csv.display().to_string());
     assert!(app.note.contains("path A"));
-    assert!(matches!(app.left.as_ref().map(|item| &item.side), Some(Side::Inference(_))));
+    assert!(matches!(
+        app.left.as_ref().map(|item| &item.side),
+        Some(Side::Inference(_))
+    ));
     app.open_saved_path(&train.display().to_string());
     assert!(app.note.contains("path B"));
-    assert!(matches!(app.right.as_ref().map(|item| &item.side), Some(Side::Training(_))));
+    assert!(matches!(
+        app.right.as_ref().map(|item| &item.side),
+        Some(Side::Training(_))
+    ));
     app.open_saved_path(r"D:\no\such.csv");
     assert!(app.note.contains("Could not read"));
 }
@@ -771,16 +924,43 @@ fn a_saved_path_fills_the_empty_side_and_then_the_other() {
 #[test]
 fn a_gap_in_the_spread_splits_the_band_and_a_bad_hex_is_black() {
     let band = vec![
-        Some(Band { low: 1.0, high: 3.0 }),
-        Some(Band { low: 1.0, high: 3.0 }),
+        Some(Band {
+            low: 1.0,
+            high: 3.0,
+        }),
+        Some(Band {
+            low: 1.0,
+            high: 3.0,
+        }),
         None,
-        Some(Band { low: 2.0, high: 4.0 }),
-        Some(Band { low: 2.0, high: 4.0 }),
+        Some(Band {
+            low: 2.0,
+            high: 4.0,
+        }),
+        Some(Band {
+            low: 2.0,
+            high: 4.0,
+        }),
     ];
     assert_eq!(super::band_polygons(&band).len(), 2);
-    assert!(super::band_polygons(&[Some(Band { low: 1.0, high: 2.0 })]).is_empty());
-    assert!(super::band_polygons(&[None, Some(Band { low: 1.0, high: 2.0 }), None]).is_empty());
-    assert_eq!(super::hex_color("ff00aa"), Color32::from_rgb(0xff, 0x00, 0xaa));
+    assert!(super::band_polygons(&[Some(Band {
+        low: 1.0,
+        high: 2.0
+    })])
+    .is_empty());
+    assert!(super::band_polygons(&[
+        None,
+        Some(Band {
+            low: 1.0,
+            high: 2.0
+        }),
+        None
+    ])
+    .is_empty());
+    assert_eq!(
+        super::hex_color("ff00aa"),
+        Color32::from_rgb(0xff, 0x00, 0xaa)
+    );
     assert_eq!(super::hex_color("nope"), Color32::from_rgb(0, 0, 0));
     let named = loaded("trace.csv", &latency_csv(false));
     assert_eq!(super::side_name(&Some(named), "Path A"), "trace");
@@ -791,8 +971,14 @@ fn a_gap_in_the_spread_splits_the_band_and_a_bad_hex_is_black() {
 
 #[test]
 fn mark_points_skip_an_index_the_series_does_not_have() {
-    assert_eq!(super::mark_coords(&[Some(1.0), None], &[0, 4]), vec![[0.0, 1.0]]);
-    assert_eq!(super::at_x(vec![[1.0, 5.0]], Some(&[0.0, 2.5])), vec![[2.5, 5.0]]);
+    assert_eq!(
+        super::mark_coords(&[Some(1.0), None], &[0, 4]),
+        vec![[0.0, 1.0]]
+    );
+    assert_eq!(
+        super::at_x(vec![[1.0, 5.0]], Some(&[0.0, 2.5])),
+        vec![[2.5, 5.0]]
+    );
     assert_eq!(super::x_of(3, None), 3.0);
     let _line = super::series_line("A", Color32::WHITE, vec![[0.0, 1.0]], false);
     let _dashed = super::series_line("B", Color32::WHITE, vec![[0.0, 1.0]], true);
@@ -803,13 +989,23 @@ fn mark_points_skip_an_index_the_series_does_not_have() {
 
 #[test]
 fn the_band_is_one_convex_trapezoid_per_step() {
-    let band: Vec<Option<Band>> = (0..6).map(|step| Some(Band { low: step as f64, high: step as f64 + 2.0 + (step % 2) as f64 })).collect();
+    let band: Vec<Option<Band>> = (0..6)
+        .map(|step| {
+            Some(Band {
+                low: step as f64,
+                high: step as f64 + 2.0 + (step % 2) as f64,
+            })
+        })
+        .collect();
     let polygons = super::band_polygons(&band);
     assert_eq!(polygons.len(), 5);
     for (index, polygon) in polygons.iter().enumerate() {
         let x = index as f64;
         assert_eq!(polygon.len(), 4);
-        assert_eq!([polygon[0][0], polygon[1][0], polygon[2][0], polygon[3][0]], [x, x + 1.0, x + 1.0, x]);
+        assert_eq!(
+            [polygon[0][0], polygon[1][0], polygon[2][0], polygon[3][0]],
+            [x, x + 1.0, x + 1.0, x]
+        );
         assert!(polygon[0][1] <= polygon[3][1] && polygon[1][1] <= polygon[2][1]);
     }
 }
@@ -851,7 +1047,9 @@ fn the_workbench_page_asks_for_runs_then_weighs_a_picked_folder() {
     app.open_bench_runs();
     assert!(!app.bench.status.is_empty());
     assert_eq!(app.bench.runs.len(), 9);
-    assert!(super::bench_page::open_runs(&[directory()]).unwrap_err().contains("No inference run"));
+    assert!(super::bench_page::open_runs(&[directory()])
+        .unwrap_err()
+        .contains("No inference run"));
 }
 
 #[test]
@@ -865,7 +1063,10 @@ fn a_finished_session_is_kept_shown_and_saved_without_paths() {
     bench.call("measure", &serde_json::json!({"formula": "p50"}));
     bench.call("learn_tool", &serde_json::json!({"name": "tail_weight", "formula": "p99 / p90", "meaning": "how far the slowest steps sit past the ninetieth percentile"}));
     bench.call("propose_hypothesis", &serde_json::json!({"knob": "batch", "formula": "p50", "knob_change": "raise", "formula_moves": "up", "why": "A bigger batch does more work per step."}));
-    bench.call("finish", &serde_json::json!({"note": "Latency rises with the batch; precision did not vary."}));
+    bench.call(
+        "finish",
+        &serde_json::json!({"note": "Latency rises with the batch; precision did not vary."}),
+    );
     app.bench.your_call = "Batch raises latency.".to_string();
 
     // The reply arrives as the model loop would send it.
@@ -882,11 +1083,20 @@ fn a_finished_session_is_kept_shown_and_saved_without_paths() {
     assert!(app.bench.ask.is_none());
     let last = app.bench.last.as_ref().unwrap();
     assert_eq!(last.proposed.len(), 1);
-    assert_eq!(last.proposed[0].0, "When batch size goes up, p50 goes higher.");
+    assert_eq!(
+        last.proposed[0].0,
+        "When batch size goes up, p50 goes higher."
+    );
     assert_eq!(last.learned.len(), 1);
     assert_eq!(app.bench.hypotheses.len(), 1);
-    assert_eq!(workbench::read_hypotheses(&dir.join(crate::workbench::MEMORY_FILE)).len(), 1);
-    assert_eq!(workbench::read_tools(&dir.join(crate::workbench::MEMORY_FILE)).len(), 1);
+    assert_eq!(
+        workbench::read_hypotheses(&dir.join(crate::workbench::MEMORY_FILE)).len(),
+        1
+    );
+    assert_eq!(
+        workbench::read_tools(&dir.join(crate::workbench::MEMORY_FILE)).len(),
+        1
+    );
     show(&mut app);
 
     let out = dir.join("session.json");
@@ -896,11 +1106,17 @@ fn a_finished_session_is_kept_shown_and_saved_without_paths() {
     let record: serde_json::Value = serde_json::from_str(&text).unwrap();
     assert_eq!(record["digest"], "7cdf5a0187d5aaaa");
     assert_eq!(record["your_call"], "Batch raises latency.");
-    assert!(!text.contains("Fixtures") && !text.contains("Temp"), "the record holds a path");
+    assert!(
+        !text.contains("Fixtures") && !text.contains("Temp"),
+        "the record holds a path"
+    );
 
     // No model: the page says why.
     let (tx, rx) = std::sync::mpsc::channel();
-    tx.send(workbench::BenchReply::Absent("The local model is not running.".to_string())).unwrap();
+    tx.send(workbench::BenchReply::Absent(
+        "The local model is not running.".to_string(),
+    ))
+    .unwrap();
     app.bench.ask = Some(rx);
     show(&mut app);
     assert_eq!(app.bench.status, "The local model is not running.");
@@ -927,7 +1143,8 @@ fn an_unpackaged_window_keeps_a_session_only_while_it_is_open() {
 fn the_history_page_draws_a_project_its_shift_and_the_empty_cases() {
     let dir = directory();
     fs::copy(
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/history/comparison-log.json"),
+        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures/history/comparison-log.json"),
         history::file_path(&dir),
     )
     .unwrap();
@@ -958,15 +1175,28 @@ fn the_history_page_draws_a_project_its_shift_and_the_empty_cases() {
 
 #[test]
 fn the_geometry_page_draws_the_real_drift_pair_unordered() {
-    let fixture = |name: &str| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/aspire-si").join(name);
+    let fixture = |name: &str| {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures/aspire-si")
+            .join(name)
+    };
     let mut app = blank(None);
-    app.open_pair(&fixture("real-local-teacher.drift.geometry.json"), &fixture("real-composite-teacher.drift.geometry.json"));
+    app.open_pair(
+        &fixture("real-local-teacher.drift.geometry.json"),
+        &fixture("real-composite-teacher.drift.geometry.json"),
+    );
     assert!(app.left.is_some() && app.right.is_some(), "{}", app.note);
     show(&mut app);
-    app.open_pair(&fixture("real-local-teacher.geometry.json"), &fixture("real-composite-teacher.geometry.json"));
+    app.open_pair(
+        &fixture("real-local-teacher.geometry.json"),
+        &fixture("real-composite-teacher.geometry.json"),
+    );
     show(&mut app);
     // A path that does not open leaves its side empty with the reason.
-    app.open_pair(&fixture("missing.json"), &fixture("real-local-teacher.geometry.json"));
+    app.open_pair(
+        &fixture("missing.json"),
+        &fixture("real-local-teacher.geometry.json"),
+    );
     assert!(app.left.is_none() && !app.note.is_empty());
 }
 
@@ -975,7 +1205,15 @@ fn capture_mode_sets_the_page_and_view_and_counts_down() {
     let mut app = blank(None);
     let out = directory().join("shot.png");
     let folder = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/workbench");
-    app.capture(out.clone(), "workbench", Some(3), Some("ΔF".to_string()), Some(&folder), Some(1.3), None);
+    app.capture(
+        out.clone(),
+        "workbench",
+        Some(3),
+        Some("ΔF".to_string()),
+        Some(&folder),
+        Some(1.3),
+        None,
+    );
     assert_eq!(app.text_scale, 1.3);
     assert_eq!(app.page, super::Page::Workbench);
     assert_eq!(app.view, super::View::Distribution);
@@ -985,14 +1223,36 @@ fn capture_mode_sets_the_page_and_view_and_counts_down() {
     }
     // The screenshot is asked for; with no renderer in a test it never arrives, so the path waits.
     assert_eq!(app.pending_png.as_deref(), Some(out.as_path()));
-    for (page, expected) in [("welcome", super::Page::Welcome), ("history", super::Page::History), ("guide", super::Page::Guide), ("settings", super::Page::Settings), ("compare", super::Page::Compare)] {
+    for (page, expected) in [
+        ("welcome", super::Page::Welcome),
+        ("history", super::Page::History),
+        ("guide", super::Page::Guide),
+        ("settings", super::Page::Settings),
+        ("compare", super::Page::Compare),
+    ] {
         let mut other = blank(None);
-        other.capture(directory().join("x.png"), page, None, None, None, Some(9.0), None);
+        other.capture(
+            directory().join("x.png"),
+            page,
+            None,
+            None,
+            None,
+            Some(9.0),
+            None,
+        );
         assert_eq!(other.text_scale, 1.0, "a scale out of range is ignored");
         assert_eq!(other.page, expected);
     }
     let mut missing = blank(None);
-    missing.capture(directory().join("x.png"), "workbench", Some(9), None, Some(&directory()), None, None);
+    missing.capture(
+        directory().join("x.png"),
+        "workbench",
+        Some(9),
+        None,
+        Some(&directory()),
+        None,
+        None,
+    );
     assert!(missing.note.contains("No inference run"));
 }
 
@@ -1001,9 +1261,20 @@ fn capture_with_ask_waits_for_the_session() {
     let mut app = blank(None);
     let out = directory().join("ask.png");
     let folder = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/workbench");
-    app.capture(out, "workbench", None, None, Some(&folder), None, Some("Batch raises latency.".to_string()));
+    app.capture(
+        out,
+        "workbench",
+        None,
+        None,
+        Some(&folder),
+        None,
+        Some("Batch raises latency.".to_string()),
+    );
     assert_eq!(app.bench.your_call, "Batch raises latency.");
-    assert!(app.history_dir.is_some(), "the session keeps its memory in a temporary folder");
+    assert!(
+        app.history_dir.is_some(),
+        "the session keeps its memory in a temporary folder"
+    );
     // Whatever the local model does, a session is running or has answered; while it runs, no picture.
     if app.bench.ask.is_some() {
         let (tx, rx) = std::sync::mpsc::channel::<workbench::BenchReply>();
@@ -1011,8 +1282,14 @@ fn capture_with_ask_waits_for_the_session() {
         for _ in 0..40 {
             show(&mut app);
         }
-        assert!(app.pending_png.is_none(), "no picture while the session runs");
-        tx.send(workbench::BenchReply::Absent("The local model is not running.".to_string())).unwrap();
+        assert!(
+            app.pending_png.is_none(),
+            "no picture while the session runs"
+        );
+        tx.send(workbench::BenchReply::Absent(
+            "The local model is not running.".to_string(),
+        ))
+        .unwrap();
         for _ in 0..40 {
             show(&mut app);
         }
@@ -1032,7 +1309,10 @@ fn file_dialogs_start_in_the_folder_used_last_and_never_the_working_directory() 
     let first = app.start_folder().expect("a starting folder");
     assert!(first.is_absolute() && first.is_dir());
     assert_ne!(Some(first.clone()), std::env::current_dir().ok());
-    assert_eq!(Some(first), prefs::start_folder(None, history::documents_folder(), history::home_folder()));
+    assert_eq!(
+        Some(first),
+        prefs::start_folder(None, history::documents_folder(), history::home_folder())
+    );
 
     // A cancel remembers nothing.
     queue_pick(None);
@@ -1046,8 +1326,14 @@ fn file_dialogs_start_in_the_folder_used_last_and_never_the_working_directory() 
     app.finish_task();
     assert_eq!(app.last_folder.as_deref(), Some(data.as_path()));
     assert_eq!(app.start_folder().as_deref(), Some(data.as_path()));
-    assert_eq!(prefs::read(&prefs_dir).last_folder, Some(data.display().to_string()));
-    let reopened = ScalarScopeApp { last_folder: prefs::read(&prefs_dir).last_folder.map(PathBuf::from), ..blank(Some(prefs_dir.clone())) };
+    assert_eq!(
+        prefs::read(&prefs_dir).last_folder,
+        Some(data.display().to_string())
+    );
+    let reopened = ScalarScopeApp {
+        last_folder: prefs::read(&prefs_dir).last_folder.map(PathBuf::from),
+        ..blank(Some(prefs_dir.clone()))
+    };
     assert_eq!(reopened.start_folder().as_deref(), Some(data.as_path()));
 
     // A picked folder is remembered as itself.
@@ -1069,7 +1355,12 @@ fn file_dialogs_start_in_the_folder_used_last_and_never_the_working_directory() 
     queue_save(Some(out.join("review.scbundle")));
     app.save_bundle();
     app.finish_task();
-    assert_eq!(app.last_folder.as_deref(), Some(out.as_path()), "{}", app.note);
+    assert_eq!(
+        app.last_folder.as_deref(),
+        Some(out.as_path()),
+        "{}",
+        app.note
+    );
     let bytes = fs::read(out.join("review.scbundle")).unwrap();
     assert!(!String::from_utf8_lossy(&bytes).contains("LastFolder"));
 
@@ -1082,7 +1373,10 @@ fn file_dialogs_start_in_the_folder_used_last_and_never_the_working_directory() 
 fn review_mode_draws_an_older_bundle_with_its_stored_verdict_and_the_labelled_current_reading() {
     let mut app = blank(None);
     app.page = super::Page::Compare;
-    queue_pick(Some(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/bundles/drift-saved-by-3.1.0.scbundle")));
+    queue_pick(Some(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures/bundles/drift-saved-by-3.1.0.scbundle"),
+    ));
     app.open_bundle();
     app.finish_task();
     assert!(app.note.is_empty(), "{}", app.note);
@@ -1097,11 +1391,17 @@ fn review_mode_draws_an_older_bundle_with_its_stored_verdict_and_the_labelled_cu
 fn the_guide_covers_the_geometry_export_contract_and_review_mode() {
     let geometry = super::pages::search("checkpoints × items");
     assert_eq!(geometry.len(), 1);
-    assert!(geometry[0].body.contains("ΔTc, ΔTd, ΔO and ΔF are withheld"));
-    assert!(geometry[0].body.contains("compares the evaluators, not the runs"));
+    assert!(geometry[0]
+        .body
+        .contains("ΔTc, ΔTd, ΔO and ΔF are withheld"));
+    assert!(geometry[0]
+        .body
+        .contains("compares the evaluators, not the runs"));
     let bundles = super::pages::search("refuses it on a mismatch");
     assert_eq!(bundles.len(), 1);
-    assert!(bundles[0].body.contains("share it only if you would share them"));
+    assert!(bundles[0]
+        .body
+        .contains("share it only if you would share them"));
 }
 
 #[test]
@@ -1115,15 +1415,26 @@ fn caveats_show_once_under_the_tiles_with_the_tiles_they_belong_to() {
         parameters: Vec::new(),
         anchor: None,
     };
-    let tiles = [tile("ΔF", None), tile("ΔĀ", Some("Per-step readings vary.")), tile("ΔO", Some("Per-step readings vary."))];
-    assert_eq!(super::caveat_lines(&tiles), vec!["ΔĀ, ΔO: Per-step readings vary.".to_string()]);
+    let tiles = [
+        tile("ΔF", None),
+        tile("ΔĀ", Some("Per-step readings vary.")),
+        tile("ΔO", Some("Per-step readings vary.")),
+    ];
+    assert_eq!(
+        super::caveat_lines(&tiles),
+        vec!["ΔĀ, ΔO: Per-step readings vary.".to_string()]
+    );
     assert!(super::caveat_lines(&tiles[..1]).is_empty());
 }
 
 fn relative_luminance(color: Color32) -> f64 {
     let channel = |byte: u8| {
         let s = f64::from(byte) / 255.0;
-        if s <= 0.04045 { s / 12.92 } else { ((s + 0.055) / 1.055).powf(2.4) }
+        if s <= 0.04045 {
+            s / 12.92
+        } else {
+            ((s + 0.055) / 1.055).powf(2.4)
+        }
     };
     0.2126 * channel(color.r()) + 0.7152 * channel(color.g()) + 0.0722 * channel(color.b())
 }
@@ -1172,9 +1483,18 @@ fn all_themes_and_color_vision_modes_meet_wcag_aa_contrast() {
         let palette = prefs::series_palette(mode, false);
         let light = Paint::themed(palette, true);
         let dark = Paint::themed(palette, false);
-        assert_ne!(light.left, dark.left, "light mode {mode} reused dark left color");
-        assert_ne!(light.right, dark.right, "light mode {mode} reused dark right color");
-        assert_ne!(light.mark, dark.mark, "light mode {mode} reused dark mark color");
+        assert_ne!(
+            light.left, dark.left,
+            "light mode {mode} reused dark left color"
+        );
+        assert_ne!(
+            light.right, dark.right,
+            "light mode {mode} reused dark right color"
+        );
+        assert_ne!(
+            light.mark, dark.mark,
+            "light mode {mode} reused dark mark color"
+        );
     }
 }
 
@@ -1182,13 +1502,20 @@ fn collect_accesskit_update(app: &mut ScalarScopeApp) -> egui::accesskit::TreeUp
     let ctx = egui::Context::default();
     ctx.enable_accesskit();
     let raw = egui::RawInput {
-        screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::Vec2::new(1200.0, 900.0))),
+        screen_rect: Some(egui::Rect::from_min_size(
+            egui::Pos2::ZERO,
+            egui::Vec2::new(1200.0, 900.0),
+        )),
         time: Some(0.0),
         ..Default::default()
     };
     let mut frame = eframe::Frame::_new_kittest();
     let mut out = ctx.run_ui(raw, |ui| app.ui(ui, &mut frame));
-    let update = out.platform_output.accesskit_update.take().expect("accesskit tree update must be emitted");
+    let update = out
+        .platform_output
+        .accesskit_update
+        .take()
+        .expect("accesskit tree update must be emitted");
     out.drop_without_applying_deltas();
     update
 }
@@ -1201,7 +1528,11 @@ fn assert_input_nodes_are_labelled(page_name: &str, update: &egui::accesskit::Tr
     for (id, node) in &update.nodes {
         let is_input = matches!(
             node.role(),
-            Role::TextInput | Role::MultilineTextInput | Role::ComboBox | Role::Slider | Role::SpinButton
+            Role::TextInput
+                | Role::MultilineTextInput
+                | Role::ComboBox
+                | Role::Slider
+                | Role::SpinButton
         );
         if !is_input {
             continue;
@@ -1220,7 +1551,10 @@ fn assert_input_nodes_are_labelled(page_name: &str, update: &egui::accesskit::Tr
             node.role()
         );
     }
-    assert!(checked > 0, "{page_name}: expected at least one interactive input node in AccessKit tree");
+    assert!(
+        checked > 0,
+        "{page_name}: expected at least one interactive input node in AccessKit tree"
+    );
 }
 
 #[test]
@@ -1247,16 +1581,27 @@ fn interactive_inputs_expose_accesskit_labels_on_all_four_pages() {
     dist_app.view = super::View::Distribution;
     dist_app.left = Some(loaded("baseline.csv", &long_csv(12.0, 1)));
     dist_app.right = Some(loaded("optimized.csv", &long_csv(8.0, 2)));
-    assert_input_nodes_are_labelled("Compare/Distribution", &collect_accesskit_update(&mut dist_app));
+    assert_input_nodes_are_labelled(
+        "Compare/Distribution",
+        &collect_accesskit_update(&mut dist_app),
+    );
 
     // 4b. Compare — Geometry (Time scrub Slider)
     let sample = |name: &str| {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../src/ScalarScope/Resources/Raw/Samples").join(name);
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../src/ScalarScope/Resources/Raw/Samples")
+            .join(name);
         fs::read_to_string(path).unwrap()
     };
     let mut geo_app = blank(None);
     geo_app.page = super::Page::Compare;
-    geo_app.left = Some(loaded("orthogonal.json", &sample("orthogonal_professors.json")));
-    geo_app.right = Some(loaded("correlated.json", &sample("correlated_professors.json")));
+    geo_app.left = Some(loaded(
+        "orthogonal.json",
+        &sample("orthogonal_professors.json"),
+    ));
+    geo_app.right = Some(loaded(
+        "correlated.json",
+        &sample("correlated_professors.json"),
+    ));
     assert_input_nodes_are_labelled("Compare/Geometry", &collect_accesskit_update(&mut geo_app));
 }

@@ -65,18 +65,20 @@ pub struct RunShape {
     pub steady_range: Option<(usize, usize)>,
 }
 
-/// Change points (segment starts after the first) of `values` by PELT with a normal
-/// mean-and-variance cost and penalty `beta · ln(n)` per change.
-pub fn pelt(values: &[f64], beta: f64) -> Vec<usize> {
+fn prefix_sums(values: &[f64]) -> (Vec<f64>, Vec<f64>) {
     let n = values.len();
-    if n < 2 * MIN_SEGMENT {
-        return Vec::new();
-    }
     let mut sum = vec![0.0; n + 1];
     let mut squares = vec![0.0; n + 1];
     for (index, value) in values.iter().enumerate() {
         sum[index + 1] = sum[index] + value;
         squares[index + 1] = squares[index] + value * value;
+    }
+    (sum, squares)
+}
+
+fn pelt_from_prefixes(n: usize, sum: &[f64], squares: &[f64], beta: f64) -> Vec<usize> {
+    if n < 2 * MIN_SEGMENT {
+        return Vec::new();
     }
     let cost = |from: usize, to: usize| {
         let length = (to - from) as f64;
@@ -89,22 +91,37 @@ pub fn pelt(values: &[f64], beta: f64) -> Vec<usize> {
     best[0] = -penalty;
     let mut previous = vec![0_usize; n + 1];
     let mut candidates: Vec<usize> = vec![0];
+    let mut next_candidates: Vec<usize> = Vec::new();
+    let mut scored: Vec<(usize, f64)> = Vec::new();
     for end in MIN_SEGMENT..=n {
         let mut chosen = (f64::INFINITY, 0);
-        for &start in candidates.iter().filter(|start| end - **start >= MIN_SEGMENT) {
-            let total = best[start] + cost(start, end) + penalty;
+        scored.clear();
+        next_candidates.clear();
+        for &start in &candidates {
+            if end - start < MIN_SEGMENT {
+                next_candidates.push(start);
+                continue;
+            }
+            // Evaluate each segment cost once per (start, end) and reuse for pruning.
+            let base = best[start] + cost(start, end);
+            let total = base + penalty;
             if total < chosen.0 {
                 chosen = (total, start);
             }
+            scored.push((start, base));
         }
         best[end] = chosen.0;
         previous[end] = chosen.1;
-        // Prune starts that can never win again; keep ones still too close to `end` to test.
         let floor = best[end];
-        candidates.retain(|start| end - *start < MIN_SEGMENT || best[*start] + cost(*start, end) <= floor);
-        if end + MIN_SEGMENT <= n {
-            candidates.push(end);
+        for &(start, base) in &scored {
+            if base <= floor {
+                next_candidates.push(start);
+            }
         }
+        if end + MIN_SEGMENT <= n {
+            next_candidates.push(end);
+        }
+        std::mem::swap(&mut candidates, &mut next_candidates);
     }
     let mut changes = Vec::new();
     let mut at = n;
@@ -117,6 +134,16 @@ pub fn pelt(values: &[f64], beta: f64) -> Vec<usize> {
     }
     changes.reverse();
     changes
+}
+
+/// Change points (segment starts after the first) of `values` by PELT with a normal
+/// mean-and-variance cost and penalty `beta · ln(n)` per change.
+pub fn pelt(values: &[f64], beta: f64) -> Vec<usize> {
+    if values.len() < 2 * MIN_SEGMENT {
+        return Vec::new();
+    }
+    let (sum, squares) = prefix_sums(values);
+    pelt_from_prefixes(values.len(), &sum, &squares, beta)
 }
 
 fn median(values: &[f64]) -> f64 {
@@ -161,7 +188,10 @@ fn classify_level(values: &[f64], changes: &[usize]) -> (Shape, Option<usize>, (
     loop {
         if steady_segment > 0 && same(levels[steady_segment - 1]) {
             steady_segment -= 1;
-        } else if steady_segment > 1 && length(steady_segment - 1) <= 2 * MIN_SEGMENT && same(levels[steady_segment - 2]) {
+        } else if steady_segment > 1
+            && length(steady_segment - 1) <= 2 * MIN_SEGMENT
+            && same(levels[steady_segment - 2])
+        {
             steady_segment -= 2;
         } else {
             break;
@@ -174,7 +204,10 @@ fn classify_level(values: &[f64], changes: &[usize]) -> (Shape, Option<usize>, (
     if steady_segment == 0 {
         return (Shape::Flat, Some(0), (last, tolerance));
     }
-    if levels[..steady_segment].iter().all(|level| *level > last || same(*level)) {
+    if levels[..steady_segment]
+        .iter()
+        .all(|level| *level > last || same(*level))
+    {
         (Shape::Warmup, Some(steady_start), (last, tolerance))
     } else {
         (Shape::Slowdown, None, (last, tolerance))
@@ -196,7 +229,11 @@ fn settled_from(values: &[f64], level: f64, tolerance: f64) -> Option<usize> {
 
 /// The shape of a latency series. Non-positive or non-finite samples are left out of the log.
 pub fn run_shape(latency_ms: &[f64]) -> RunShape {
-    let logs: Vec<f64> = latency_ms.iter().filter(|value| value.is_finite() && **value > 0.0).map(|value| value.ln()).collect();
+    let logs: Vec<f64> = latency_ms
+        .iter()
+        .filter(|value| value.is_finite() && **value > 0.0)
+        .map(|value| value.ln())
+        .collect();
     if logs.len() < MIN_SAMPLES {
         return RunShape {
             shape: Shape::TooShort,
@@ -205,27 +242,38 @@ pub fn run_shape(latency_ms: &[f64]) -> RunShape {
             steady_range: None,
         };
     }
-    let base = pelt(&logs, BASE_PENALTY);
+    let (sum, squares) = prefix_sums(&logs);
+    let base = pelt_from_prefixes(logs.len(), &sum, &squares, BASE_PENALTY);
     let (shape, steady, _) = classify_level(&logs, &base);
-    let starts: Vec<Option<usize>> = PENALTIES
-        .iter()
-        .map(|beta| {
-            let (shape, start) = classify(&logs, &pelt(&logs, *beta));
-            start.filter(|_| shape.settles())
-        })
-        .collect();
-    let steady_range = if shape.settles() && starts.iter().all(Option::is_some) {
-        let found: Vec<usize> = starts.into_iter().flatten().collect();
-        let low = *found.iter().min().unwrap();
-        // PELT cuts where the level changes, which can be later than the point the series is
-        // already within its own noise of the final level. The earliest such point bounds the
-        // range from below.
-        // The level and the noise come from the whole steady region the base cut found.
-        let region = &logs[steady.unwrap_or(low)..];
-        let (level, noise) = crate::stats::robust_center(region).unwrap_or((0.0, 0.0));
-        let tolerance = (1.0 + EQUIVALENT_SHARE).ln().max(noise);
-        let settled = settled_from(&logs, level, tolerance).unwrap_or(low).min(low);
-        Some((settled, *found.iter().max().unwrap()))
+    let steady_range = if shape.settles() {
+        let starts: Vec<Option<usize>> = PENALTIES
+            .iter()
+            .map(|&beta| {
+                if (beta - BASE_PENALTY).abs() == 0.0 {
+                    return steady;
+                }
+                let (s, start) =
+                    classify(&logs, &pelt_from_prefixes(logs.len(), &sum, &squares, beta));
+                start.filter(|_| s.settles())
+            })
+            .collect();
+        if starts.iter().all(Option::is_some) {
+            let found: Vec<usize> = starts.into_iter().flatten().collect();
+            let low = *found.iter().min().unwrap();
+            // PELT cuts where the level changes, which can be later than the point the series is
+            // already within its own noise of the final level. The earliest such point bounds the
+            // range from below.
+            // The level and the noise come from the whole steady region the base cut found.
+            let region = &logs[steady.unwrap_or(low)..];
+            let (level, noise) = crate::stats::robust_center(region).unwrap_or((0.0, 0.0));
+            let tolerance = (1.0 + EQUIVALENT_SHARE).ln().max(noise);
+            let settled = settled_from(&logs, level, tolerance)
+                .unwrap_or(low)
+                .min(low);
+            Some((settled, *found.iter().max().unwrap()))
+        } else {
+            None
+        }
     } else {
         None
     };
@@ -254,7 +302,10 @@ mod tests {
 
     #[test]
     fn pelt_finds_one_clear_step() {
-        let series: Vec<f64> = noisy(&[(60, 20.0), (140, 10.0)], 1).iter().map(|v| v.ln()).collect();
+        let series: Vec<f64> = noisy(&[(60, 20.0), (140, 10.0)], 1)
+            .iter()
+            .map(|v| v.ln())
+            .collect();
         let changes = pelt(&series, BASE_PENALTY);
         assert_eq!(changes.len(), 1, "{changes:?}");
         assert!((58..=62).contains(&changes[0]), "{changes:?}");

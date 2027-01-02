@@ -44,7 +44,12 @@ pub fn detect_steady_start(values: &[f64], warmup_end: usize) -> Option<usize> {
         return None;
     }
     let average = mean_slice(&steady);
-    let standard_deviation = (steady.iter().map(|value| (value - average).powi(2)).sum::<f64>() / steady.len() as f64).sqrt();
+    let standard_deviation = (steady
+        .iter()
+        .map(|value| (value - average).powi(2))
+        .sum::<f64>()
+        / steady.len() as f64)
+        .sqrt();
     let coefficient = standard_deviation / average.max(1e-10);
     (coefficient < 0.1).then_some(warmup_end)
 }

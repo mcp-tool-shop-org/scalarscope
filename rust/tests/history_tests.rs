@@ -9,9 +9,26 @@ use scalarscope::history::{self, LogEntry};
 #[test]
 fn record_updates_the_same_two_runs_instead_of_stacking() {
     let directory = new_directory();
-    let first = history::record(pair("left.json", "right.json", vec!["ΔF"], "ByStep"), &directory).unwrap();
-    let second = history::record(pair("left.json", "right.json", vec!["ΔF", "ΔTc"], "ByConvergence"), &directory).unwrap();
-    let other = history::record(pair("other.json", "right.json", vec!["ΔO"], "ByStep"), &directory).unwrap();
+    let first = history::record(
+        pair("left.json", "right.json", vec!["ΔF"], "ByStep"),
+        &directory,
+    )
+    .unwrap();
+    let second = history::record(
+        pair(
+            "left.json",
+            "right.json",
+            vec!["ΔF", "ΔTc"],
+            "ByConvergence",
+        ),
+        &directory,
+    )
+    .unwrap();
+    let other = history::record(
+        pair("other.json", "right.json", vec!["ΔO"], "ByStep"),
+        &directory,
+    )
+    .unwrap();
 
     let entries = history::read(&directory);
     assert_eq!(entries.len(), 2);
@@ -26,13 +43,29 @@ fn record_updates_the_same_two_runs_instead_of_stacking() {
 #[test]
 fn record_keeps_an_existing_bundle_hash_when_the_runs_are_recorded_again() {
     let directory = new_directory();
-    let first = history::record(pair("left.json", "right.json", vec!["ΔF"], "ByStep"), &directory).unwrap();
-    history::attach_bundle(r"D:\reviews\one.scbundle", Some("abcdef0123456789"), &directory).unwrap();
+    let first = history::record(
+        pair("left.json", "right.json", vec!["ΔF"], "ByStep"),
+        &directory,
+    )
+    .unwrap();
+    history::attach_bundle(
+        r"D:\reviews\one.scbundle",
+        Some("abcdef0123456789"),
+        &directory,
+    )
+    .unwrap();
 
-    let again = history::record(pair("left.json", "right.json", vec!["ΔTc"], "ByStep"), &directory).unwrap();
+    let again = history::record(
+        pair("left.json", "right.json", vec!["ΔTc"], "ByStep"),
+        &directory,
+    )
+    .unwrap();
 
     assert_eq!(again.id, first.id);
-    assert_eq!(again.bundle_path.as_deref(), Some(r"D:\reviews\one.scbundle"));
+    assert_eq!(
+        again.bundle_path.as_deref(),
+        Some(r"D:\reviews\one.scbundle")
+    );
     assert_eq!(again.bundle_hash.as_deref(), Some("abcdef0123456789"));
     assert_eq!(again.deltas_fired, vec!["ΔTc"]);
     assert_eq!(history::read(&directory).len(), 1);
@@ -41,9 +74,18 @@ fn record_keeps_an_existing_bundle_hash_when_the_runs_are_recorded_again() {
 #[test]
 fn attach_bundle_stamps_the_newest_live_review() {
     let directory = new_directory();
-    history::record(pair("left.json", "right.json", vec!["ΔO"], "ByStep"), &directory).unwrap();
+    history::record(
+        pair("left.json", "right.json", vec!["ΔO"], "ByStep"),
+        &directory,
+    )
+    .unwrap();
 
-    let stamped = history::attach_bundle(r"D:\reviews\one.scbundle", Some("0123456789abcdef"), &directory).unwrap();
+    let stamped = history::attach_bundle(
+        r"D:\reviews\one.scbundle",
+        Some("0123456789abcdef"),
+        &directory,
+    )
+    .unwrap();
 
     assert_eq!(stamped.kind, "compare");
     assert_eq!(stamped.bundle_hash.as_deref(), Some("0123456789abcdef"));
@@ -53,28 +95,55 @@ fn attach_bundle_stamps_the_newest_live_review() {
 #[test]
 fn attach_appends_when_the_newest_entry_is_a_different_bundle() {
     let directory = new_directory();
-    history::attach_bundle(r"D:\reviews\one.scbundle", Some("aaaaaaaaaaaaaaaa"), &directory).unwrap();
-    history::attach_bundle(r"D:\reviews\two.scbundle", Some("bbbbbbbbbbbbbbbb"), &directory).unwrap();
+    history::attach_bundle(
+        r"D:\reviews\one.scbundle",
+        Some("aaaaaaaaaaaaaaaa"),
+        &directory,
+    )
+    .unwrap();
+    history::attach_bundle(
+        r"D:\reviews\two.scbundle",
+        Some("bbbbbbbbbbbbbbbb"),
+        &directory,
+    )
+    .unwrap();
 
     let entries = history::read(&directory);
     assert_eq!(entries.len(), 2);
     assert_eq!(entries[0].kind, "bundle");
-    assert_eq!(entries[0].bundle_path.as_deref(), Some(r"D:\reviews\two.scbundle"));
-    assert_eq!(entries[1].bundle_path.as_deref(), Some(r"D:\reviews\one.scbundle"));
+    assert_eq!(
+        entries[0].bundle_path.as_deref(),
+        Some(r"D:\reviews\two.scbundle")
+    );
+    assert_eq!(
+        entries[1].bundle_path.as_deref(),
+        Some(r"D:\reviews\one.scbundle")
+    );
 }
 
 #[test]
 fn record_caps_the_file_at_forty_entries() {
     let directory = new_directory();
     for index in 0..=history::MAX_ENTRIES {
-        history::record(pair(&format!("l{index}.json"), &format!("r{index}.json"), vec!["ΔF"], "ByStep"), &directory).unwrap();
+        history::record(
+            pair(
+                &format!("l{index}.json"),
+                &format!("r{index}.json"),
+                vec!["ΔF"],
+                "ByStep",
+            ),
+            &directory,
+        )
+        .unwrap();
     }
 
     let entries = history::read(&directory);
     assert_eq!(entries.len(), history::MAX_ENTRIES);
     let newest = format!("l{}.json", history::MAX_ENTRIES);
     assert_eq!(entries[0].left_path.as_deref(), Some(newest.as_str()));
-    assert!(entries.iter().all(|entry| entry.left_path.as_deref() != Some("l0.json")));
+    assert!(entries
+        .iter()
+        .all(|entry| entry.left_path.as_deref() != Some("l0.json")));
 }
 
 #[test]
@@ -87,7 +156,11 @@ fn read_returns_empty_when_the_file_is_corrupt() {
 #[test]
 fn clear_removes_the_log() {
     let directory = new_directory();
-    history::record(pair("left.json", "right.json", vec![], "ByStep"), &directory).unwrap();
+    history::record(
+        pair("left.json", "right.json", vec![], "ByStep"),
+        &directory,
+    )
+    .unwrap();
     history::clear(&directory).unwrap();
     assert!(history::read(&directory).is_empty());
     assert!(!history::file_path(&directory).exists());
@@ -132,8 +205,16 @@ fn pair(left: &str, right: &str, deltas: Vec<&str>, alignment: &str) -> LogEntry
     LogEntry {
         id: String::new(),
         finished_at: String::new(),
-        left_name: Path::new(left).file_stem().and_then(|stem| stem.to_str()).unwrap_or(left).to_string(),
-        right_name: Path::new(right).file_stem().and_then(|stem| stem.to_str()).unwrap_or(right).to_string(),
+        left_name: Path::new(left)
+            .file_stem()
+            .and_then(|stem| stem.to_str())
+            .unwrap_or(left)
+            .to_string(),
+        right_name: Path::new(right)
+            .file_stem()
+            .and_then(|stem| stem.to_str())
+            .unwrap_or(right)
+            .to_string(),
         left_path: Some(left.to_string()),
         right_path: Some(right.to_string()),
         left_run_id: None,
@@ -152,8 +233,14 @@ fn new_directory() -> std::path::PathBuf {
     use std::sync::atomic::{AtomicU64, Ordering};
     static NEXT: AtomicU64 = AtomicU64::new(0);
     let id = NEXT.fetch_add(1, Ordering::Relaxed);
-    let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|duration| duration.as_nanos()).unwrap_or(0);
-    let directory = std::env::temp_dir().join(format!("scalarscope-log-{}-{nanos}-{id}", std::process::id()));
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|duration| duration.as_nanos())
+        .unwrap_or(0);
+    let directory = std::env::temp_dir().join(format!(
+        "scalarscope-log-{}-{nanos}-{id}",
+        std::process::id()
+    ));
     fs::create_dir_all(&directory).unwrap();
     directory
 }

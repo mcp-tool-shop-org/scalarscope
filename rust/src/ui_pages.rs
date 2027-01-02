@@ -84,22 +84,44 @@ pub fn search(query: &str) -> Vec<&'static Section> {
     let query = query.trim().to_lowercase();
     GUIDE
         .iter()
-        .filter(|section| query.is_empty() || section.title.to_lowercase().contains(&query) || section.body.to_lowercase().contains(&query))
+        .filter(|section| {
+            query.is_empty()
+                || section.title.to_lowercase().contains(&query)
+                || section.body.to_lowercase().contains(&query)
+        })
         .collect()
 }
 
 /// The view a number key chooses on Compare.
 pub fn view_for_key(key: egui::Key) -> Option<View> {
-    let index = [egui::Key::Num1, egui::Key::Num2, egui::Key::Num3, egui::Key::Num4, egui::Key::Num5, egui::Key::Num6]
-        .iter()
-        .position(|candidate| *candidate == key)?;
-    let order = [View::Series, View::Warmup, View::Distribution, View::Difference, View::Spectrum, View::HeatMap];
+    let index = [
+        egui::Key::Num1,
+        egui::Key::Num2,
+        egui::Key::Num3,
+        egui::Key::Num4,
+        egui::Key::Num5,
+        egui::Key::Num6,
+    ]
+    .iter()
+    .position(|candidate| *candidate == key)?;
+    let order = [
+        View::Series,
+        View::Warmup,
+        View::Distribution,
+        View::Difference,
+        View::Spectrum,
+        View::HeatMap,
+    ];
     Some(order[index])
 }
 
 /// The view a number key shortcut chooses on Compare.
 /// Bare 1–6 require `allow_single_key`; Ctrl+1–6 (Command on macOS) always work.
-pub fn shortcut_view(key: egui::Key, modifiers: egui::Modifiers, allow_single_key: bool) -> Option<View> {
+pub fn shortcut_view(
+    key: egui::Key,
+    modifiers: egui::Modifiers,
+    allow_single_key: bool,
+) -> Option<View> {
     let bare = allow_single_key && modifiers.is_none();
     let modified = modifiers.command && !modifiers.alt && !modifiers.shift;
     if bare || modified {
@@ -118,7 +140,12 @@ impl ScalarScopeApp {
         let allow_single_key = self.settings.single_key_shortcuts;
         let (help, settings, home, escape, number) = ctx.input(|input| {
             let number = input.events.iter().find_map(|event| match event {
-                egui::Event::Key { key, pressed: true, modifiers, .. } => shortcut_view(*key, *modifiers, allow_single_key),
+                egui::Event::Key {
+                    key,
+                    pressed: true,
+                    modifiers,
+                    ..
+                } => shortcut_view(*key, *modifiers, allow_single_key),
                 _ => None,
             });
             (
@@ -149,8 +176,16 @@ impl ScalarScopeApp {
 
     /// Load the sample pair and go to Compare.
     pub(super) fn load_sample(&mut self) {
-        let side = |text: &str, label: &str| open_text(text, label).map(|side| Loaded { path: format!("sample: {label}"), side });
-        match (side(SAMPLE_BASELINE, "sample baseline"), side(SAMPLE_OPTIMIZED, "sample optimized")) {
+        let side = |text: &str, label: &str| {
+            open_text(text, label).map(|side| Loaded {
+                path: format!("sample: {label}"),
+                side,
+            })
+        };
+        match (
+            side(SAMPLE_BASELINE, "sample baseline"),
+            side(SAMPLE_OPTIMIZED, "sample optimized"),
+        ) {
             (Ok(left), Ok(right)) => {
                 self.opened = None;
                 self.built = None;
@@ -165,17 +200,26 @@ impl ScalarScopeApp {
 
     pub(super) fn draw_welcome(&mut self, ui: &mut egui::Ui) {
         let paint = self.paint;
-        ui.heading(RichText::new("Compare two inference runs, or two training runs.").color(paint.text));
+        ui.heading(
+            RichText::new("Compare two inference runs, or two training runs.").color(paint.text),
+        );
         ui.label(
             RichText::new("ScalarScope reads two runs, says how B compares with A and how sure that is, and shows why. It works offline and sends nothing anywhere.")
                 .color(paint.note),
         );
         ui.add_space(8.0);
         ui.horizontal(|ui| {
-            if ui.button(RichText::new("Compare two runs").strong()).clicked() {
+            if ui
+                .button(RichText::new("Compare two runs").strong())
+                .clicked()
+            {
                 self.page = Page::Compare;
             }
-            if ui.button("Try the sample comparison").on_hover_text("Two synthetic runs of one model, before and after an optimization").clicked() {
+            if ui
+                .button("Try the sample comparison")
+                .on_hover_text("Two synthetic runs of one model, before and after an optimization")
+                .clicked()
+            {
                 self.load_sample();
             }
             if ui.button("Open a review bundle").clicked() {
@@ -214,8 +258,12 @@ impl ScalarScopeApp {
         let paint = self.paint;
         ui.horizontal(|ui| {
             let search_label = ui.label("Search");
-            ui.add(egui::TextEdit::singleline(&mut self.guide_query).hint_text("ΔTc, bundle, warmup, p99…").desired_width(320.0))
-                .labelled_by(search_label.id);
+            ui.add(
+                egui::TextEdit::singleline(&mut self.guide_query)
+                    .hint_text("ΔTc, bundle, warmup, p99…")
+                    .desired_width(320.0),
+            )
+            .labelled_by(search_label.id);
         });
         let found = search(&self.guide_query);
         if found.is_empty() {

@@ -12,8 +12,16 @@ use crate::review::GeometryReview;
 
 /// The time range both runs cover.
 pub fn time_range(left: &GeometryRun, right: &GeometryRun) -> Option<(f64, f64)> {
-    let times = left.trajectory.timesteps.iter().chain(&right.trajectory.timesteps).map(|step| step.t).filter(|t| t.is_finite());
-    let (low, high) = times.fold((f64::INFINITY, f64::NEG_INFINITY), |(low, high), t| (low.min(t), high.max(t)));
+    let times = left
+        .trajectory
+        .timesteps
+        .iter()
+        .chain(&right.trajectory.timesteps)
+        .map(|step| step.t)
+        .filter(|t| t.is_finite());
+    let (low, high) = times.fold((f64::INFINITY, f64::NEG_INFINITY), |(low, high), t| {
+        (low.min(t), high.max(t))
+    });
     low.is_finite().then_some((low, high))
 }
 
@@ -55,7 +63,11 @@ pub fn professor_tips(run: &GeometryRun, length: f64) -> Vec<(String, bool, [f64
         .filter(|professor| professor.vector.len() >= 2)
         .map(|professor| {
             let scale = length / longest;
-            (professor.name.clone(), professor.holdout, [professor.vector[0] * scale, professor.vector[1] * scale])
+            (
+                professor.name.clone(),
+                professor.holdout,
+                [professor.vector[0] * scale, professor.vector[1] * scale],
+            )
         })
         .collect()
 }
@@ -65,7 +77,9 @@ fn layout_text(meta: &crate::geometry::RunMetadata) -> String {
     let mut out = String::new();
     if !meta.steps_are_time() {
         match meta.checkpoints {
-            Some(count) => out.push_str(&format!(" · steps: {count} checkpoints × items, not time")),
+            Some(count) => {
+                out.push_str(&format!(" · steps: {count} checkpoints × items, not time"))
+            }
             None => out.push_str(" · steps: checkpoints × items, not time"),
         }
     }
@@ -79,7 +93,13 @@ fn layout_text(meta: &crate::geometry::RunMetadata) -> String {
 
 /// What a score panel's title adds when a run's scores repeat.
 fn score_note(left: &GeometryRun, right: &GeometryRun) -> String {
-    let sources: Vec<&str> = [left.metadata.repeated_scores(), right.metadata.repeated_scores()].into_iter().flatten().collect();
+    let sources: Vec<&str> = [
+        left.metadata.repeated_scores(),
+        right.metadata.repeated_scores(),
+    ]
+    .into_iter()
+    .flatten()
+    .collect();
     if sources.contains(&"replayed") {
         " · replayed after the first epoch".to_string()
     } else if sources.is_empty() {
@@ -102,13 +122,17 @@ pub(super) fn current_reading_note(current: &str) -> String {
 }
 
 /// Review mode: the bundle stored only its verdict, so the tiles come from today's rules.
-pub(super) const CURRENT_TILES: &str = "Current reading: this bundle stored no tiles, so these are drawn by today's rules.";
+pub(super) const CURRENT_TILES: &str =
+    "Current reading: this bundle stored no tiles, so these are drawn by today's rules.";
 
 /// A label position moved down until its line clears every label already placed. A label is
 /// wide and short, so two clash when they are within `gap` vertically and eight gaps sideways.
 fn clear_of(placed: &[[f64; 2]], mut at: [f64; 2], gap: f64) -> [f64; 2] {
     for _ in 0..12 {
-        if placed.iter().all(|other| (other[1] - at[1]).abs() >= gap || (other[0] - at[0]).abs() >= gap * 8.0) {
+        if placed
+            .iter()
+            .all(|other| (other[1] - at[1]).abs() >= gap || (other[0] - at[0]).abs() >= gap * 8.0)
+        {
             break;
         }
         at[1] -= gap;
@@ -116,8 +140,16 @@ fn clear_of(placed: &[[f64; 2]], mut at: [f64; 2], gap: f64) -> [f64; 2] {
     at
 }
 
-fn over_time(run: &GeometryRun, value: impl Fn(&crate::geometry::Timestep) -> f64) -> Vec<[f64; 2]> {
-    run.trajectory.timesteps.iter().map(|step| [step.t, value(step)]).filter(|[t, v]| t.is_finite() && v.is_finite()).collect()
+fn over_time(
+    run: &GeometryRun,
+    value: impl Fn(&crate::geometry::Timestep) -> f64,
+) -> Vec<[f64; 2]> {
+    run.trajectory
+        .timesteps
+        .iter()
+        .map(|step| [step.t, value(step)])
+        .filter(|[t, v]| t.is_finite() && v.is_finite())
+        .collect()
 }
 
 impl ScalarScopeApp {
@@ -125,12 +157,20 @@ impl ScalarScopeApp {
         let paint = self.paint;
         for (run, color) in [(&review.left, paint.left), (&review.right, paint.right)] {
             let meta = &run.metadata;
-            let holdout = meta.holdout_professor.as_deref().map(|name| format!(" · holdout {name}")).unwrap_or_default();
+            let holdout = meta
+                .holdout_professor
+                .as_deref()
+                .map(|name| format!(" · holdout {name}"))
+                .unwrap_or_default();
             ui.label(
                 RichText::new(format!(
                     "{} · {} · {} timesteps · {} cycles · conscience tier {}{holdout}{}",
                     run.name(),
-                    if meta.condition.is_empty() { "no condition" } else { meta.condition.as_str() },
+                    if meta.condition.is_empty() {
+                        "no condition"
+                    } else {
+                        meta.condition.as_str()
+                    },
                     run.trajectory.timesteps.len(),
                     meta.cycles,
                     meta.conscience_tier,
@@ -166,7 +206,8 @@ impl ScalarScopeApp {
         });
 
         // The trajectory, with the professors.
-        let ordered = review.left.metadata.steps_are_time() && review.right.metadata.steps_are_time();
+        let ordered =
+            review.left.metadata.steps_are_time() && review.right.metadata.steps_are_time();
         ui.label(
             RichText::new(if ordered {
                 "Trajectory in the run's 2-D projection, with each evaluator's direction. A fainter arrow is a held-out evaluator."
@@ -183,32 +224,85 @@ impl ScalarScopeApp {
             .data_aspect(1.0)
             .legend(egui_plot::Legend::default())
             .show(ui, |plot| {
-                for (name, color, run, dashed) in [(&review.left_label, paint.left, &review.left, false), (&review.right_label, paint.right, &review.right, true)] {
-                    let path: Vec<[f64; 2]> = run.trajectory.timesteps.iter().filter(|step| step.state_2d.len() >= 2).map(|step| [step.state_2d[0], step.state_2d[1]]).collect();
+                for (name, color, run, dashed) in [
+                    (&review.left_label, paint.left, &review.left, false),
+                    (&review.right_label, paint.right, &review.right, true),
+                ] {
+                    let path: Vec<[f64; 2]> = run
+                        .trajectory
+                        .timesteps
+                        .iter()
+                        .filter(|step| step.state_2d.len() >= 2)
+                        .map(|step| [step.state_2d[0], step.state_2d[1]])
+                        .collect();
                     if run.metadata.steps_are_time() {
                         plot.line(series_line(name, color, path.clone(), dashed));
                     } else {
-                        for (block, points) in checkpoint_blocks(&path, run.metadata.checkpoints).into_iter().enumerate() {
+                        for (block, points) in checkpoint_blocks(&path, run.metadata.checkpoints)
+                            .into_iter()
+                            .enumerate()
+                        {
                             let count = run.metadata.checkpoints.unwrap_or(1).max(1) as usize;
                             let alpha = 90 + (165 * (block + 1) / count.max(1)).min(165) as u8;
-                            let shade = Color32::from_rgba_unmultiplied(color.r(), color.g(), color.b(), alpha);
-                            plot.points(Points::new(format!("{name} checkpoint {}", block + 1), PlotPoints::new(points)).color(shade).radius(2.5));
+                            let shade = Color32::from_rgba_unmultiplied(
+                                color.r(),
+                                color.g(),
+                                color.b(),
+                                alpha,
+                            );
+                            plot.points(
+                                Points::new(
+                                    format!("{name} checkpoint {}", block + 1),
+                                    PlotPoints::new(points),
+                                )
+                                .color(shade)
+                                .radius(2.5),
+                            );
                         }
                     }
                     if let Some(first) = path.first().filter(|_| run.metadata.steps_are_time()) {
-                        plot.points(Points::new("start", PlotPoints::new(vec![*first])).color(color).radius(3.0));
+                        plot.points(
+                            Points::new("start", PlotPoints::new(vec![*first]))
+                                .color(color)
+                                .radius(3.0),
+                        );
                     }
                     if let Some(now) = position_at(run, t) {
-                        plot.points(Points::new("at the chosen time", PlotPoints::new(vec![now])).color(paint.mark).radius(6.0));
+                        plot.points(
+                            Points::new("at the chosen time", PlotPoints::new(vec![now]))
+                                .color(paint.mark)
+                                .radius(6.0),
+                        );
                     }
                     for (professor, holdout, tip) in professor_tips(run, length) {
-                        let faded = Color32::from_rgba_unmultiplied(color.r(), color.g(), color.b(), if holdout { 110 } else { 200 });
+                        let faded = Color32::from_rgba_unmultiplied(
+                            color.r(),
+                            color.g(),
+                            color.b(),
+                            if holdout { 110 } else { 200 },
+                        );
                         let legend = format!("{name} evaluators");
-                        plot.arrows(Arrows::new(legend.clone(), PlotPoints::new(vec![[0.0, 0.0]]), PlotPoints::new(vec![tip])).color(faded).tip_length(10.0));
-                        let label = if holdout { format!("{professor} (held out)") } else { professor };
+                        plot.arrows(
+                            Arrows::new(
+                                legend.clone(),
+                                PlotPoints::new(vec![[0.0, 0.0]]),
+                                PlotPoints::new(vec![tip]),
+                            )
+                            .color(faded)
+                            .tip_length(10.0),
+                        );
+                        let label = if holdout {
+                            format!("{professor} (held out)")
+                        } else {
+                            professor
+                        };
                         let at = clear_of(&placed, [tip[0] * 1.06, tip[1] * 1.06], length * 0.06);
                         placed.push(at);
-                        plot.text(Text::new(legend, PlotPoint::new(at[0], at[1]), RichText::new(label).color(faded).small()));
+                        plot.text(Text::new(
+                            legend,
+                            PlotPoint::new(at[0], at[1]),
+                            RichText::new(label).color(faded).small(),
+                        ));
                     }
                 }
             });
@@ -225,58 +319,139 @@ impl ScalarScopeApp {
             names
         };
         for dimension in &dimensions {
-            let scores = |run: &GeometryRun| run.scalars.values.iter().map(|step| [step.t, step.score(dimension)]).collect::<Vec<_>>();
-            panels.push((format!("{dimension} (evaluator score){}", score_note(&review.left, &review.right)), scores(&review.left), scores(&review.right)));
+            let scores = |run: &GeometryRun| {
+                run.scalars
+                    .values
+                    .iter()
+                    .map(|step| [step.t, step.score(dimension)])
+                    .collect::<Vec<_>>()
+            };
+            panels.push((
+                format!(
+                    "{dimension} (evaluator score){}",
+                    score_note(&review.left, &review.right)
+                ),
+                scores(&review.left),
+                scores(&review.right),
+            ));
         }
-        panels.push(("speed".to_string(), over_time(&review.left, |step| step.speed()), over_time(&review.right, |step| step.speed())));
-        panels.push(("curvature".to_string(), over_time(&review.left, |step| step.curvature), over_time(&review.right, |step| step.curvature)));
-        panels.push(("effective dimension".to_string(), over_time(&review.left, |step| step.effective_dim), over_time(&review.right, |step| step.effective_dim)));
-        let anisotropy = |run: &GeometryRun| run.geometry.anisotropy.iter().map(|step| [step.t, step.ratio]).collect::<Vec<_>>();
-        panels.push(("anisotropy (λ1 / λ2)".to_string(), anisotropy(&review.left), anisotropy(&review.right)));
+        panels.push((
+            "speed".to_string(),
+            over_time(&review.left, |step| step.speed()),
+            over_time(&review.right, |step| step.speed()),
+        ));
+        panels.push((
+            "curvature".to_string(),
+            over_time(&review.left, |step| step.curvature),
+            over_time(&review.right, |step| step.curvature),
+        ));
+        panels.push((
+            "effective dimension".to_string(),
+            over_time(&review.left, |step| step.effective_dim),
+            over_time(&review.right, |step| step.effective_dim),
+        ));
+        let anisotropy = |run: &GeometryRun| {
+            run.geometry
+                .anisotropy
+                .iter()
+                .map(|step| [step.t, step.ratio])
+                .collect::<Vec<_>>()
+        };
+        panels.push((
+            "anisotropy (λ1 / λ2)".to_string(),
+            anisotropy(&review.left),
+            anisotropy(&review.right),
+        ));
         // The page width is read before the grid: inside a cell it is only the cell's.
         let width = (ui.available_width() / 2.0 - 18.0).max(240.0);
-        egui::Grid::new("geometry-panels").num_columns(2).spacing([12.0, 8.0]).show(ui, |ui| {
-            for (index, (title, left, right)) in panels.iter().enumerate() {
-                ui.vertical(|ui| {
-                    ui.label(RichText::new(title).color(paint.note));
-                    Plot::new(format!("geometry-panel-{index}"))
-                        .height(130.0)
-                        .width(width)
-                        .allow_drag(false)
-                        .allow_zoom(false)
-                        .show(ui, |plot| {
-                            plot.line(series_line(&review.left_label, paint.left, left.clone(), false));
-                            plot.line(series_line(&review.right_label, paint.right, right.clone(), true));
-                            plot.vline(VLine::new("time", t).color(paint.mark).width(1.0));
-                        });
-                });
-                if index % 2 == 1 {
-                    ui.end_row();
+        egui::Grid::new("geometry-panels")
+            .num_columns(2)
+            .spacing([12.0, 8.0])
+            .show(ui, |ui| {
+                for (index, (title, left, right)) in panels.iter().enumerate() {
+                    ui.vertical(|ui| {
+                        ui.label(RichText::new(title).color(paint.note));
+                        Plot::new(format!("geometry-panel-{index}"))
+                            .height(130.0)
+                            .width(width)
+                            .allow_drag(false)
+                            .allow_zoom(false)
+                            .show(ui, |plot| {
+                                plot.line(series_line(
+                                    &review.left_label,
+                                    paint.left,
+                                    left.clone(),
+                                    false,
+                                ));
+                                plot.line(series_line(
+                                    &review.right_label,
+                                    paint.right,
+                                    right.clone(),
+                                    true,
+                                ));
+                                plot.vline(VLine::new("time", t).color(paint.mark).width(1.0));
+                            });
+                    });
+                    if index % 2 == 1 {
+                        ui.end_row();
+                    }
                 }
-            }
-        });
+            });
 
         // The eigen spectrum: each eigenvalue over time, A solid and B dashed.
         ui.label(RichText::new("Eigen spectrum over time: each line is one eigenvalue of the state covariance; solid is A, dashed is B.").color(paint.note));
         Plot::new("geometry-eigen").height(200.0).show(ui, |plot| {
             for (name, color, run, style) in [
-                (&review.left_label, paint.left, &review.left, LineStyle::Solid),
-                (&review.right_label, paint.right, &review.right, LineStyle::dashed_loose()),
+                (
+                    &review.left_label,
+                    paint.left,
+                    &review.left,
+                    LineStyle::Solid,
+                ),
+                (
+                    &review.right_label,
+                    paint.right,
+                    &review.right,
+                    LineStyle::dashed_loose(),
+                ),
             ] {
-                let count = run.geometry.eigenvalues.iter().map(|step| step.values.len()).max().unwrap_or(0);
+                let count = run
+                    .geometry
+                    .eigenvalues
+                    .iter()
+                    .map(|step| step.values.len())
+                    .max()
+                    .unwrap_or(0);
                 for rank in 0..count {
-                    let points: Vec<[f64; 2]> = run.geometry.eigenvalues.iter().filter_map(|step| step.values.get(rank).map(|value| [step.t, *value])).collect();
-                    plot.line(Line::new(format!("{name} λ{}", rank + 1), PlotPoints::new(points)).color(color).style(style).width(1.5));
+                    let points: Vec<[f64; 2]> = run
+                        .geometry
+                        .eigenvalues
+                        .iter()
+                        .filter_map(|step| step.values.get(rank).map(|value| [step.t, *value]))
+                        .collect();
+                    plot.line(
+                        Line::new(format!("{name} λ{}", rank + 1), PlotPoints::new(points))
+                            .color(color)
+                            .style(style)
+                            .width(1.5),
+                    );
                 }
             }
             plot.vline(VLine::new("time", t).color(paint.mark).width(1.0));
         });
 
         // Failures on a shared timeline.
-        let failures: Vec<(String, Color32, &crate::geometry::Failure, f64)> = [(&review.left_label, paint.left, &review.left, 1.0), (&review.right_label, paint.right, &review.right, 0.0)]
-            .into_iter()
-            .flat_map(|(name, color, run, row)| run.failures.iter().map(move |failure| (name.clone(), color, failure, row)))
-            .collect();
+        let failures: Vec<(String, Color32, &crate::geometry::Failure, f64)> = [
+            (&review.left_label, paint.left, &review.left, 1.0),
+            (&review.right_label, paint.right, &review.right, 0.0),
+        ]
+        .into_iter()
+        .flat_map(|(name, color, run, row)| {
+            run.failures
+                .iter()
+                .map(move |failure| (name.clone(), color, failure, row))
+        })
+        .collect();
         if failures.is_empty() {
             ui.label(RichText::new("Neither run recorded a failure.").color(paint.note));
         } else {
@@ -294,12 +469,25 @@ impl ScalarScopeApp {
                             "MEDIUM" => 5.0,
                             _ => 3.5,
                         };
-                        plot.points(Points::new(format!("{name} failures"), PlotPoints::new(vec![[failure.t, *row]])).color(*color).radius(radius));
+                        plot.points(
+                            Points::new(
+                                format!("{name} failures"),
+                                PlotPoints::new(vec![[failure.t, *row]]),
+                            )
+                            .color(*color)
+                            .radius(radius),
+                        );
                     }
                     plot.vline(VLine::new("time", t).color(paint.mark).width(1.0));
                 });
             for (name, color, failure, _) in &failures {
-                ui.label(RichText::new(format!("{name} · t {:.2} · {} · {} · {}", failure.t, failure.severity, failure.category, failure.description)).color(*color));
+                ui.label(
+                    RichText::new(format!(
+                        "{name} · t {:.2} · {} · {} · {}",
+                        failure.t, failure.severity, failure.category, failure.description
+                    ))
+                    .color(*color),
+                );
             }
         }
     }
@@ -310,19 +498,31 @@ mod tests {
     use super::*;
 
     fn sample(name: &str) -> GeometryRun {
-        let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../src/ScalarScope/Resources/Raw/Samples").join(name);
-        crate::geometry::read(&serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()).unwrap().run
+        let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../src/ScalarScope/Resources/Raw/Samples")
+            .join(name);
+        crate::geometry::read(
+            &serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap(),
+        )
+        .unwrap()
+        .run
     }
 
     #[test]
     fn the_samples_give_a_time_range_positions_and_arrows() {
-        let (left, right) = (sample("orthogonal_professors.json"), sample("correlated_professors.json"));
+        let (left, right) = (
+            sample("orthogonal_professors.json"),
+            sample("correlated_professors.json"),
+        );
         let (start, end) = time_range(&left, &right).unwrap();
         assert!(start < end);
         assert!(position_at(&left, start).is_some());
         let tips = professor_tips(&left, 2.0);
         assert_eq!(tips.len(), 3);
-        let longest = tips.iter().map(|(_, _, [x, y])| (x * x + y * y).sqrt()).fold(0.0, f64::max);
+        let longest = tips
+            .iter()
+            .map(|(_, _, [x, y])| (x * x + y * y).sqrt())
+            .fold(0.0, f64::max);
         assert!((longest - 2.0).abs() < 1e-9);
         assert!(reach(&left) > 0.0);
         assert!(professor_tips(&GeometryRun::default(), 1.0).is_empty());
@@ -336,10 +536,16 @@ mod tests {
         meta.step_axis = Some("checkpoint_by_item".into());
         meta.checkpoints = Some(3);
         meta.scalar_source = Some("fixed_per_item".into());
-        assert_eq!(layout_text(&meta), " · steps: 3 checkpoints × items, not time · scores fixed per item");
+        assert_eq!(
+            layout_text(&meta),
+            " · steps: 3 checkpoints × items, not time · scores fixed per item"
+        );
         meta.checkpoints = None;
         meta.scalar_source = Some("replayed".into());
-        assert_eq!(layout_text(&meta), " · steps: checkpoints × items, not time · scores replayed after the first epoch");
+        assert_eq!(
+            layout_text(&meta),
+            " · steps: checkpoints × items, not time · scores replayed after the first epoch"
+        );
 
         let mut left = GeometryRun::default();
         let right = GeometryRun::default();
@@ -347,10 +553,19 @@ mod tests {
         left.metadata.scalar_source = Some("fixed_per_item".into());
         assert_eq!(score_note(&left, &right), " · fixed per item");
         left.metadata.scalar_source = Some("replayed".into());
-        assert_eq!(score_note(&right, &left), " · replayed after the first epoch");
+        assert_eq!(
+            score_note(&right, &left),
+            " · replayed after the first epoch"
+        );
 
         let path: Vec<[f64; 2]> = (0..7).map(|i| [i as f64, 0.0]).collect();
-        assert_eq!(checkpoint_blocks(&path, Some(3)).iter().map(Vec::len).collect::<Vec<_>>(), vec![3, 3, 1]);
+        assert_eq!(
+            checkpoint_blocks(&path, Some(3))
+                .iter()
+                .map(Vec::len)
+                .collect::<Vec<_>>(),
+            vec![3, 3, 1]
+        );
         assert_eq!(checkpoint_blocks(&path, None).len(), 1);
         assert_eq!(checkpoint_blocks(&path, Some(0)).len(), 1);
     }
@@ -366,5 +581,4 @@ mod tests {
         assert!(clear_of(&placed, [2.5, 1.1], 0.5)[1] < 1.1);
         assert_eq!(clear_of(&placed, [6.0, 1.1], 0.5), [6.0, 1.1]);
     }
-
 }

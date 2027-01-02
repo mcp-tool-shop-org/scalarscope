@@ -18,10 +18,27 @@ pub const HIGH_WARMUP: &str = "⚠ Warmup exceeds 50% of run";
 pub const AGGREGATED_ONLY: &str = "⚠ Only aggregated stats available - time-based deltas disabled";
 
 /// Latency names in the order the TFRT preset maps them (`TfrtRuntimePreset.CreateMappings`).
-pub const LATENCY_NAMES: [&str; 5] = ["latency_ms", "latency", "inference_latency", "avg_latency_ms", "p50_latency_ms"];
-pub const THROUGHPUT_NAMES: [&str; 5] = ["throughput_items_per_sec", "throughput", "items_per_sec", "samples_per_sec", "qps"];
+pub const LATENCY_NAMES: [&str; 5] = [
+    "latency_ms",
+    "latency",
+    "inference_latency",
+    "avg_latency_ms",
+    "p50_latency_ms",
+];
+pub const THROUGHPUT_NAMES: [&str; 5] = [
+    "throughput_items_per_sec",
+    "throughput",
+    "items_per_sec",
+    "samples_per_sec",
+    "qps",
+];
 /// Memory names; `memory_bytes` and `gpu_memory_bytes` are converted to MiB.
-pub const MEMORY_NAMES: [&str; 4] = ["memory_mb", "memory_bytes", "peak_memory", "gpu_memory_bytes"];
+pub const MEMORY_NAMES: [&str; 4] = [
+    "memory_mb",
+    "memory_bytes",
+    "peak_memory",
+    "gpu_memory_bytes",
+];
 /// Utilization names, in percent, as the TFRT preset mapped them.
 pub const CPU_NAMES: [&str; 3] = ["cpu_percent", "cpu_utilization", "cpu_usage"];
 pub const GPU_NAMES: [&str; 3] = ["gpu_percent", "gpu_utilization", "gpu_usage"];
@@ -57,7 +74,9 @@ impl Validation {
 
     /// A broken timeline stops the comparison; other errors are reported but do not.
     pub fn timeline_rejects(&self) -> bool {
-        self.errors.iter().any(|issue| issue.code.starts_with("RT_TIMELINE"))
+        self.errors
+            .iter()
+            .any(|issue| issue.code.starts_with("RT_TIMELINE"))
     }
 }
 
@@ -136,7 +155,11 @@ pub fn parse(map: &Map<String, Value>) -> Result<RunTrace, String> {
         None => Vec::new(),
         Some(Value::Array(items)) => items
             .iter()
-            .map(|item| item.as_i64().ok_or_else(|| "timeline.steps holds a value that is not a whole number.".to_string()))
+            .map(|item| {
+                item.as_i64().ok_or_else(|| {
+                    "timeline.steps holds a value that is not a whole number.".to_string()
+                })
+            })
             .collect::<Result<Vec<_>, _>>()?,
         Some(_) => return Err("timeline.steps is not a list.".to_string()),
     };
@@ -147,7 +170,12 @@ pub fn parse(map: &Map<String, Value>) -> Result<RunTrace, String> {
             .map(Vec::len)
     };
     let mut scalars = Vec::new();
-    for (index, item) in map["scalars"]["series"].as_array().into_iter().flatten().enumerate() {
+    for (index, item) in map["scalars"]["series"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .enumerate()
+    {
         let name = text(item.get("name"));
         if name.is_empty() {
             return Err(format!("scalars.series[{index}] has no name."));
@@ -165,9 +193,13 @@ pub fn parse(map: &Map<String, Value>) -> Result<RunTrace, String> {
                     "NaN" => Ok(Some(f64::NAN)),
                     "Infinity" | "+Infinity" => Ok(Some(f64::INFINITY)),
                     "-Infinity" => Ok(Some(f64::NEG_INFINITY)),
-                    _ => Err(format!("Scalar '{name}' holds a value that is not a number.")),
+                    _ => Err(format!(
+                        "Scalar '{name}' holds a value that is not a number."
+                    )),
                 },
-                _ => Err(format!("Scalar '{name}' holds a value that is not a number.")),
+                _ => Err(format!(
+                    "Scalar '{name}' holds a value that is not a number."
+                )),
             })
             .collect::<Result<Vec<_>, _>>()?;
         scalars.push(Scalar {
@@ -202,7 +234,12 @@ pub fn parse(map: &Map<String, Value>) -> Result<RunTrace, String> {
         wall_seconds: timeline
             .and_then(|timeline| timeline.get("wallTimeSeconds"))
             .and_then(Value::as_array)
-            .and_then(|items| items.iter().map(Value::as_f64).collect::<Option<Vec<f64>>>()),
+            .and_then(|items| {
+                items
+                    .iter()
+                    .map(Value::as_f64)
+                    .collect::<Option<Vec<f64>>>()
+            }),
         epoch: length_of("epoch"),
         scalars,
         milestones,
@@ -212,9 +249,19 @@ pub fn parse(map: &Map<String, Value>) -> Result<RunTrace, String> {
             code: fingerprint("codeFingerprint"),
             environment: fingerprint("environmentFingerprint"),
         },
-        capabilities: map.get("capabilities").and_then(Value::as_object).cloned().unwrap_or_default(),
-        seed: metadata.and_then(|metadata| metadata.get("seed")).and_then(Value::as_i64),
-        knobs: metadata.and_then(|metadata| metadata.get("knobs")).and_then(Value::as_object).cloned().unwrap_or_default(),
+        capabilities: map
+            .get("capabilities")
+            .and_then(Value::as_object)
+            .cloned()
+            .unwrap_or_default(),
+        seed: metadata
+            .and_then(|metadata| metadata.get("seed"))
+            .and_then(Value::as_i64),
+        knobs: metadata
+            .and_then(|metadata| metadata.get("knobs"))
+            .and_then(Value::as_object)
+            .cloned()
+            .unwrap_or_default(),
     })
 }
 
@@ -272,12 +319,19 @@ fn timeline(trace: &RunTrace, result: &mut Validation) {
             ..issue(
                 "RT_TIMELINE_NON_MONOTONIC",
                 Severity::Error,
-                format!("Steps not strictly increasing at index {index}: {} → {}", steps[index - 1], steps[index]),
+                format!(
+                    "Steps not strictly increasing at index {index}: {} → {}",
+                    steps[index - 1],
+                    steps[index]
+                ),
                 format!("timeline.steps[{index}]"),
             )
         });
     }
-    for (key, length) in [("wallTimeSeconds", trace.wall_time_seconds), ("epoch", trace.epoch)] {
+    for (key, length) in [
+        ("wallTimeSeconds", trace.wall_time_seconds),
+        ("epoch", trace.epoch),
+    ] {
         if let Some(length) = length.filter(|length| *length != steps.len()) {
             result.errors.push(issue(
                 "RT_TIMELINE_LENGTH_MISMATCH",
@@ -297,7 +351,11 @@ fn scalars(trace: &RunTrace, result: &mut Validation) {
             result.errors.push(issue(
                 "RT_SCALAR_LENGTH_MISMATCH",
                 Severity::Error,
-                format!("Scalar '{}' length ({}) != steps length ({count})", series.name, series.values.len()),
+                format!(
+                    "Scalar '{}' length ({}) != steps length ({count})",
+                    series.name,
+                    series.values.len()
+                ),
                 path,
             ));
             continue;
@@ -311,25 +369,31 @@ fn scalars(trace: &RunTrace, result: &mut Validation) {
             ));
             continue;
         }
-        if let Some((index, value)) = series
-            .values
-            .iter()
-            .enumerate()
-            .find_map(|(index, value)| value.filter(|value| !value.is_finite()).map(|value| (index, value)))
-        {
+        if let Some((index, value)) = series.values.iter().enumerate().find_map(|(index, value)| {
+            value
+                .filter(|value| !value.is_finite())
+                .map(|value| (index, value))
+        }) {
             result.errors.push(issue(
                 "RT_SCALAR_INVALID_VALUE",
                 Severity::Error,
-                format!("Scalar '{}' has invalid value at index {index}: {value}", series.name),
+                format!(
+                    "Scalar '{}' has invalid value at index {index}: {value}",
+                    series.name
+                ),
                 format!("{path}.values[{index}]"),
             ));
         }
-        let aggregated = !series.aggregation.is_empty() && !series.aggregation.eq_ignore_ascii_case("none");
+        let aggregated =
+            !series.aggregation.is_empty() && !series.aggregation.eq_ignore_ascii_case("none");
         if aggregated && trace.milestones.is_empty() {
             result.errors.push(issue(
                 "RT_SCALAR_AGG_NO_MILESTONE",
                 Severity::Error,
-                format!("Aggregated scalar '{}' requires at least one milestone for context", series.name),
+                format!(
+                    "Aggregated scalar '{}' requires at least one milestone for context",
+                    series.name
+                ),
                 path,
             ));
         }
@@ -343,7 +407,8 @@ fn nulls(trace: &RunTrace, result: &mut Validation) {
             continue;
         }
         let path = format!("scalars.{}", series.name);
-        let density = values.iter().filter(|value| value.is_none()).count() as f64 / values.len() as f64;
+        let density =
+            values.iter().filter(|value| value.is_none()).count() as f64 / values.len() as f64;
         if density > MAX_NULL_DENSITY {
             result.warnings.push(issue(
                 "RT_SCALAR_HIGH_NULL_DENSITY",
@@ -362,11 +427,18 @@ fn nulls(trace: &RunTrace, result: &mut Validation) {
             result.infos.push(issue(
                 "RT_SCALAR_LEADING_NULLS",
                 Severity::Info,
-                format!("Scalar '{}' has {leading} leading nulls (warmup assumed)", series.name),
+                format!(
+                    "Scalar '{}' has {leading} leading nulls (warmup assumed)",
+                    series.name
+                ),
                 path.clone(),
             ));
         }
-        let trailing = values.iter().rev().take_while(|value| value.is_none()).count();
+        let trailing = values
+            .iter()
+            .rev()
+            .take_while(|value| value.is_none())
+            .count();
         let ratio = trailing as f64 / values.len() as f64;
         if trailing > 0 && ratio > 0.5 {
             result.errors.push(issue(
@@ -401,10 +473,9 @@ fn milestones(trace: &RunTrace, result: &mut Validation) {
         }
     }
     if trace.run_type.eq_ignore_ascii_case("inference")
-        && !trace
-            .milestones
-            .iter()
-            .any(|milestone| milestone.kind == "steady_state_start" || milestone.kind == "warmup_end")
+        && !trace.milestones.iter().any(|milestone| {
+            milestone.kind == "steady_state_start" || milestone.kind == "warmup_end"
+        })
     {
         result.warnings.push(issue(
             "RT_MILESTONE_MISSING_STEADY_STATE",
@@ -433,7 +504,10 @@ fn is_sha256(value: &str) -> bool {
 }
 
 fn short(value: &str) -> &str {
-    value.char_indices().nth(16).map_or(value, |(end, _)| &value[..end])
+    value
+        .char_indices()
+        .nth(16)
+        .map_or(value, |(end, _)| &value[..end])
 }
 
 fn metadata(trace: &RunTrace, result: &mut Validation) {
@@ -449,7 +523,10 @@ fn metadata(trace: &RunTrace, result: &mut Validation) {
         result.errors.push(issue(
             "RT_FINGERPRINT_INVALID",
             Severity::Error,
-            format!("Environment fingerprint is not valid SHA-256: {}...", short(&prints.environment)),
+            format!(
+                "Environment fingerprint is not valid SHA-256: {}...",
+                short(&prints.environment)
+            ),
             "metadata.environmentFingerprint".to_string(),
         ));
     }
@@ -462,7 +539,10 @@ fn metadata(trace: &RunTrace, result: &mut Validation) {
             result.errors.push(issue(
                 "RT_FINGERPRINT_INVALID",
                 Severity::Error,
-                format!("{name} fingerprint is not valid SHA-256: {}...", short(value)),
+                format!(
+                    "{name} fingerprint is not valid SHA-256: {}...",
+                    short(value)
+                ),
                 path.to_string(),
             ));
         }
@@ -470,23 +550,49 @@ fn metadata(trace: &RunTrace, result: &mut Validation) {
 }
 
 fn capabilities(trace: &RunTrace, result: &mut Validation) {
-    let has = |names: &[&str]| trace.scalars.iter().any(|series| names.contains(&series.name.as_str()));
+    let has = |names: &[&str]| {
+        trace
+            .scalars
+            .iter()
+            .any(|series| names.contains(&series.name.as_str()))
+    };
     let checks: [(&str, bool, &str); 5] = [
         ("hasLatency", has(&["latency_ms", "latency"]), "latency"),
-        ("hasThroughput", has(&["throughput_items_per_sec", "throughput"]), "throughput"),
-        ("hasMemory", has(&["memory_bytes", "memory_mb", "memory"]), "memory"),
+        (
+            "hasThroughput",
+            has(&["throughput_items_per_sec", "throughput"]),
+            "throughput",
+        ),
+        (
+            "hasMemory",
+            has(&["memory_bytes", "memory_mb", "memory"]),
+            "memory",
+        ),
         ("hasLoss", has(&["loss", "train_loss"]), "loss"),
-        ("hasAccuracy", has(&["accuracy", "train_accuracy"]), "accuracy"),
+        (
+            "hasAccuracy",
+            has(&["accuracy", "train_accuracy"]),
+            "accuracy",
+        ),
     ];
     for (flag, exists, data) in checks {
-        let claimed = trace.capabilities.get(flag).and_then(Value::as_bool).unwrap_or(false);
+        let claimed = trace
+            .capabilities
+            .get(flag)
+            .and_then(Value::as_bool)
+            .unwrap_or(false);
         if claimed != exists {
             let message = if claimed {
                 format!("Capability '{flag}' is true but no '{data}' series found")
             } else {
                 format!("Capability '{flag}' is false but '{data}' series exists")
             };
-            result.errors.push(issue("RT_CAPABILITY_MISMATCH", Severity::Error, message, format!("capabilities.{flag}")));
+            result.errors.push(issue(
+                "RT_CAPABILITY_MISMATCH",
+                Severity::Error,
+                message,
+                format!("capabilities.{flag}"),
+            ));
         }
     }
 }
@@ -494,7 +600,9 @@ fn capabilities(trace: &RunTrace, result: &mut Validation) {
 /// `absent`, an empty value, or a dated `unknown:*` value is not a fingerprint.
 pub fn is_absent(value: &str) -> bool {
     let value = value.trim();
-    value.is_empty() || value.eq_ignore_ascii_case("absent") || value.to_ascii_lowercase().starts_with("unknown:")
+    value.is_empty()
+        || value.eq_ignore_ascii_case("absent")
+        || value.to_ascii_lowercase().starts_with("unknown:")
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -515,12 +623,24 @@ pub fn compare_fingerprints(left: &Fingerprints, right: &Fingerprints) -> Vec<Fi
         message: message.to_string(),
     };
     if left.model != right.model {
-        notes.push(note(None, Severity::Info, "Model changed (expected for optimization)"));
+        notes.push(note(
+            None,
+            Severity::Info,
+            "Model changed (expected for optimization)",
+        ));
     }
     if is_absent(&left.environment) || is_absent(&right.environment) {
-        notes.push(note(None, Severity::Info, "Environment fingerprint is unknown"));
+        notes.push(note(
+            None,
+            Severity::Info,
+            "Environment fingerprint is unknown",
+        ));
     } else if left.environment != right.environment {
-        notes.push(note(None, Severity::Warning, "Environment facts in the traces differ"));
+        notes.push(note(
+            None,
+            Severity::Warning,
+            "Environment facts in the traces differ",
+        ));
     }
     if is_absent(&left.dataset) || is_absent(&right.dataset) {
         notes.push(note(
@@ -572,7 +692,11 @@ pub fn guardrails(trace: &RunTrace) -> Vec<String> {
 }
 
 pub fn milestone(trace: &RunTrace, kind: &str) -> Option<i64> {
-    trace.milestones.iter().find(|milestone| milestone.kind == kind).map(|milestone| milestone.step)
+    trace
+        .milestones
+        .iter()
+        .find(|milestone| milestone.kind == kind)
+        .map(|milestone| milestone.step)
 }
 
 /// The first series whose name is in `names`, in the order of `names`.
@@ -583,10 +707,17 @@ pub fn series<'a>(trace: &'a RunTrace, names: &[&str]) -> Option<&'a Scalar> {
 }
 
 /// The user message for a comparison a broken timeline stops, as the .NET app wrote it.
-pub fn blocked_message(left: (&str, &str, &Validation), right: (&str, &str, &Validation)) -> String {
+pub fn blocked_message(
+    left: (&str, &str, &Validation),
+    right: (&str, &str, &Validation),
+) -> String {
     let mut lines = vec!["We couldn't analyze this run".to_string()];
     let same_run = left.1 == right.1;
-    let mut repeat = append_errors(&mut lines, if same_run { None } else { Some(left.0) }, left.2);
+    let mut repeat = append_errors(
+        &mut lines,
+        if same_run { None } else { Some(left.0) },
+        left.2,
+    );
     if !same_run {
         repeat |= append_errors(&mut lines, Some(right.0), right.2);
     }
@@ -608,7 +739,10 @@ pub fn blocked_side_message(label: &str, validation: Option<&Validation>) -> Str
 }
 
 fn append_errors(lines: &mut Vec<String>, label: Option<&str>, validation: &Validation) -> bool {
-    let prefix = label.filter(|label| !label.is_empty()).map(|label| format!("{label}: ")).unwrap_or_default();
+    let prefix = label
+        .filter(|label| !label.is_empty())
+        .map(|label| format!("{label}: "))
+        .unwrap_or_default();
     let mut repeat = false;
     for error in &validation.errors {
         match (error.code.as_str(), error.index) {

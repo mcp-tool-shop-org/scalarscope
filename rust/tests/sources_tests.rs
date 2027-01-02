@@ -24,7 +24,10 @@ fn trace_json() -> String {
     let events: Vec<String> = (0..12)
         .map(|index| {
             let duration = if index < 3 { 9000 - index * 2000 } else { 2000 };
-            format!(r#"{{"name":"ProfilerStep#{index}","ph":"X","ts":{},"dur":{duration}}}"#, index * 10_000)
+            format!(
+                r#"{{"name":"ProfilerStep#{index}","ph":"X","ts":{},"dur":{duration}}}"#,
+                index * 10_000
+            )
         })
         .collect();
     format!(r#"{{"traceEvents":[{}]}}"#, events.join(","))
@@ -77,9 +80,18 @@ fn a_runtime_log_reads_step_latency_throughput_and_memory() {
 
 #[test]
 fn a_log_line_without_latency_still_moves_the_step() {
-    let run = inference(open_log("TensorRT\nstep 4 throughput 10\nlatency 3\nstep 9 latency 4\n", "gap").unwrap());
+    let run = inference(
+        open_log(
+            "TensorRT\nstep 4 throughput 10\nlatency 3\nstep 9 latency 4\n",
+            "gap",
+        )
+        .unwrap(),
+    );
     assert_eq!(run.steps, vec![5, 9]);
-    assert!(run.throughput.is_empty(), "throughput is only kept when every latency line has it");
+    assert!(
+        run.throughput.is_empty(),
+        "throughput is only kept when every latency line has it"
+    );
 }
 
 #[test]
@@ -87,8 +99,19 @@ fn a_folder_opens_its_best_source_and_takes_warmup_from_config() {
     let dir = scratch("folder");
     fs::create_dir_all(dir.join("profiler")).unwrap();
     fs::write(dir.join("runtime.log"), "TensorRT\nstep 0 latency_ms: 50\n").unwrap();
-    let rows: String = (0..40).map(|step| format!("{step},{}\n", if step < 6 { 40.0 - step as f64 } else { 20.0 })).collect();
-    fs::write(dir.join("benchmark.csv"), format!("step,latency_ms\n{rows}")).unwrap();
+    let rows: String = (0..40)
+        .map(|step| {
+            format!(
+                "{step},{}\n",
+                if step < 6 { 40.0 - step as f64 } else { 20.0 }
+            )
+        })
+        .collect();
+    fs::write(
+        dir.join("benchmark.csv"),
+        format!("step,latency_ms\n{rows}"),
+    )
+    .unwrap();
     // The CSV outranks the log.
     let loaded = open_path(&dir).unwrap();
     let run = inference(loaded.side);
@@ -98,7 +121,10 @@ fn a_folder_opens_its_best_source_and_takes_warmup_from_config() {
 
     // A profiler trace outranks the CSV.
     fs::write(dir.join("profiler").join("trace.json"), trace_json()).unwrap();
-    assert_eq!(inference(open_path(&dir).unwrap().side).latency_ms.len(), 12);
+    assert_eq!(
+        inference(open_path(&dir).unwrap().side).latency_ms.len(),
+        12
+    );
 
     // config.json sets where warmup ends.
     fs::remove_file(dir.join("profiler").join("trace.json")).unwrap();
@@ -116,7 +142,9 @@ fn an_empty_folder_says_what_it_looked_for() {
 }
 
 fn csv(level: f64) -> String {
-    let rows: String = (0..60).map(|step| format!("{step},{}\n", level + (step % 3) as f64 * 0.1)).collect();
+    let rows: String = (0..60)
+        .map(|step| format!("{step},{}\n", level + (step % 3) as f64 * 0.1))
+        .collect();
     format!("step,latency_ms\n{rows}")
 }
 
@@ -136,8 +164,14 @@ fn several_picked_files_are_repeats_of_one_side() {
     assert_eq!(run.runs().len(), 3);
     assert!(scalarscope::open::open_paths(&[]).is_err());
     let history = dir.join("run_history.json");
-    fs::write(&history, r#"[{"run_id":"r","status":"completed","loss_history":[1.0,0.5]}]"#).unwrap();
-    assert!(scalarscope::open::open_paths(&[paths[0].clone(), history]).unwrap_err().contains("inference run"));
+    fs::write(
+        &history,
+        r#"[{"run_id":"r","status":"completed","loss_history":[1.0,0.5]}]"#,
+    )
+    .unwrap();
+    assert!(scalarscope::open::open_paths(&[paths[0].clone(), history])
+        .unwrap_err()
+        .contains("inference run"));
 }
 
 #[test]
@@ -153,16 +187,31 @@ fn a_folder_of_run_folders_is_a_set_of_repeats() {
     assert_eq!(run.label, dir.file_name().unwrap().to_str().unwrap());
     // A file at the top keeps the 2.0 rule: the folder is one run.
     fs::write(dir.join("benchmark.csv"), csv(5.0)).unwrap();
-    assert!(inference(open_path(&dir).unwrap().side).replicates.is_empty());
+    assert!(inference(open_path(&dir).unwrap().side)
+        .replicates
+        .is_empty());
 }
 
 #[test]
 fn a_csv_carries_elapsed_seconds_and_utilization() {
-    let rows: String = (0..30).map(|step| format!("{step},{},{},{},{}\n", 10.0 + (step % 2) as f64, 100.0 + step as f64 * 0.05, 40 + step % 3, 90)).collect();
+    let rows: String = (0..30)
+        .map(|step| {
+            format!(
+                "{step},{},{},{},{}\n",
+                10.0 + (step % 2) as f64,
+                100.0 + step as f64 * 0.05,
+                40 + step % 3,
+                90
+            )
+        })
+        .collect();
     let text = format!("step,latency_ms,time_s,cpu_percent,gpu_util\n{rows}");
     let run = inference(scalarscope::open::open_text(&text, "timed").unwrap());
     assert_eq!(run.elapsed_s.len(), 30);
-    assert_eq!(run.elapsed_s[0], 0.0, "elapsed counts from the first sample");
+    assert_eq!(
+        run.elapsed_s[0], 0.0,
+        "elapsed counts from the first sample"
+    );
     assert!((run.elapsed_s[29] - 1.45).abs() < 1e-9);
     assert_eq!(run.cpu_percent[0], 40.0);
     assert_eq!(run.gpu_percent[5], 90.0);
@@ -172,14 +221,22 @@ fn a_csv_carries_elapsed_seconds_and_utilization() {
 fn profiler_timestamps_become_elapsed_seconds() {
     let run = inference(scalarscope::open::open_text(&trace_json(), "trace").unwrap());
     assert_eq!(run.elapsed_s.len(), run.latency_ms.len());
-    assert!((run.elapsed_s[1] - 0.01).abs() < 1e-12, "{:?}", &run.elapsed_s[..3]);
+    assert!(
+        (run.elapsed_s[1] - 0.01).abs() < 1e-12,
+        "{:?}",
+        &run.elapsed_s[..3]
+    );
 }
 
 #[test]
 fn a_runtrace_with_wall_time_and_utilization() {
-    let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../tests/Fixtures/InferenceOptimization/baseline_tfrt_runtrace.json");
-    let mut value: serde_json::Value = serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
-    value["timeline"]["wallTimeSeconds"] = serde_json::json!((0..20).map(|step| 5.0 + step as f64 * 0.5).collect::<Vec<_>>());
+    let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../tests/Fixtures/InferenceOptimization/baseline_tfrt_runtrace.json");
+    let mut value: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
+    value["timeline"]["wallTimeSeconds"] = serde_json::json!((0..20)
+        .map(|step| 5.0 + step as f64 * 0.5)
+        .collect::<Vec<_>>());
     value["scalars"]["series"].as_array_mut().unwrap().push(serde_json::json!({
         "name": "gpu_utilization", "unit": "percent", "sourceKey": "x", "aggregation": "none", "values": vec![75; 20]
     }));

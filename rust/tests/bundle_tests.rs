@@ -1,7 +1,8 @@
 use std::collections::BTreeMap;
 
 use scalarscope::bundle::{
-    bundle_hash, document_from_pair, open_bytes, pack, seal, sha256_hex, unpack, utc_stamp, verify, CONTENT_CHECK,
+    bundle_hash, document_from_pair, open_bytes, pack, seal, sha256_hex, unpack, utc_stamp, verify,
+    CONTENT_CHECK,
 };
 use scalarscope::open::{open_text, InferenceRun, Side};
 use scalarscope::review::{pair, Pair};
@@ -63,7 +64,9 @@ fn sealed_bundle_reopens_the_stored_review() {
     assert_eq!(verification.actual_bundle_hash, sealed.bundle_hash);
 
     let opened = open_bytes(&sealed.bytes).unwrap();
-    let Pair::Inference(live) = spike() else { panic!("inference") };
+    let Pair::Inference(live) = spike() else {
+        panic!("inference")
+    };
     assert_eq!(opened.review.verdict, live.verdict);
     // Spikes are ΔF; the spread of the typical samples (ΔO) did not change.
     assert_eq!(opened.review.fired, vec!["ΔF".to_string()]);
@@ -78,12 +81,15 @@ fn a_planted_verdict_is_what_reopens() {
     let sealed = seal(&document, STAMP).unwrap();
     let opened = open_bytes(&sealed.bytes).unwrap();
     assert_eq!(opened.review.verdict, "PLANTED review sentence");
-    let Pair::Inference(live) = spike() else { panic!("inference") };
+    let Pair::Inference(live) = spike() else {
+        panic!("inference")
+    };
     assert_ne!(opened.review.verdict, live.verdict);
     let stored = opened.review.inference.unwrap();
     assert_eq!(stored.left, vec![Some(0.0)]);
     assert!(stored.left[0].unwrap().is_sign_positive());
-    let review = String::from_utf8(entry(&unpack(&sealed.bytes).unwrap(), "review/review.json")).unwrap();
+    let review =
+        String::from_utf8(entry(&unpack(&sealed.bytes).unwrap(), "review/review.json")).unwrap();
     assert!(!review.contains("-0.0"));
 }
 
@@ -91,13 +97,22 @@ fn a_planted_verdict_is_what_reopens() {
 fn a_changed_byte_or_an_undeclared_file_fails() {
     let sealed = seal(&document_from_pair(&spike()), STAMP).unwrap();
     let mut changed = unpack(&sealed.bytes).unwrap();
-    let deltas = changed.iter_mut().find(|(path, _)| path == "findings/deltas.json").unwrap();
+    let deltas = changed
+        .iter_mut()
+        .find(|(path, _)| path == "findings/deltas.json")
+        .unwrap();
     deltas.1.push(b' ');
     let changed = pack(&changed).unwrap();
     let verification = verify(&changed).unwrap();
     assert!(!verification.valid);
-    assert!(verification.codes.iter().any(|code| code == "ModifiedFiles"));
-    assert!(verification.codes.iter().any(|code| code == "BundleHashMismatch"));
+    assert!(verification
+        .codes
+        .iter()
+        .any(|code| code == "ModifiedFiles"));
+    assert!(verification
+        .codes
+        .iter()
+        .any(|code| code == "BundleHashMismatch"));
     assert!(open_bytes(&changed).is_err());
 
     let mut extra = unpack(&sealed.bytes).unwrap();
@@ -105,7 +120,10 @@ fn a_changed_byte_or_an_undeclared_file_fails() {
     let extra = pack(&extra).unwrap();
     let verification = verify(&extra).unwrap();
     assert!(!verification.valid);
-    assert!(verification.codes.iter().any(|code| code == "UndeclaredFile"));
+    assert!(verification
+        .codes
+        .iter()
+        .any(|code| code == "UndeclaredFile"));
     assert!(open_bytes(&extra).is_err());
 
     let mut missing = unpack(&sealed.bytes).unwrap();
@@ -119,7 +137,10 @@ fn a_changed_byte_or_an_undeclared_file_fails() {
 fn rewriting_the_bytes_and_the_hash_still_verifies() {
     let sealed = seal(&document_from_pair(&spike()), STAMP).unwrap();
     let mut entries = unpack(&sealed.bytes).unwrap();
-    let readme = entries.iter_mut().find(|(path, _)| path == "README.md").unwrap();
+    let readme = entries
+        .iter_mut()
+        .find(|(path, _)| path == "README.md")
+        .unwrap();
     readme.1.extend_from_slice(b"\nEdited.\n");
     let mut hashes = BTreeMap::new();
     for (path, data) in &entries {
@@ -131,7 +152,10 @@ fn rewriting_the_bytes_and_the_hash_still_verifies() {
     let rewritten = bundle_hash(&hashes);
     assert_ne!(rewritten, sealed.bundle_hash);
     let integrity = integrity_bytes(&hashes, &rewritten);
-    let slot = entries.iter_mut().find(|(path, _)| path == "integrity.json").unwrap();
+    let slot = entries
+        .iter_mut()
+        .find(|(path, _)| path == "integrity.json")
+        .unwrap();
     slot.1 = integrity;
     let bytes = pack(&entries).unwrap();
     let verification = verify(&bytes).unwrap();
@@ -143,8 +167,13 @@ fn rewriting_the_bytes_and_the_hash_still_verifies() {
 fn the_seal_is_outside_the_preimage() {
     let sealed = seal(&document_from_pair(&spike()), STAMP).unwrap();
     let mut entries = unpack(&sealed.bytes).unwrap();
-    let slot = entries.iter_mut().find(|(path, _)| path == "integrity.json").unwrap();
-    let text = String::from_utf8(slot.1.clone()).unwrap().replace(STAMP, "2026-10-03T13:00:00Z");
+    let slot = entries
+        .iter_mut()
+        .find(|(path, _)| path == "integrity.json")
+        .unwrap();
+    let text = String::from_utf8(slot.1.clone())
+        .unwrap()
+        .replace(STAMP, "2026-10-03T13:00:00Z");
     slot.1 = text.into_bytes();
     let bytes = pack(&entries).unwrap();
     let verification = verify(&bytes).unwrap();
@@ -154,9 +183,14 @@ fn the_seal_is_outside_the_preimage() {
 
 #[test]
 fn a_training_bundle_does_not_fire_an_inference_delta() {
-    let left = r#"[{"run_id":"left-run","status":"completed","loss_history":[1.0,0.5],"final_loss":0.4}]"#;
+    let left =
+        r#"[{"run_id":"left-run","status":"completed","loss_history":[1.0,0.5],"final_loss":0.4}]"#;
     let right = r#"[{"run_id":"right-run","status":"completed","loss_history":[0.9,0.2],"final_loss":0.1}]"#;
-    let built = pair(&open_text(left, "left").unwrap(), &open_text(right, "right").unwrap()).unwrap();
+    let built = pair(
+        &open_text(left, "left").unwrap(),
+        &open_text(right, "right").unwrap(),
+    )
+    .unwrap();
     let sealed = seal(&document_from_pair(&built), STAMP).unwrap();
     let opened = open_bytes(&sealed.bytes).unwrap();
     assert_eq!(opened.review.kind, "training");
@@ -166,7 +200,11 @@ fn a_training_bundle_does_not_fire_an_inference_delta() {
     let training = opened.review.training.unwrap();
     assert_eq!(training.left_loss, vec![1.0, 0.5]);
     assert_eq!(training.right_loss, vec![0.9, 0.2]);
-    let deltas = String::from_utf8(entry(&unpack(&sealed.bytes).unwrap(), "findings/deltas.json")).unwrap();
+    let deltas = String::from_utf8(entry(
+        &unpack(&sealed.bytes).unwrap(),
+        "findings/deltas.json",
+    ))
+    .unwrap();
     assert!(!deltas.contains("FailurePresence"));
 }
 
@@ -175,7 +213,8 @@ fn a_directory_in_the_label_stays_out_of_the_archive() {
     let left = marked("desk/baseline", vec![10.0; 8], None);
     let right = marked("other/candidate", vec![10.0; 8], Some(2));
     let sealed = seal(&document_from_pair(&pair(&left, &right).unwrap()), STAMP).unwrap();
-    let text = String::from_utf8(sealed.bytes).unwrap_or_else(|error| String::from_utf8_lossy(error.as_bytes()).into_owned());
+    let text = String::from_utf8(sealed.bytes)
+        .unwrap_or_else(|error| String::from_utf8_lossy(error.as_bytes()).into_owned());
     assert!(!text.contains("desk/"));
     assert!(!text.contains("other/"));
     assert!(text.contains("baseline"));
@@ -185,8 +224,12 @@ fn a_directory_in_the_label_stays_out_of_the_archive() {
 #[test]
 fn dotnet_zip_reader_recomputes_the_bundle_hash() {
     let sealed = seal(&document_from_pair(&spike()), STAMP).unwrap();
-    let bundle_path = std::env::temp_dir().join(format!("scalarscope-phase72-{}.scbundle", std::process::id()));
-    let script_path = std::env::temp_dir().join(format!("scalarscope-phase72-{}.ps1", std::process::id()));
+    let bundle_path = std::env::temp_dir().join(format!(
+        "scalarscope-phase72-{}.scbundle",
+        std::process::id()
+    ));
+    let script_path =
+        std::env::temp_dir().join(format!("scalarscope-phase72-{}.ps1", std::process::id()));
     std::fs::write(&bundle_path, &sealed.bytes).unwrap();
     std::fs::write(&script_path, DOTNET_HASH).unwrap();
     let output = std::process::Command::new("pwsh")
@@ -212,12 +255,18 @@ fn findings_without_a_series_stay_text() {
     entries.push(("findings/deltas.json".to_string(), deltas.to_vec()));
     hashes.insert("findings/deltas.json".to_string(), sha256_hex(deltas));
     let bundle = bundle_hash(&hashes);
-    entries.push(("integrity.json".to_string(), integrity_bytes(&hashes, &bundle)));
+    entries.push((
+        "integrity.json".to_string(),
+        integrity_bytes(&hashes, &bundle),
+    ));
     let bytes = pack(&entries).unwrap();
     let opened = open_bytes(&bytes).unwrap();
     assert_eq!(opened.review.kind, "findings");
     assert!(opened.review.inference.is_none());
-    assert!(opened.review.verdict.contains("Introduced 1 new runtime anomalies"));
+    assert!(opened
+        .review
+        .verdict
+        .contains("Introduced 1 new runtime anomalies"));
     assert!(opened.review.verdict.contains("ΔF"));
 }
 
@@ -232,12 +281,19 @@ fn integrity_bytes(hashes: &BTreeMap<String, String>, bundle_hash: &str) -> Vec<
         text.push_str(&format!("\"{path}\":\"{hash}\""));
     }
     text.push('}');
-    text.push_str(&format!(",\"bundleHash\":\"{bundle_hash}\",\"computedAt\":\"{STAMP}\"}}"));
+    text.push_str(&format!(
+        ",\"bundleHash\":\"{bundle_hash}\",\"computedAt\":\"{STAMP}\"}}"
+    ));
     text.into_bytes()
 }
 
 fn entry(entries: &[(String, Vec<u8>)], path: &str) -> Vec<u8> {
-    entries.iter().find(|(name, _)| name == path).unwrap().1.clone()
+    entries
+        .iter()
+        .find(|(name, _)| name == path)
+        .unwrap()
+        .1
+        .clone()
 }
 
 /// Eight spikes in 200 samples against none: an excess ΔF calls beyond chance (p = 0.5^8).
@@ -333,21 +389,31 @@ Write-Output $computed
 // below, labelled, and never as the stored one.
 
 fn fixture(name: &str) -> std::path::PathBuf {
-    std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures").join(name)
+    std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures")
+        .join(name)
 }
 
-fn stored_geometry(opened: &scalarscope::bundle::OpenedBundle) -> scalarscope::review::GeometryReview {
-    let Some(Pair::Geometry(review)) = scalarscope::bundle::stored_pair(&opened.review) else { panic!("geometry") };
+fn stored_geometry(
+    opened: &scalarscope::bundle::OpenedBundle,
+) -> scalarscope::review::GeometryReview {
+    let Some(Pair::Geometry(review)) = scalarscope::bundle::stored_pair(&opened.review) else {
+        panic!("geometry")
+    };
     review
 }
 
 #[test]
 fn a_bundle_saved_under_older_rules_keeps_its_verdict_and_tiles() {
     // Saved by v3.1.0.0 from the control drift pair, before ΔTd and ΔĀ changed for these exports.
-    let opened = scalarscope::bundle::open_file(&fixture("bundles/drift-saved-by-3.1.0.scbundle")).unwrap();
+    let opened =
+        scalarscope::bundle::open_file(&fixture("bundles/drift-saved-by-3.1.0.scbundle")).unwrap();
     assert!(opened.verified);
     let review = stored_geometry(&opened);
-    assert_eq!(review.verdict, "Path B had a more concentrated spectrum (sustained 31 steps)");
+    assert_eq!(
+        review.verdict,
+        "Path B had a more concentrated spectrum (sustained 31 steps)"
+    );
     assert_eq!(review.verdict, opened.review.verdict);
     assert_eq!(
         review.current_verdict.as_deref(),
@@ -356,16 +422,29 @@ fn a_bundle_saved_under_older_rules_keeps_its_verdict_and_tiles() {
     // The tiles are the stored ones: 3.1.0 read ΔTd on these files, today's rules withhold it.
     assert_eq!(review.explanations, opened.review.explanations);
     assert!(!review.tiles_are_current);
-    let emergence = review.explanations.iter().find(|tile| tile.symbol == "ΔTd").unwrap();
+    let emergence = review
+        .explanations
+        .iter()
+        .find(|tile| tile.symbol == "ΔTd")
+        .unwrap();
     assert_ne!(emergence.status, "withheld");
 }
 
 #[test]
 fn a_bundle_saved_under_todays_rules_shows_no_extra_reading() {
-    let left = scalarscope::open::open_path(&fixture("aspire-si/real-local-teacher.drift.geometry.json")).unwrap().side;
-    let right = scalarscope::open::open_path(&fixture("aspire-si/real-composite-teacher.drift.geometry.json")).unwrap().side;
+    let left =
+        scalarscope::open::open_path(&fixture("aspire-si/real-local-teacher.drift.geometry.json"))
+            .unwrap()
+            .side;
+    let right = scalarscope::open::open_path(&fixture(
+        "aspire-si/real-composite-teacher.drift.geometry.json",
+    ))
+    .unwrap()
+    .side;
     let built = pair(&left, &right).unwrap();
-    let Pair::Geometry(live) = &built else { panic!("geometry") };
+    let Pair::Geometry(live) = &built else {
+        panic!("geometry")
+    };
     let sealed = seal(&document_from_pair(&built), STAMP).unwrap();
     let opened = open_bytes(&sealed.bytes).unwrap();
     let review = stored_geometry(&opened);
@@ -382,7 +461,10 @@ fn a_bundle_saved_under_todays_rules_shows_no_extra_reading() {
     let opened = open_bytes(&seal(&document, STAMP).unwrap().bytes).unwrap();
     let review = stored_geometry(&opened);
     assert_eq!(review.verdict, "PLANTED stored verdict");
-    assert_eq!(review.current_verdict.as_deref(), Some(live.verdict.as_str()));
+    assert_eq!(
+        review.current_verdict.as_deref(),
+        Some(live.verdict.as_str())
+    );
     assert!(review.tiles_are_current);
     assert_eq!(review.explanations, live.explanations);
 }
@@ -396,12 +478,25 @@ fn every_bundle_that_stores_its_runs_says_so_in_the_manifest() {
     // Inference: the steady-state series.
     assert!(raw(&spike()).contains("\"includesRawData\": true"));
     // Training: both loss curves.
-    let left = r#"[{"run_id":"left-run","status":"completed","loss_history":[1.0,0.5],"final_loss":0.4}]"#;
+    let left =
+        r#"[{"run_id":"left-run","status":"completed","loss_history":[1.0,0.5],"final_loss":0.4}]"#;
     let right = r#"[{"run_id":"right-run","status":"completed","loss_history":[0.9,0.2],"final_loss":0.1}]"#;
-    assert!(raw(&pair(&open_text(left, "left").unwrap(), &open_text(right, "right").unwrap()).unwrap()).contains("\"includesRawData\": true"));
+    assert!(raw(&pair(
+        &open_text(left, "left").unwrap(),
+        &open_text(right, "right").unwrap()
+    )
+    .unwrap())
+    .contains("\"includesRawData\": true"));
     // Geometry: both runs in full.
-    let left = scalarscope::open::open_path(&fixture("aspire-si/real-local-teacher.drift.geometry.json")).unwrap().side;
-    let right = scalarscope::open::open_path(&fixture("aspire-si/real-composite-teacher.drift.geometry.json")).unwrap().side;
+    let left =
+        scalarscope::open::open_path(&fixture("aspire-si/real-local-teacher.drift.geometry.json"))
+            .unwrap()
+            .side;
+    let right = scalarscope::open::open_path(&fixture(
+        "aspire-si/real-composite-teacher.drift.geometry.json",
+    ))
+    .unwrap()
+    .side;
     assert!(raw(&pair(&left, &right).unwrap()).contains("\"includesRawData\": true"));
 
     // A bundle saved by 3.1.0 said false for geometry. Its bytes are unchanged, so it still verifies.
