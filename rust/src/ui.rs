@@ -165,11 +165,44 @@ fn pick_save_path(dialog: rfd::FileDialog) -> Option<std::path::PathBuf> {
 
 
 
+#[derive(Clone, PartialEq, Eq)]
+struct StoredCacheKey {
+    verified: bool,
+    bundle_hash: String,
+    kind: String,
+    left_text: String,
+    right_text: String,
+    verdict: String,
+    counts: (usize, usize, usize),
+}
+
+impl StoredCacheKey {
+    fn from_opened(opened: &OpenedBundle) -> Self {
+        Self {
+            verified: opened.verified,
+            bundle_hash: opened.bundle_hash.clone(),
+            kind: opened.review.kind.clone(),
+            left_text: opened.review.left_text.clone(),
+            right_text: opened.review.right_text.clone(),
+            verdict: opened.review.verdict.clone(),
+            counts: (
+                opened.review.fired.len(),
+                opened.review.findings.len(),
+                opened.review.explanations.len(),
+            ),
+        }
+    }
+}
+
 #[derive(Default)]
 struct PlotCache {
     owner: std::sync::Weak<Pair>,
     dots: Option<(Vec<f64>, Vec<f64>)>,
     spectrum: Option<[Vec<[f64; 2]>; 2]>,
+    series_elapsed: Option<bool>,
+    bands: Option<[Vec<Vec<[f64; 2]>>; 2]>,
+    series_lines: Option<[Vec<[f64; 2]>; 2]>,
+    series_marks: Option<[Vec<[f64; 2]>; 2]>,
 }
 
 impl PlotCache {
@@ -185,7 +218,7 @@ type ApplyReview = Box<dyn FnOnce(&mut ScalarScopeApp) + Send>;
 
 pub struct ScalarScopeApp {
     pending: Option<std::thread::JoinHandle<ApplyReview>>,
-    stored: Option<(String, Option<std::sync::Arc<Pair>>)>,
+    stored: Option<(StoredCacheKey, Option<std::sync::Arc<Pair>>)>,
     plots: PlotCache,
     left: Option<Loaded>,
     right: Option<Loaded>,
@@ -418,16 +451,11 @@ impl ScalarScopeApp {
             });
             ui.label(RichText::new(bundle::CONTENT_CHECK).color(paint.note));
             ui.add_space(6.0);
-            // Only verified content hashes identify immutable stored drawings.
-            let drawing = if opened.verified && !opened.bundle_hash.is_empty() {
-                if self.stored.as_ref().is_none_or(|(hash, _)| *hash != opened.bundle_hash) {
-                    self.stored = Some((opened.bundle_hash.clone(), bundle::stored_pair(&opened.review).map(std::sync::Arc::new)));
-                }
-                self.stored.as_ref().and_then(|(_, pair)| pair.clone())
-            } else {
-                self.stored = None;
-                bundle::stored_pair(&opened.review).map(std::sync::Arc::new)
-            };
+            let cache_key = StoredCacheKey::from_opened(&opened);
+            if self.stored.as_ref().is_none_or(|(key, _)| *key != cache_key) {
+                self.stored = Some((cache_key, bundle::stored_pair(&opened.review).map(std::sync::Arc::new)));
+            }
+            let drawing = self.stored.as_ref().and_then(|(_, pair)| pair.clone());
             if let Some(pair) = &drawing {
                 self.plots.select(pair);
             }
@@ -766,11 +794,32 @@ impl ScalarScopeApp {
         if timed {
             ui.checkbox(&mut self.elapsed_axis, "Elapsed seconds on x (each run from its own first sample)");
         }
-        let (left_x, right_x) = if timed && self.elapsed_axis {
+        let use_elapsed = timed && self.elapsed_axis;
+        let (left_x, right_x) = if use_elapsed {
             (Some(review.left_elapsed.as_slice()), Some(review.right_elapsed.as_slice()))
         } else {
             (None, None)
         };
+        if self.plots.series_elapsed != Some(use_elapsed)
+            || self.plots.bands.is_none()
+            || self.plots.series_lines.is_none()
+            || self.plots.series_marks.is_none()
+        {
+            let left_polys: Vec<Vec<[f64; 2]>> =
+                band_polygons(&review.left_band).into_iter().map(|polygon| at_x(polygon, left_x)).collect();
+            let right_polys: Vec<Vec<[f64; 2]>> =
+                band_polygons(&review.right_band).into_iter().map(|polygon| at_x(polygon, right_x)).collect();
+            self.plots.bands = Some([left_polys, right_polys]);
+            self.plots.series_lines = Some([
+                at_x(value_points(&review.left), left_x),
+                at_x(value_points(&review.right), right_x),
+            ]);
+            self.plots.series_marks = Some([
+                at_x(mark_coords(&review.left, &review.left_marks), left_x),
+                at_x(mark_coords(&review.right, &review.right_marks), right_x),
+            ]);
+            self.plots.series_elapsed = Some(use_elapsed);
+        }
         Plot::new("review")
             .height(360.0)
             .legend(egui_plot::Legend::default())
@@ -778,20 +827,30 @@ impl ScalarScopeApp {
             .y_axis_label("ms")
             .show(ui, |plot| {
                 {
-                    for (name, color, band, xs) in [("A spread", paint.left, &review.left_band, left_x), ("B spread", paint.right, &review.right_band, right_x)] {
-                        let fill = Color32::from_rgba_unmultiplied(color.r(), color.g(), color.b(), 72);
-                        for polygon in band_polygons(band) {
-                            plot.polygon(Polygon::new(name, PlotPoints::new(at_x(polygon, xs))).fill_color(fill).stroke(egui::Stroke::new(0.0, color)));
+                    if let Some([left_polys, right_polys]) = self.plots.bands.as_ref() {
+                        for (name, color, polygons) in [("A spread", paint.left, left_polys), ("B spread", paint.right, right_polys)] {
+                            let fill = Color32::from_rgba_unmultiplied(color.r(), color.g(), color.b(), 72);
+                            for polygon in polygons {
+                                plot.polygon(
+                                    Polygon::new(name, PlotPoints::new(polygon.clone()))
+                                        .fill_color(fill)
+                                        .stroke(egui::Stroke::new(0.0, color)),
+                                );
+                            }
                         }
                     }
                     if let Some((from, to)) = self.highlight {
                         let range = x_of(from, left_x)..=x_of(to.saturating_sub(1).max(from), left_x);
                         plot.span(egui_plot::Span::new("shown", range).fill(Color32::from_rgba_unmultiplied(paint.mark.r(), paint.mark.g(), paint.mark.b(), 40)));
                     }
-                    plot.line(series_line("A", paint.left, at_x(value_points(&review.left), left_x), false));
-                    plot.line(series_line("B", paint.right, at_x(value_points(&review.right), right_x), true));
-                    plot.points(Points::new("A marks", PlotPoints::new(at_x(mark_coords(&review.left, &review.left_marks), left_x))).color(paint.mark).radius(4.0));
-                    plot.points(Points::new("B marks", PlotPoints::new(at_x(mark_coords(&review.right, &review.right_marks), right_x))).color(paint.mark).radius(4.0));
+                    if let Some([left_line, right_line]) = self.plots.series_lines.as_ref() {
+                        plot.line(series_line("A", paint.left, left_line.clone(), false));
+                        plot.line(series_line("B", paint.right, right_line.clone(), true));
+                    }
+                    if let Some([left_marks, right_marks]) = self.plots.series_marks.as_ref() {
+                        plot.points(Points::new("A marks", PlotPoints::new(left_marks.clone())).color(paint.mark).radius(4.0));
+                        plot.points(Points::new("B marks", PlotPoints::new(right_marks.clone())).color(paint.mark).radius(4.0));
+                    }
                     if let Some(step) = review.left_steady {
                         plot.vline(VLine::new("A steady", x_of(step, left_x)).color(paint.note).width(1.0));
                     }
@@ -1427,14 +1486,14 @@ impl ScalarScopeApp {
             ),
         };
         let key = format!("{left_path}|{right_path}|{alignment}|{}", deltas.join(","));
+        if key == self.sitting_key {
+            return;
+        }
         // Side B's fingerprints and measures, for the history view.
         let (fingerprints, measures) = match (pair, self.right.as_ref().map(|loaded| &loaded.side)) {
             (Pair::Inference(_), Some(crate::open::Side::Inference(run))) => crate::trends::entry_facts(run, crate::stats::AnomalyRule::from_code(self.settings.anomaly_rule)),
             _ => (None, None),
         };
-        if key == self.sitting_key {
-            return;
-        }
         let entry = LogEntry {
             id: String::new(),
             finished_at: String::new(),
@@ -1715,12 +1774,22 @@ fn hex_color(hex: &str) -> Color32 {
     Color32::from_rgb((number >> 16) as u8, (number >> 8) as u8, number as u8)
 }
 
-/// The run names a stored review was saved with.
+/// The run names a stored review was saved with, read directly without rebuilding `stored_pair`.
 fn stored_names(review: &bundle::StoredReview) -> Option<(String, String)> {
-    match bundle::stored_pair(review)? {
-        Pair::Inference(review) => Some((review.left_label, review.right_label)),
-        Pair::Training(review) => Some((review.left.run_id, review.right.run_id)),
-        Pair::Geometry(review) => Some((review.left_label, review.right_label)),
+    match review.kind.as_str() {
+        "inference" => {
+            let series = review.inference.as_ref()?;
+            Some((series.left_label.clone(), series.right_label.clone()))
+        }
+        "training" => {
+            let training = review.training.as_ref()?;
+            Some((training.left_run_id.clone(), training.right_run_id.clone()))
+        }
+        "geometry" => {
+            review.geometry.as_ref()?;
+            Some((review.left_text.clone(), review.right_text.clone()))
+        }
+        _ => None,
     }
 }
 

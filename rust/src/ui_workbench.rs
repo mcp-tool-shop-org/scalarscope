@@ -6,6 +6,7 @@
 //! that says it is the model's words.
 
 use std::sync::mpsc::{Receiver, TryRecvError};
+use std::sync::Arc;
 
 use eframe::egui::{self, RichText};
 use serde_json::Value;
@@ -15,6 +16,23 @@ use crate::open::{open_path, InferenceRun, Side};
 use crate::workbench as host;
 
 use super::{pick_runs, take_save, ScalarScopeApp};
+
+#[derive(Clone, PartialEq, Eq)]
+struct BenchBoardKey {
+    anomaly_rule: u8,
+    from_bench: bool,
+    runs: Vec<(String, String, usize, Option<u64>, Option<u64>)>,
+}
+
+fn run_fingerprint(run: &InferenceRun) -> (String, String, usize, Option<u64>, Option<u64>) {
+    (
+        run.label.clone(),
+        host::run_identity(run),
+        run.latency_ms.len(),
+        run.latency_ms.first().copied().map(f64::to_bits),
+        run.latency_ms.last().copied().map(f64::to_bits),
+    )
+}
 
 /// What the Workbench page holds between frames.
 #[derive(Default)]
@@ -34,6 +52,8 @@ pub struct BenchState {
     pub ask: Option<Receiver<BenchReply>>,
     pub status: String,
     pub last: Option<LastSession>,
+    /// Cached workbench board for unchanged runs and anomaly rule (avoids per-frame deep clones).
+    board_cache: Option<(BenchBoardKey, Arc<Board>)>,
 }
 
 /// The session that finished last, as the page shows it.
@@ -107,6 +127,47 @@ pub fn open_runs(paths: &[std::path::PathBuf]) -> Result<Vec<InferenceRun>, Stri
 impl ScalarScopeApp {
     fn memory(&self) -> Option<std::path::PathBuf> {
         self.history_dir.as_deref().map(host::memory_file)
+    }
+
+    fn bench_board_key(&self) -> Option<BenchBoardKey> {
+        let (from_bench, runs): (bool, Vec<_>) = if self.bench.runs.is_empty() {
+            let mut sigs = Vec::new();
+            for loaded in [&self.left, &self.right].into_iter().flatten() {
+                if let Side::Inference(run) = &loaded.side {
+                    for sub in run.runs() {
+                        sigs.push(run_fingerprint(sub));
+                    }
+                }
+            }
+            (false, sigs)
+        } else {
+            let mut sigs = Vec::new();
+            for run in &self.bench.runs {
+                for sub in run.runs() {
+                    sigs.push(run_fingerprint(sub));
+                }
+            }
+            (true, sigs)
+        };
+        (!runs.is_empty()).then_some(BenchBoardKey {
+            anomaly_rule: self.settings.anomaly_rule,
+            from_bench,
+            runs,
+        })
+    }
+
+    /// Cached board for Workbench rendering so unchanged frames reuse the existing Board & Host
+    /// instead of deep-cloning every loaded run on every repaint.
+    pub(super) fn cached_bench_board(&mut self) -> Option<Arc<Board>> {
+        let Some(key) = self.bench_board_key() else {
+            self.bench.board_cache = None;
+            return None;
+        };
+        if self.bench.board_cache.as_ref().is_none_or(|(cached_key, _)| *cached_key != key) {
+            let board = self.bench_board()?;
+            self.bench.board_cache = Some((key, Arc::new(board)));
+        }
+        self.bench.board_cache.as_ref().map(|(_, board)| Arc::clone(board))
     }
 
     /// The runs the workbench works on: those opened on this page, else the compared runs.
@@ -304,7 +365,7 @@ ScalarScope computes every number and sets every verdict. The model talks only t
                 self.bench.runs.clear();
             }
         });
-        let Some(board) = self.bench_board() else {
+        let Some(board) = self.cached_bench_board() else {
             ui.label(RichText::new("No inference runs are open. Open runs here, or compare two inference runs first.").color(paint.note));
             return;
         };

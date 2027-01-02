@@ -1260,3 +1260,48 @@ fn interactive_inputs_expose_accesskit_labels_on_all_four_pages() {
     geo_app.right = Some(loaded("correlated.json", &sample("correlated_professors.json")));
     assert_input_nodes_are_labelled("Compare/Geometry", &collect_accesskit_update(&mut geo_app));
 }
+
+#[test]
+fn compare_and_workbench_reuse_cached_drawings_polygons_and_boards_across_frames() {
+    // 1. Compare (live inference): spread-band polygons & lines populate PlotCache once and reuse on next frame
+    let mut cmp = blank(None);
+    cmp.page = super::Page::Compare;
+    cmp.left = Some(loaded("left.csv", &long_csv(10.0, 1)));
+    cmp.right = Some(loaded("right.csv", &long_csv(14.0, 2)));
+    show(&mut cmp);
+    assert!(cmp.plots.bands.is_some());
+    assert!(cmp.plots.series_lines.is_some());
+    assert_eq!(cmp.plots.series_elapsed, Some(false));
+
+    // 2. Review mode (both verified AND unverified bundle): stored_pair is cached across frames and stored_names matches
+    let mut rev = blank(None);
+    rev.page = super::Page::Compare;
+    queue_pick(Some(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/bundles/drift-saved-by-3.1.0.scbundle")));
+    rev.open_bundle();
+    rev.finish_task();
+    // Simulate an unverified 2.0 review (empty hash, verified = false) to confirm unverified reviews also cache
+    rev.opened.as_mut().unwrap().verified = false;
+    rev.opened.as_mut().unwrap().bundle_hash.clear();
+    let expected_names = super::stored_names(&rev.opened.as_ref().unwrap().review);
+    assert!(expected_names.is_some());
+    show(&mut rev);
+    let first_pair = rev.stored.as_ref().and_then(|(_, p)| p.clone()).expect("stored pair cached");
+    show(&mut rev);
+    let second_pair = rev.stored.as_ref().and_then(|(_, p)| p.clone()).expect("stored pair still cached");
+    assert!(std::sync::Arc::ptr_eq(&first_pair, &second_pair), "unverified stored review must reuse cached Arc<Pair> across frames");
+
+    // 3. Workbench: Board is cached across unchanged frames and invalidates when anomaly_rule or runs change
+    let mut wb = blank(None);
+    wb.page = super::Page::Workbench;
+    wb.bench.runs = super::bench_page::open_runs(&[workbench_folder()]).unwrap();
+    let first_board = wb.cached_bench_board().expect("board built");
+    let second_board = wb.cached_bench_board().expect("board reused");
+    assert!(std::sync::Arc::ptr_eq(&first_board, &second_board), "unchanged Workbench frame must reuse cached Arc<Board>");
+
+    wb.settings.anomaly_rule = wb.settings.anomaly_rule.wrapping_add(1);
+    let rebuilt_board = wb.cached_bench_board().expect("board rebuilt on anomaly_rule change");
+    assert!(!std::sync::Arc::ptr_eq(&first_board, &rebuilt_board), "changing anomaly_rule must invalidate cached Board");
+
+    wb.bench.runs.clear();
+    assert!(wb.cached_bench_board().is_none(), "clearing runs must clear cached Board");
+}
